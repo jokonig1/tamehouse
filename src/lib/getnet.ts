@@ -1,0 +1,123 @@
+import "server-only";
+import { randomBytes, createHash } from "crypto";
+
+// Ambiente de pruebas de Getnet (Web Checkout, API clásica tipo
+// PlacetoPay). Cuando lleguen las credenciales productivas, cambiar
+// GETNET_BASE_URL en las variables de entorno de Netlify por
+// https://checkout.getnet.cl -- no hay que tocar este archivo.
+const BASE_URL = process.env.GETNET_BASE_URL ?? "https://checkout.test.getnet.cl";
+
+interface GetnetAuth {
+  login: string;
+  tranKey: string;
+  nonce: string;
+  seed: string;
+}
+
+// El tranKey no es fijo: se calcula en cada request como
+// Base64(SHA256(nonceCrudo + seed + secretKey)). GETNET_SECRET_KEY es
+// esa clave secreta usada para el cálculo, no un tranKey estático.
+function crearAuth(): GetnetAuth {
+  const login = process.env.GETNET_LOGIN;
+  const secretKey = process.env.GETNET_SECRET_KEY;
+  if (!login) throw new Error("Falta configurar GETNET_LOGIN.");
+  if (!secretKey) throw new Error("Falta configurar GETNET_SECRET_KEY.");
+
+  const nonceCrudo = randomBytes(16).toString("hex");
+  const seed = new Date().toISOString();
+  const tranKey = createHash("sha256")
+    .update(nonceCrudo + seed + secretKey)
+    .digest("base64");
+
+  return {
+    login,
+    tranKey,
+    nonce: Buffer.from(nonceCrudo).toString("base64"),
+    seed,
+  };
+}
+
+interface SesionResponseApi {
+  status?: { status?: string; message?: string };
+  requestId?: number;
+  processUrl?: string;
+}
+
+export interface CrearSesionPagoParams {
+  referencia: string;
+  descripcion: string;
+  monto: number;
+  returnUrl: string;
+  compradorEmail: string;
+  compradorNombre: string;
+  ip: string;
+  userAgent: string;
+}
+
+export async function crearSesionPago(
+  params: CrearSesionPagoParams
+): Promise<{ requestId: string; processUrl: string }> {
+  const respuesta = await fetch(`${BASE_URL}/api/session`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      auth: crearAuth(),
+      payment: {
+        reference: params.referencia,
+        description: params.descripcion,
+        amount: { currency: "CLP", total: params.monto },
+      },
+      buyer: {
+        email: params.compradorEmail,
+        name: params.compradorNombre,
+      },
+      returnUrl: params.returnUrl,
+      ipAddress: params.ip,
+      userAgent: params.userAgent,
+    }),
+  });
+
+  const datos = (await respuesta.json()) as SesionResponseApi;
+  if (!respuesta.ok || datos.status?.status === "FAILED" || !datos.requestId || !datos.processUrl) {
+    throw new Error(datos.status?.message || "No se pudo iniciar el pago con Getnet.");
+  }
+
+  return { requestId: String(datos.requestId), processUrl: datos.processUrl };
+}
+
+export type EstadoSesionGetnet = "APPROVED" | "REJECTED" | "PENDING";
+
+interface ConsultaResponseApi {
+  status?: { status?: string };
+  request?: {
+    payment?: Array<{ status?: { status?: string }; amount?: { total?: number } }>;
+  };
+}
+
+// Consulta el estado real de una sesión directo en Getnet. Esta
+// consulta -- firmada por nosotros con auth propio -- es la única
+// fuente de verdad para confirmar un pago: no se confía en el estado
+// que venga del navegador al volver del checkout ni en el contenido
+// de la notificación asíncrona (ver procesarConfirmacionPedido en
+// src/lib/pedidos.ts).
+export async function consultarEstadoSesion(
+  requestId: string
+): Promise<{ estado: EstadoSesionGetnet; montoPagado: number; raw: unknown }> {
+  const respuesta = await fetch(`${BASE_URL}/api/session/${encodeURIComponent(requestId)}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ auth: crearAuth() }),
+  });
+
+  const datos = (await respuesta.json()) as ConsultaResponseApi;
+  if (!respuesta.ok) {
+    throw new Error("No se pudo consultar el estado del pago en Getnet.");
+  }
+
+  const pago = datos.request?.payment?.[0];
+  const estadoCrudo = pago?.status?.status ?? datos.status?.status;
+  const estado: EstadoSesionGetnet =
+    estadoCrudo === "APPROVED" ? "APPROVED" : estadoCrudo === "REJECTED" ? "REJECTED" : "PENDING";
+
+  return { estado, montoPagado: pago?.amount?.total ?? 0, raw: datos };
+}

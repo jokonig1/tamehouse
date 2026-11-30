@@ -77,6 +77,14 @@ export interface ProductoImagen {
   created_at: string;
 }
 
+// No se le agregan "pendiente_pago"/"fallido" a este tipo todavía:
+// el panel de admin (src/app/admin/(protegido)/pedidos/page.tsx) usa
+// EstadoPedido en varios Record<EstadoPedido, ...> que esperan que la
+// unión sea exhaustiva (filtros, contadores), y ese panel no se tocó
+// en esta etapa a propósito. La columna `estado` en la base de datos
+// ya puede valer "pendiente_pago" o "fallido" (ver schema.sql) -- hay
+// que ampliar esta unión y los Record del admin juntos cuando se
+// actualice el panel para mostrar esos dos estados.
 export type EstadoPedido = "pagado" | "preparando" | "despachado" | "entregado";
 
 export interface Pedido {
@@ -100,6 +108,11 @@ export interface Pedido {
   codigo_descuento: string | null;
   descuento_aplicado: number;
   created_at: string;
+  // getnet_request_id/getnet_referencia/getnet_estado/getnet_confirmado_en
+  // también existen en la tabla (ver schema.sql) pero no se agregan
+  // aquí todavía por el mismo motivo que EstadoPedido más arriba: el
+  // panel de admin construye objetos PedidoListado a mano y se
+  // rompería si este tipo los exigiera.
 }
 
 export interface PedidoItem {

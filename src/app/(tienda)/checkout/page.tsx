@@ -257,13 +257,8 @@ export default function Page() {
 
   const [creandoPedido, setCreandoPedido] = useState(false);
   const [errorPedido, setErrorPedido] = useState<string | null>(null);
-  const [pedidoCreado, setPedidoCreado] = useState<string | null>(null);
+  const [pedidoPendienteId, setPedidoPendienteId] = useState<string | null>(null);
 
-  // TODO: esto simula el pago hasta que se integre Getnet de verdad --
-  // crea el pedido directo como "pagado", sin cobrar nada, para poder
-  // probar de punta a punta el flujo de envío de Chilexpress y el
-  // panel de admin. Los campos de tarjeta de la sección "Pago" son
-  // solo decorativos y no se leen ni se guardan en ningún lado.
   async function pagar() {
     setErrorPedido(null);
 
@@ -287,80 +282,92 @@ export default function Page() {
 
     setCreandoPedido(true);
 
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    // Si ya existe un pedido pendiente (por ejemplo, el intento
+    // anterior falló al crear la sesión en Getnet), no se crea uno
+    // nuevo -- se reintenta el pago para el mismo pedido, que ya
+    // tiene el stock reservado.
+    let pedidoId = pedidoPendienteId;
 
-    if (!user) {
-      setErrorPedido("Debes iniciar sesión para completar la compra.");
-      setCreandoPedido(false);
-      return;
+    if (!pedidoId) {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+
+      if (!user) {
+        setErrorPedido("Debes iniciar sesión para completar la compra.");
+        setCreandoPedido(false);
+        return;
+      }
+
+      const oficina = oficinas.find((o) => o.officeCode === oficinaSeleccionada);
+      const comunaNombre =
+        entrega === "envio"
+          ? comunas.find((c) => c.countyCode === comunaCode)?.countyName ?? ""
+          : comunaRetiroNombre;
+
+      // crear_pedido_pendiente hace todo en un solo paso atómico dentro
+      // de la base de datos: crea el pedido en estado "pendiente_pago",
+      // guarda los items y reserva el stock de cada variante -- si a
+      // algún producto no le alcanza el stock, no queda nada a medias.
+      // El pedido se confirma como pagado recién cuando Getnet
+      // confirma el pago (ver /api/getnet y /checkout/retorno).
+      const { data: nuevoPedidoId, error: errorPedidoRpc } = await supabase.rpc(
+        "crear_pedido_pendiente",
+        {
+          p_subtotal: subtotal,
+          p_costo_envio: costoEnvio,
+          p_direccion:
+            entrega === "envio"
+              ? `${calleEnvio.trim()} ${numeroEnvio.trim()}`
+              : `Retiro en ${oficina?.officeName ?? "sucursal"}`,
+          p_comuna: comunaNombre,
+          p_comuna_code: entrega === "envio" ? comunaCode : comunaRetiroCode,
+          p_calle: entrega === "envio" ? calleEnvio.trim() : "DEFAULT",
+          p_numero: entrega === "envio" ? numeroEnvio.trim() : "0",
+          p_depto: entrega === "envio" ? depto.trim() || null : null,
+          p_destinatario_nombre: `${nombre.trim()} ${apellidos.trim()}`.trim(),
+          p_destinatario_telefono: telefono.trim(),
+          p_destinatario_email: email.trim(),
+          p_servicio_type_code: entrega === "envio" ? servicioSeleccionado : servicioRetiro,
+          p_retiro_oficina_code: entrega === "retiro" ? oficinaSeleccionada : null,
+          p_retiro_oficina_nombre: entrega === "retiro" ? oficina?.officeName ?? null : null,
+          p_items: items.map((item) => ({
+            varianteId: item.id,
+            cantidad: item.cantidad,
+            precioUnitario: item.precio,
+          })),
+          p_codigo_descuento: codigoAplicado?.codigo ?? null,
+        }
+      );
+
+      if (errorPedidoRpc || !nuevoPedidoId) {
+        setErrorPedido(errorPedidoRpc?.message ?? "No se pudo crear el pedido.");
+        setCreandoPedido(false);
+        return;
+      }
+
+      pedidoId = nuevoPedidoId;
+      setPedidoPendienteId(nuevoPedidoId);
+      clearCart();
     }
 
-    const oficina = oficinas.find((o) => o.officeCode === oficinaSeleccionada);
-    const comunaNombre =
-      entrega === "envio"
-        ? comunas.find((c) => c.countyCode === comunaCode)?.countyName ?? ""
-        : comunaRetiroNombre;
-
-    // crear_pedido hace todo en un solo paso atómico dentro de la base
-    // de datos: crea el pedido, guarda los items y descuenta el stock
-    // de cada variante -- si a algún producto no le alcanza el stock,
-    // no queda nada a medias (ni el pedido ni los items se crean).
-    const { data: pedidoId, error: errorPedidoRpc } = await supabase.rpc("crear_pedido", {
-      p_subtotal: subtotal,
-      p_costo_envio: costoEnvio,
-      p_direccion:
-        entrega === "envio"
-          ? `${calleEnvio.trim()} ${numeroEnvio.trim()}`
-          : `Retiro en ${oficina?.officeName ?? "sucursal"}`,
-      p_comuna: comunaNombre,
-      p_comuna_code: entrega === "envio" ? comunaCode : comunaRetiroCode,
-      p_calle: entrega === "envio" ? calleEnvio.trim() : "DEFAULT",
-      p_numero: entrega === "envio" ? numeroEnvio.trim() : "0",
-      p_depto: entrega === "envio" ? depto.trim() || null : null,
-      p_destinatario_nombre: `${nombre.trim()} ${apellidos.trim()}`.trim(),
-      p_destinatario_telefono: telefono.trim(),
-      p_destinatario_email: email.trim(),
-      p_servicio_type_code: entrega === "envio" ? servicioSeleccionado : servicioRetiro,
-      p_retiro_oficina_code: entrega === "retiro" ? oficinaSeleccionada : null,
-      p_retiro_oficina_nombre: entrega === "retiro" ? oficina?.officeName ?? null : null,
-      p_items: items.map((item) => ({
-        varianteId: item.id,
-        cantidad: item.cantidad,
-        precioUnitario: item.precio,
-      })),
-      p_codigo_descuento: codigoAplicado?.codigo ?? null,
+    const respuesta = await fetch("/api/getnet", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pedidoId }),
     });
-
+    const datos = await respuesta.json();
     setCreandoPedido(false);
 
-    if (errorPedidoRpc || !pedidoId) {
-      setErrorPedido(errorPedidoRpc?.message ?? "No se pudo crear el pedido.");
+    if (!respuesta.ok || !datos.processUrl) {
+      setErrorPedido(datos.error ?? "No se pudo iniciar el pago con Getnet.");
       return;
     }
 
-    clearCart();
-    setPedidoCreado(pedidoId);
+    window.location.href = datos.processUrl;
   }
 
-  if (pedidoCreado) {
-    return (
-      <div className="flex min-h-[calc(100vh-5rem)] flex-col items-center justify-center gap-4 bg-white px-6 text-center text-black">
-        <p className="text-lg font-semibold">¡Pedido creado!</p>
-        <p className="max-w-sm text-sm text-black/60">
-          Como el pago con Getnet todavía no está implementado, este pedido se guardó
-          directamente como pagado para poder probar el flujo de envío y el panel de admin.
-        </p>
-        <p className="font-mono text-xs text-black/40">{pedidoCreado}</p>
-        <Link href="/mi-cuenta/pedidos" className="text-sm font-medium underline hover:opacity-70">
-          Ver mis pedidos
-        </Link>
-      </div>
-    );
-  }
-
-  if (items.length === 0) {
+  if (items.length === 0 && !pedidoPendienteId) {
     return (
       <div className="flex min-h-[calc(100vh-5rem)] flex-col items-center justify-center gap-4 bg-white text-black">
         <p className="text-black/60">Tu carrito está vacío.</p>
@@ -632,50 +639,21 @@ export default function Page() {
           <div>
             <h2 className="text-lg font-semibold">Pago</h2>
             <p className="text-sm text-black/50">
-              Todas las transacciones son seguras y están encriptadas.
+              Todas las transacciones son seguras y están encriptadas. Ingresas los datos de tu
+              tarjeta en la página de Getnet, nunca en Tamehouse.
             </p>
 
-            <div className="mt-3 rounded-md border border-black bg-black/[.02] p-4">
-              <div className="flex items-center justify-between">
-                <label className="flex items-center gap-2 text-sm font-medium">
-                  <input type="radio" name="pago" checked readOnly className="h-4 w-4" />
-                  Tarjeta de crédito
-                </label>
-                <div className="flex gap-1.5">
-                  {TARJETAS.map((t) => (
-                    <span
-                      key={t}
-                      className="flex h-6 items-center rounded border border-black/10 bg-white px-2 text-[10px] font-semibold text-black/60"
-                    >
-                      {t}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              <div className="mt-4 flex flex-col gap-3">
-                <input placeholder="Número de tarjeta" className={inputClass} />
-                <div className="grid grid-cols-2 gap-3">
-                  <input placeholder="Fecha de vencimiento (MM / AA)" className={inputClass} />
-                  <input placeholder="Código de seguridad" className={inputClass} />
-                </div>
-                <input placeholder="Nombre del titular" className={inputClass} />
-                <div className="grid grid-cols-[100px_1fr] gap-3">
-                  <select className={inputClass} defaultValue="RUT">
-                    <option value="RUT">RUT</option>
-                    <option value="PASAPORTE">Pasaporte</option>
-                  </select>
-                  <input placeholder="Número de documento" className={inputClass} />
-                </div>
-                <select className={inputClass} defaultValue="">
-                  <option value="" disabled>
-                    Cuotas
-                  </option>
-                  <option value="1">1 cuota sin interés</option>
-                  <option value="3">3 cuotas</option>
-                  <option value="6">6 cuotas</option>
-                  <option value="12">12 cuotas</option>
-                </select>
+            <div className="mt-3 flex items-center justify-between rounded-md border border-black bg-black/[.02] p-4">
+              <span className="text-sm font-medium">Tarjeta de crédito o débito</span>
+              <div className="flex gap-1.5">
+                {TARJETAS.map((t) => (
+                  <span
+                    key={t}
+                    className="flex h-6 items-center rounded border border-black/10 bg-white px-2 text-[10px] font-semibold text-black/60"
+                  >
+                    {t}
+                  </span>
+                ))}
               </div>
             </div>
           </div>
@@ -688,7 +666,11 @@ export default function Page() {
             disabled={creandoPedido}
             className="flex h-12 items-center justify-center rounded-md bg-black text-sm font-semibold uppercase tracking-widest text-white transition-colors hover:bg-black/80 disabled:opacity-50"
           >
-            {creandoPedido ? "Procesando..." : `Pagar ${formatoPrecio.format(total)}`}
+            {creandoPedido
+              ? "Procesando..."
+              : pedidoPendienteId
+              ? "Reintentar pago"
+              : `Pagar ${formatoPrecio.format(total)} con Getnet`}
           </button>
         </div>
       </div>

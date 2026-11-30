@@ -1381,3 +1381,292 @@ alter table configuracion_musica
 -- de columnas fijas queda como jsonb: [{"etiqueta":"Ancho","valor":"50 cm"}, ...].
 alter table variantes
   add column medidas jsonb not null default '[]'::jsonb;
+
+-- ============================================
+-- GETNET: pago real (ambiente de pruebas)
+-- ============================================
+-- Los pedidos ahora pasan por 'pendiente_pago' antes de 'pagado' (o
+-- terminan en 'fallido' si Getnet rechaza o el cliente abandona el
+-- pago). crear_pedido() queda como código muerto -- no se borra, pero
+-- se le quita el permiso para que ninguna sesión logueada pueda
+-- seguir llamándola directo y marcar un pedido "pagado" gratis.
+revoke execute on function public.crear_pedido(
+  integer, integer, text, text, text, text, text, text, text, text, text, integer, integer, text, jsonb, text
+) from authenticated;
+
+alter table pedidos
+  add column getnet_request_id text,
+  add column getnet_referencia text,
+  add column getnet_estado text,
+  add column getnet_confirmado_en timestamptz;
+
+-- Idéntica a crear_pedido(), salvo que: (a) el pedido queda en
+-- 'pendiente_pago' en vez de 'pagado' -- recién se confirma cuando
+-- Getnet confirma el pago --, y (b) los chequeos de cupo del código
+-- de descuento excluyen pedidos 'fallido', porque si no un pago
+-- rechazado le costaría el cupo al cliente para siempre y reduciría
+-- el cupo global del código por pedidos que nunca se pagaron. El
+-- stock se reserva aquí mismo (igual que antes) para no vender dos
+-- veces la última unidad mientras alguien está pagando en Getnet;
+-- fallar_pedido_pendiente() lo devuelve si el pago no se completa.
+create function public.crear_pedido_pendiente(
+  p_subtotal integer,
+  p_costo_envio integer,
+  p_direccion text,
+  p_comuna text,
+  p_comuna_code text,
+  p_calle text,
+  p_numero text,
+  p_depto text,
+  p_destinatario_nombre text,
+  p_destinatario_telefono text,
+  p_destinatario_email text,
+  p_servicio_type_code integer,
+  p_retiro_oficina_code integer,
+  p_retiro_oficina_nombre text,
+  p_items jsonb,
+  p_codigo_descuento text default null
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_pedido_id uuid;
+  v_item jsonb;
+  v_variante_id uuid;
+  v_cantidad integer;
+  v_precio_unitario integer;
+  v_nombre_producto text;
+  v_talla text;
+  v_codigo record;
+  v_hay_oferta boolean := false;
+  v_descuento integer := 0;
+  v_codigo_normalizado text;
+  v_total integer;
+begin
+  if auth.uid() is null then
+    raise exception 'Debes iniciar sesión para comprar.';
+  end if;
+
+  select exists (
+    select 1
+    from jsonb_array_elements(p_items) it
+    join variantes va on va.id = (it ->> 'varianteId')::uuid
+    join productos p on p.id = va.producto_id
+    where p.precio_oferta is not null
+      and (p.oferta_hasta is null or p.oferta_hasta > now())
+  ) into v_hay_oferta;
+
+  if p_codigo_descuento is not null and trim(p_codigo_descuento) <> '' then
+    v_codigo_normalizado := upper(trim(p_codigo_descuento));
+
+    select * into v_codigo
+    from codigos_descuento
+    where codigo = v_codigo_normalizado
+      and activo = true
+    for update;
+
+    if not found then
+      raise exception 'El código de descuento no existe o ya no está activo.';
+    end if;
+
+    if v_codigo.vigente_hasta is not null and v_codigo.vigente_hasta < now() then
+      raise exception 'El código de descuento ya venció.';
+    end if;
+
+    if v_codigo.usos_maximos is not null and v_codigo.usos_actuales >= v_codigo.usos_maximos then
+      raise exception 'El código de descuento alcanzó su límite de usos.';
+    end if;
+
+    if v_codigo.usuarios_maximos is not null
+       and not exists (
+         select 1 from pedidos
+         where codigo_descuento = v_codigo.codigo and cliente_id = auth.uid() and estado <> 'fallido'
+       )
+       and (
+         select count(distinct cliente_id) from pedidos
+         where codigo_descuento = v_codigo.codigo and estado <> 'fallido'
+       ) >= v_codigo.usuarios_maximos
+    then
+      raise exception 'Este código de descuento alcanzó el límite de clientes que pueden usarlo.';
+    end if;
+
+    if v_codigo.monto_minimo is not null and p_subtotal < v_codigo.monto_minimo then
+      raise exception 'El código requiere una compra mínima de %.', v_codigo.monto_minimo;
+    end if;
+
+    if v_hay_oferta and not v_codigo.permite_con_oferta then
+      raise exception 'Este código no se puede combinar con productos en oferta.';
+    end if;
+
+    v_descuento := case
+      when v_codigo.tipo = 'porcentaje' then round(p_subtotal * v_codigo.valor / 100.0)::integer
+      else least(v_codigo.valor, p_subtotal)
+    end;
+
+    if v_codigo.tope_maximo is not null then
+      v_descuento := least(v_descuento, v_codigo.tope_maximo);
+    end if;
+
+    update codigos_descuento set usos_actuales = usos_actuales + 1 where id = v_codigo.id;
+  end if;
+
+  v_total := greatest(0, p_subtotal - v_descuento) + p_costo_envio;
+
+  insert into pedidos (
+    cliente_id, estado, total, direccion, comuna, comuna_code, calle, numero, depto,
+    destinatario_nombre, destinatario_telefono, destinatario_email,
+    servicio_type_code, retiro_oficina_code, retiro_oficina_nombre,
+    codigo_descuento, descuento_aplicado
+  ) values (
+    auth.uid(), 'pendiente_pago', v_total, p_direccion, p_comuna, p_comuna_code, p_calle, p_numero, p_depto,
+    p_destinatario_nombre, p_destinatario_telefono, p_destinatario_email,
+    p_servicio_type_code, p_retiro_oficina_code, p_retiro_oficina_nombre,
+    case when v_descuento > 0 then v_codigo_normalizado else null end, v_descuento
+  )
+  returning id into v_pedido_id;
+
+  for v_item in select * from jsonb_array_elements(p_items)
+  loop
+    v_variante_id := (v_item ->> 'varianteId')::uuid;
+    v_cantidad := (v_item ->> 'cantidad')::integer;
+    v_precio_unitario := (v_item ->> 'precioUnitario')::integer;
+
+    update variantes
+    set stock = stock - v_cantidad
+    where id = v_variante_id and stock >= v_cantidad;
+
+    if not found then
+      select p.nombre, va.talla into v_nombre_producto, v_talla
+      from variantes va join productos p on p.id = va.producto_id
+      where va.id = v_variante_id;
+
+      raise exception 'Sin stock suficiente de % (talla %).',
+        coalesce(v_nombre_producto, 'producto'), coalesce(v_talla, '-');
+    end if;
+
+    insert into pedido_items (pedido_id, variante_id, cantidad, precio_unitario)
+    values (v_pedido_id, v_variante_id, v_cantidad, v_precio_unitario);
+  end loop;
+
+  return v_pedido_id;
+end;
+$$;
+
+revoke execute on function public.crear_pedido_pendiente(
+  integer, integer, text, text, text, text, text, text, text, text, text, integer, integer, text, jsonb, text
+) from public;
+
+grant execute on function public.crear_pedido_pendiente(
+  integer, integer, text, text, text, text, text, text, text, text, text, integer, integer, text, jsonb, text
+) to authenticated;
+
+-- Confirma el pago de un pedido pendiente. Solo la llama nuestro
+-- propio código server-side (rutas /api/getnet/*, el webhook, el
+-- cron de limpieza) después de haber consultado el estado directo en
+-- Getnet -- nunca se confía en el monto/estado que mande el
+-- navegador ni el payload crudo del webhook. Idempotente (si ya
+-- estaba 'pagado' devuelve false sin error) porque el retorno del
+-- navegador, el webhook y el cron pueden llegar casi a la vez para
+-- el mismo pedido; el "for update" bloquea la fila mientras dura la
+-- transacción, así que el segundo que llega ve el estado ya
+-- actualizado por el primero.
+create function public.confirmar_pago_pedido(
+  p_pedido_id uuid,
+  p_referencia_getnet text,
+  p_monto_pagado integer
+)
+returns boolean
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_total integer;
+  v_estado text;
+begin
+  select total, estado into v_total, v_estado
+  from pedidos where id = p_pedido_id
+  for update;
+
+  if not found then
+    raise exception 'Pedido % no existe.', p_pedido_id;
+  end if;
+
+  if v_estado = 'pagado' then
+    return false;
+  end if;
+
+  if v_estado <> 'pendiente_pago' then
+    raise exception 'El pedido % no está pendiente de pago (estado actual: %).', p_pedido_id, v_estado;
+  end if;
+
+  if p_monto_pagado <> v_total then
+    raise exception 'El monto pagado (%) no coincide con el total del pedido (%).', p_monto_pagado, v_total;
+  end if;
+
+  update pedidos
+  set estado = 'pagado',
+      getnet_referencia = p_referencia_getnet,
+      getnet_estado = 'APPROVED',
+      getnet_confirmado_en = now()
+  where id = p_pedido_id;
+
+  return true;
+end;
+$$;
+
+revoke execute on function public.confirmar_pago_pedido(uuid, text, integer) from public;
+grant execute on function public.confirmar_pago_pedido(uuid, text, integer) to service_role;
+
+-- Marca un pedido pendiente como fallido (pago rechazado o
+-- abandonado) y deshace lo que crear_pedido_pendiente() reservó:
+-- devuelve el stock y libera el cupo del código de descuento, si se
+-- usó uno. Mismo motivo de idempotencia que confirmar_pago_pedido().
+create function public.fallar_pedido_pendiente(p_pedido_id uuid)
+returns boolean
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_estado text;
+  v_codigo text;
+begin
+  select estado, codigo_descuento into v_estado, v_codigo
+  from pedidos where id = p_pedido_id
+  for update;
+
+  if not found then
+    raise exception 'Pedido % no existe.', p_pedido_id;
+  end if;
+
+  if v_estado <> 'pendiente_pago' then
+    return false;
+  end if;
+
+  update pedidos
+  set estado = 'fallido',
+      getnet_estado = 'REJECTED',
+      getnet_confirmado_en = now()
+  where id = p_pedido_id;
+
+  update variantes v
+  set stock = v.stock + pi.cantidad
+  from pedido_items pi
+  where pi.pedido_id = p_pedido_id and v.id = pi.variante_id;
+
+  if v_codigo is not null then
+    update codigos_descuento
+    set usos_actuales = greatest(0, usos_actuales - 1)
+    where codigo = v_codigo;
+  end if;
+
+  return true;
+end;
+$$;
+
+revoke execute on function public.fallar_pedido_pendiente(uuid) from public;
+grant execute on function public.fallar_pedido_pendiente(uuid) to service_role;
