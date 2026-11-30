@@ -11,26 +11,14 @@ const POLITICAS = [
   { href: "/politicas/terminos", label: "Términos del servicio" },
 ];
 
-function IconoRedSocial({ nombre }: { nombre: "facebook" | "youtube" | "instagram" | "tiktok" }) {
+function IconoRedSocial({ nombre }: { nombre: "instagram" }) {
   const paths: Record<typeof nombre, React.ReactNode> = {
-    facebook: (
-      <path d="M14 9h2V6h-2c-1.66 0-3 1.34-3 3v2H9v3h2v6h3v-6h2.1l.4-3H14V9c0-.28.22-.5.5-.5H14V9Z" />
-    ),
-    youtube: (
-      <>
-        <rect x="3" y="6" width="18" height="12" rx="3" fill="none" stroke="currentColor" strokeWidth={1.5} />
-        <path d="M10.5 9.5v5l4.5-2.5-4.5-2.5Z" />
-      </>
-    ),
     instagram: (
       <>
         <rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" strokeWidth={1.5} />
         <circle cx="12" cy="12" r="3.8" fill="none" stroke="currentColor" strokeWidth={1.5} />
         <circle cx="17.2" cy="6.8" r="1.1" />
       </>
-    ),
-    tiktok: (
-      <path d="M15 3v9.5a2.8 2.8 0 1 1-2.4-2.77V7.3a5.3 5.3 0 1 0 4.9 5.28V9.3a5.9 5.9 0 0 0 3.5 1.15V7.9A3.5 3.5 0 0 1 17.5 4.4V3H15Z" />
     ),
   };
 
@@ -41,11 +29,8 @@ function IconoRedSocial({ nombre }: { nombre: "facebook" | "youtube" | "instagra
   );
 }
 
-const REDES: { nombre: "facebook" | "youtube" | "instagram" | "tiktok"; href: string }[] = [
-  { nombre: "facebook", href: "#" },
-  { nombre: "youtube", href: "#" },
-  { nombre: "instagram", href: "#" },
-  { nombre: "tiktok", href: "#" },
+const REDES: { nombre: "instagram"; href: string }[] = [
+  { nombre: "instagram", href: "https://www.instagram.com/tamehouse_/" },
 ];
 
 export default function Footer() {
@@ -57,7 +42,7 @@ export default function Footer() {
 
           <p className="mt-8 text-sm font-semibold text-white">Contacto</p>
           <a
-            href="mailto:contacto@tamehouse.cl"
+            href="mailto:Ventastamehouse@gmail.com"
             className="mt-3 flex w-fit items-center gap-3 text-sm hover:text-white"
           >
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-black">
@@ -66,7 +51,7 @@ export default function Footer() {
                 <path strokeLinecap="round" strokeLinejoin="round" d="m3.5 6 8.5 7 8.5-7" />
               </svg>
             </span>
-            contacto@tamehouse.cl
+            Ventastamehouse@gmail.com
           </a>
         </div>
 
@@ -103,6 +88,8 @@ export default function Footer() {
               <a
                 key={red.nombre}
                 href={red.href}
+                target="_blank"
+                rel="noopener noreferrer"
                 aria-label={red.nombre}
                 className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-black transition-opacity hover:opacity-80"
               >

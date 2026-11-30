@@ -52,8 +52,8 @@ export default function Page() {
             <h2 className="text-base font-semibold text-black">¿Tienes dudas sobre tu envío?</h2>
             <p className="mt-3">
               Escríbenos a{" "}
-              <a href="mailto:contacto@tamehouse.cl" className="underline hover:opacity-70">
-                contacto@tamehouse.cl
+              <a href="mailto:Ventastamehouse@gmail.com" className="underline hover:opacity-70">
+                Ventastamehouse@gmail.com
               </a>{" "}
               con tu número de pedido y te ayudamos.
             </p>

@@ -34,8 +34,8 @@ export default function Page() {
             <p className="mt-3">
               Eres responsable de mantener tu contraseña segura y de la actividad que ocurra en
               tu cuenta. Si notas un uso no autorizado, avísanos de inmediato a{" "}
-              <a href="mailto:contacto@tamehouse.cl" className="underline hover:opacity-70">
-                contacto@tamehouse.cl
+              <a href="mailto:Ventastamehouse@gmail.com" className="underline hover:opacity-70">
+                Ventastamehouse@gmail.com
               </a>
               .
             </p>

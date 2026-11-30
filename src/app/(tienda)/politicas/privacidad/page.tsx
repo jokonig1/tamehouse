@@ -72,8 +72,8 @@ export default function Page() {
                 Mi cuenta
               </Link>
               . Si quieres solicitar la eliminación de tu cuenta y tus datos, escríbenos a{" "}
-              <a href="mailto:contacto@tamehouse.cl" className="underline hover:opacity-70">
-                contacto@tamehouse.cl
+              <a href="mailto:Ventastamehouse@gmail.com" className="underline hover:opacity-70">
+                Ventastamehouse@gmail.com
               </a>
               .
             </p>
