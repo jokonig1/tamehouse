@@ -13,7 +13,8 @@ export default function Page() {
 
         <div className="mt-8 flex flex-col gap-8 text-sm leading-relaxed text-zinc-700">
           <p>
-            Al usar Tamehouse y comprar en esta tienda, aceptas los siguientes términos. Te
+            Tamehouse es operado por <strong className="text-black">Aerstame SpA</strong>. Al
+            usar Tamehouse y comprar en esta tienda, aceptas los siguientes términos. Te
             recomendamos leerlos junto con nuestra{" "}
             <Link href="/politicas/devoluciones" className="underline hover:opacity-70">
               política de devoluciones
