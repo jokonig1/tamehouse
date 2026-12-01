@@ -62,6 +62,9 @@ export async function crearSesionPago(
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       auth: crearAuth(),
+      locale: "es_CL",
+      // Obligatorio: mínimo 5 minutos hacia adelante (manual v2.2).
+      expiration: new Date(Date.now() + 15 * 60 * 1000).toISOString(),
       payment: {
         reference: params.referencia,
         description: params.descripcion,
@@ -92,6 +95,9 @@ interface ConsultaResponseApi {
   request?: {
     payment?: Array<{ status?: { status?: string }; amount?: { total?: number } }>;
   };
+  // Según el manual, el arreglo de pagos podría venir al nivel superior
+  // y no dentro de "request": se leen ambos lugares.
+  payment?: Array<{ status?: { status?: string }; amount?: { total?: number } }>;
 }
 
 // Consulta el estado real de una sesión directo en Getnet. Esta
@@ -114,7 +120,7 @@ export async function consultarEstadoSesion(
     throw new Error("No se pudo consultar el estado del pago en Getnet.");
   }
 
-  const pago = datos.request?.payment?.[0];
+  const pago = datos.payment?.[0] ?? datos.request?.payment?.[0];
   const estadoCrudo = pago?.status?.status ?? datos.status?.status;
   const estado: EstadoSesionGetnet =
     estadoCrudo === "APPROVED" ? "APPROVED" : estadoCrudo === "REJECTED" ? "REJECTED" : "PENDING";

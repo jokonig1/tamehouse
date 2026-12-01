@@ -43,9 +43,13 @@ export async function POST(request: Request) {
 
   const returnUrl = `${new URL(request.url).origin}/checkout/retorno?pedido=${pedido.id}`;
 
+  // Getnet limita la referencia a 32 caracteres: el UUID con guiones
+  // mide 36, sin guiones mide justo 32.
+  const referencia = pedido.id.replace(/-/g, "");
+
   try {
     const { requestId, processUrl } = await crearSesionPago({
-      referencia: pedido.id,
+      referencia,
       descripcion: "Compra en Tamehouse",
       monto: pedido.total,
       returnUrl,
@@ -57,7 +61,7 @@ export async function POST(request: Request) {
 
     await admin
       .from("pedidos")
-      .update({ getnet_request_id: requestId, getnet_referencia: pedido.id })
+      .update({ getnet_request_id: requestId, getnet_referencia: referencia })
       .eq("id", pedido.id);
 
     return NextResponse.json({ processUrl });

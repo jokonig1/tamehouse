@@ -17,15 +17,26 @@ export async function POST(request: Request) {
   try {
     const datos = (await request.json()) as NotificacionGetnet;
 
-    let pedidoId = typeof datos.reference === "string" ? datos.reference : null;
+    const admin = getSupabaseAdmin();
+    let pedidoId: string | null = null;
 
-    if (!pedidoId && datos.requestId != null) {
-      const admin = getSupabaseAdmin();
+    // La referencia que enviamos a Getnet es el UUID del pedido sin
+    // guiones, así que se busca por getnet_referencia o por requestId.
+    if (datos.requestId != null) {
       const { data: pedido } = await admin
         .from("pedidos")
         .select("id")
         .eq("getnet_request_id", String(datos.requestId))
-        .single();
+        .maybeSingle();
+      pedidoId = pedido?.id ?? null;
+    }
+
+    if (!pedidoId && datos.reference != null) {
+      const { data: pedido } = await admin
+        .from("pedidos")
+        .select("id")
+        .eq("getnet_referencia", String(datos.reference))
+        .maybeSingle();
       pedidoId = pedido?.id ?? null;
     }
 
