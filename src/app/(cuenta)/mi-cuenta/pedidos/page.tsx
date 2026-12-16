@@ -22,10 +22,12 @@ function formatoFecha(fechaIso: string) {
 }
 
 const ESTADOS: Record<string, { label: string; pill: string }> = {
+  pendiente_pago: { label: "Pago pendiente", pill: "bg-amber-100 text-amber-700" },
   pagado: { label: "Pagado", pill: "bg-emerald-100 text-emerald-700" },
   preparando: { label: "Preparando", pill: "bg-purple-100 text-purple-700" },
   despachado: { label: "Despachado", pill: "bg-blue-100 text-blue-700" },
   entregado: { label: "Entregado", pill: "bg-green-100 text-green-700" },
+  fallido: { label: "Pago rechazado", pill: "bg-red-100 text-red-700" },
 };
 
 type ItemPedido = {

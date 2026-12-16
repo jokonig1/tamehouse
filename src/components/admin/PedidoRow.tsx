@@ -108,7 +108,13 @@ export default function PedidoRow({ pedido }: PedidoRowProps) {
   const [errorEstadoEnvio, setErrorEstadoEnvio] = useState<string | null>(null);
 
   const [generandoEnvio, setGenerandoEnvio] = useState(false);
-  const [errorGenerarEnvio, setErrorGenerarEnvio] = useState<string | null>(null);
+  const [errorGenerarEnvio, setErrorGenerarEnvio] = useState<string | null>(
+    pedido.estado_guia === "sin_saldo"
+      ? "No había saldo en Envia la última vez. Recarga y vuelve a intentar."
+      : pedido.error_guia ?? null
+  );
+  const [etiquetaUrl, setEtiquetaUrl] = useState<string | null>(pedido.etiqueta_url ?? null);
+  const [trackingUrl, setTrackingUrl] = useState<string | null>(pedido.tracking_url ?? null);
 
   const [etiquetaBase64, setEtiquetaBase64] = useState<string | null>(null);
   const [cargandoEtiqueta, setCargandoEtiqueta] = useState(false);
@@ -196,8 +202,36 @@ export default function PedidoRow({ pedido }: PedidoRowProps) {
     }
   }
 
-  // Genera el envío real en Chilexpress para este pedido, con el
-  // paquete declarado en PAQUETE_FIJO (ver comentario ahí arriba).
+  // Pedidos nuevos: genera la guía con la capa de envíos (Envia), con
+  // el courier y servicio que el cliente eligió al pagar. Cada guía
+  // descuenta saldo real de Envia, por eso se confirma antes.
+  async function generarGuia() {
+    if (!confirm(`¿Generar la guía con ${pedido.courier ?? "el courier"} para este pedido? Descuenta saldo de Envia.`)) return;
+
+    setGenerandoEnvio(true);
+    setErrorGenerarEnvio(null);
+
+    try {
+      const res = await fetch("/api/envios/generar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pedidoId: pedido.id }),
+      });
+      const datos = await res.json();
+      if (!res.ok) throw new Error(datos.error ?? "No se pudo generar la guía.");
+
+      setSeguimiento(datos.envio.numeroSeguimiento);
+      setEtiquetaUrl(datos.envio.etiquetaUrl ?? null);
+      setTrackingUrl(datos.envio.trackingUrl ?? null);
+    } catch (err) {
+      setErrorGenerarEnvio(err instanceof Error ? err.message : "No se pudo generar la guía.");
+    } finally {
+      setGenerandoEnvio(false);
+    }
+  }
+
+  // Pedidos antiguos (antes de Envia): genera el envío en Chilexpress
+  // con el paquete declarado en PAQUETE_FIJO (ver comentario arriba).
   async function generarEnvio() {
     if (
       !pedido.comuna_code ||
@@ -264,6 +298,12 @@ export default function PedidoRow({ pedido }: PedidoRowProps) {
   // ejemplo, se generó el envío en una sesión anterior -- se busca
   // recién al pedirla para imprimir.
   async function imprimirEtiqueta() {
+    // Guías de Envia: la etiqueta es un PDF en su servidor.
+    if (etiquetaUrl) {
+      window.open(etiquetaUrl, "_blank", "noopener");
+      return;
+    }
+
     let etiqueta = etiquetaBase64;
 
     if (!etiqueta) {
@@ -503,7 +543,7 @@ export default function PedidoRow({ pedido }: PedidoRowProps) {
                 <button
                   type="button"
                   onClick={imprimirEtiqueta}
-                  disabled={cargandoEtiqueta || !pedido.numero_seguimiento}
+                  disabled={cargandoEtiqueta || !(pedido.numero_seguimiento || etiquetaUrl)}
                   className="w-fit border border-black px-4 py-2 text-xs font-semibold uppercase tracking-widest text-black hover:bg-black/5 disabled:opacity-50 dark:border-white dark:text-white dark:hover:bg-white/10"
                 >
                   {cargandoEtiqueta ? "Cargando..." : "Imprimir etiqueta"}
@@ -512,14 +552,18 @@ export default function PedidoRow({ pedido }: PedidoRowProps) {
             </div>
 
             <div className="max-w-xs">
-              {!pedido.numero_seguimiento && (
+              {!pedido.numero_seguimiento && !seguimiento && (
                 <button
                   type="button"
-                  onClick={generarEnvio}
+                  onClick={pedido.courier ? generarGuia : generarEnvio}
                   disabled={generandoEnvio || cargandoItems || items.length === 0}
                   className="w-fit bg-black px-4 py-2 text-xs font-semibold uppercase tracking-widest text-white hover:opacity-70 disabled:opacity-50 dark:bg-white dark:text-black"
                 >
-                  {generandoEnvio ? "Generando..." : "Generar envío con Chilexpress"}
+                  {generandoEnvio
+                    ? "Generando..."
+                    : pedido.courier
+                    ? `Generar guía (${pedido.courier} · ${pedido.servicio_envio ?? ""})`
+                    : "Generar envío con Chilexpress"}
                 </button>
               )}
 
@@ -540,7 +584,18 @@ export default function PedidoRow({ pedido }: PedidoRowProps) {
                 />
               </div>
 
-              {pedido.numero_seguimiento && (
+              {trackingUrl && (
+                <a
+                  href={trackingUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-2 inline-block text-xs font-semibold text-blue-600 hover:opacity-70 dark:text-blue-400"
+                >
+                  Ver seguimiento
+                </a>
+              )}
+
+              {pedido.numero_seguimiento && !trackingUrl && !pedido.courier && (
                 <button
                   type="button"
                   onClick={consultarEstadoEnvio}

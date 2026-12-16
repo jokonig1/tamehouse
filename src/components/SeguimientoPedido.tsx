@@ -9,10 +9,12 @@ const PASOS = [
 ];
 
 const MENSAJES: Record<string, string> = {
+  pendiente_pago: "Estamos esperando la confirmación del pago con Getnet.",
   pagado: "¡Listo! Tu pago fue confirmado y ya estamos preparando tu pedido.",
   preparando: "Tu pedido se está preparando para el envío.",
   despachado: "Tu pedido ya está en camino.",
   entregado: "Tu pedido fue entregado. ¡Gracias por tu compra!",
+  fallido: "El pago no se pudo completar. No se te cobró nada y el stock quedó liberado.",
 };
 
 function formatoFechaHora(fechaIso: string) {
