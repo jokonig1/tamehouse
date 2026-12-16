@@ -5,36 +5,29 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useCart } from "@/lib/cart";
 import { supabase } from "@/lib/supabase";
+import { REGIONES_CHILE } from "@/lib/shipping/comunas";
 
-type Region = { regionId: string; regionName: string };
-type Comuna = { countyCode: string; countyName: string };
-type OpcionEnvio = { servicio: number; descripcion: string; precio: number };
-
-// Chilexpress no incluye el plazo de entrega en la cotización, solo
-// el nombre del servicio -- este texto es fijo, según lo que
-// Chilexpress publica en su guía de servicios (no cambia por pedido).
-const DETALLE_SERVICIO_ENVIO: Record<string, string> = {
-  PRIORITARIO:
-    "Hasta 2 días hábiles desde que se despacha tu pedido, antes de las 11:00 hrs (RM) o 12:00 hrs (regiones).",
-  EXPRESS: "Hasta 2 días hábiles desde que se despacha tu pedido, hasta las 19:00 hrs.",
-  EXTENDIDO: "Entrega en un plazo mayor a Express, a un costo más bajo.",
-  EXTREMO: "Para zonas extremas o de menor cobertura; el plazo puede ser mayor.",
-  AMPM: "Entrega prioritaria con ventana horaria acotada (mañana o tarde).",
+// Opción de envío cotizada en el servidor (/api/envios/cotizar). El id
+// es el de la cotización guardada: el pedido se crea con ese id y el
+// precio lo toma la base de datos, no este componente.
+type OpcionEnvio = {
+  id: string;
+  courier: string;
+  servicio: string;
+  descripcion: string;
+  precio: number;
+  plazo: string | null;
 };
 
-function detalleServicioEnvio(descripcion: string) {
-  const clave = Object.keys(DETALLE_SERVICIO_ENVIO).find((k) =>
-    descripcion.toUpperCase().includes(k)
-  );
-  return clave ? DETALLE_SERVICIO_ENVIO[clave] : null;
+const NOMBRE_COURIER: Record<string, string> = {
+  starken: "Starken",
+  chilexpress: "Chilexpress",
+};
+
+function nombreOpcion(o: OpcionEnvio) {
+  const courier = NOMBRE_COURIER[o.courier] ?? o.courier;
+  return `${courier} · ${o.descripcion}`;
 }
-type Oficina = {
-  officeCode: number;
-  officeName: string;
-  comuna: string;
-  region: string;
-  direccion: string;
-};
 
 const formatoPrecio = new Intl.NumberFormat("es-CL", {
   style: "currency",
@@ -46,170 +39,70 @@ const TARJETAS = ["VISA", "Mastercard", "AMEX", "Diners"];
 const inputClass =
   "h-12 w-full rounded-md border border-black/15 bg-white px-4 text-sm text-black placeholder:text-black/40 outline-none focus:border-black/40";
 
+
 export default function Page() {
   const { items, subtotal, clearCart } = useCart();
-  const [entrega, setEntrega] = useState<"envio" | "retiro">("envio");
-
-  const [regiones, setRegiones] = useState<Region[]>([]);
-
-  useEffect(() => {
-    fetch("/api/chilexpress/regiones")
-      .then((res) => res.json())
-      .then((data) => setRegiones(data.regiones ?? []));
-  }, []);
 
   const [region, setRegion] = useState("");
-  const [comunas, setComunas] = useState<Comuna[]>([]);
-  const [cargandoComunas, setCargandoComunas] = useState(false);
-  const [comunaCode, setComunaCode] = useState("");
+  const [comuna, setComuna] = useState("");
   const [calleEnvio, setCalleEnvio] = useState("");
   const [numeroEnvio, setNumeroEnvio] = useState("");
+  const comunas = REGIONES_CHILE.find((r) => r.codigo === region)?.comunas ?? [];
 
   const [opcionesEnvio, setOpcionesEnvio] = useState<OpcionEnvio[]>([]);
-  const [servicioSeleccionado, setServicioSeleccionado] = useState<number | null>(null);
+  const [opcionSeleccionada, setOpcionSeleccionada] = useState<string | null>(null);
   const [cargandoEnvio, setCargandoEnvio] = useState(false);
   const [errorEnvio, setErrorEnvio] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!region) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- limpia la comuna al cambiar de región
-      setComunas([]);
-      setComunaCode("");
-      return;
-    }
-
-    setCargandoComunas(true);
-    fetch(`/api/chilexpress/comunas?region=${region}`)
-      .then((res) => res.json())
-      .then((data) => setComunas(data.areas ?? []))
-      .finally(() => setCargandoComunas(false));
-  }, [region]);
+  // Clave estable del carrito: se vuelve a cotizar si cambian los
+  // productos o las cantidades (cambian el peso del paquete).
+  const claveCarrito = items.map((i) => `${i.id}:${i.cantidad}`).join(",");
 
   useEffect(() => {
-    if (!comunaCode) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- limpia la cotización si no hay comuna elegida
+    if (!region || !comuna || !claveCarrito) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- limpia la cotización si falta la comuna
       setOpcionesEnvio([]);
-      setServicioSeleccionado(null);
+      setOpcionSeleccionada(null);
       setErrorEnvio(null);
       return;
     }
 
+    let cancelado = false;
     setCargandoEnvio(true);
     setErrorEnvio(null);
-    fetch("/api/chilexpress", {
+    fetch("/api/envios/cotizar", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ destinationCountyCode: comunaCode }),
+      body: JSON.stringify({
+        regionCode: region,
+        comuna,
+        items: claveCarrito.split(",").map((par) => {
+          const [varianteId, cantidad] = par.split(":");
+          return { varianteId, cantidad: Number(cantidad) };
+        }),
+      }),
     })
       .then(async (res) => {
         const datos = await res.json();
         if (!res.ok) throw new Error(datos.error ?? "No se pudo cotizar el envío.");
+        if (cancelado) return;
         setOpcionesEnvio(datos.opciones ?? []);
-        setServicioSeleccionado(datos.opciones?.[0]?.servicio ?? null);
+        setOpcionSeleccionada(datos.opciones?.[0]?.id ?? null);
       })
-      .catch((err) => setErrorEnvio(err instanceof Error ? err.message : "No se pudo cotizar el envío."))
-      .finally(() => setCargandoEnvio(false));
-  }, [comunaCode]);
-
-  const [regionRetiro, setRegionRetiro] = useState("");
-  const [comunasRetiro, setComunasRetiro] = useState<Comuna[]>([]);
-  const [cargandoComunasRetiro, setCargandoComunasRetiro] = useState(false);
-  const [comunaRetiroNombre, setComunaRetiroNombre] = useState("");
-  const [comunaRetiroCode, setComunaRetiroCode] = useState("");
-
-  const [oficinas, setOficinas] = useState<Oficina[]>([]);
-  const [oficinaSeleccionada, setOficinaSeleccionada] = useState<number | null>(null);
-  const [buscandoOficinas, setBuscandoOficinas] = useState(false);
-  const [errorOficinas, setErrorOficinas] = useState<string | null>(null);
-
-  const [costoRetiro, setCostoRetiro] = useState(0);
-  const [servicioRetiro, setServicioRetiro] = useState<number | null>(null);
-  const [cargandoCostoRetiro, setCargandoCostoRetiro] = useState(false);
-  const [errorCostoRetiro, setErrorCostoRetiro] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!regionRetiro) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- limpia la comuna al cambiar de región
-      setComunasRetiro([]);
-      setComunaRetiroNombre("");
-      setComunaRetiroCode("");
-      return;
-    }
-
-    setCargandoComunasRetiro(true);
-    fetch(`/api/chilexpress/comunas?region=${regionRetiro}`)
-      .then((res) => res.json())
-      .then((data) => setComunasRetiro(data.areas ?? []))
-      .finally(() => setCargandoComunasRetiro(false));
-  }, [regionRetiro]);
-
-  useEffect(() => {
-    if (!comunaRetiroNombre) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- limpia las oficinas si no hay comuna elegida
-      setOficinas([]);
-      setOficinaSeleccionada(null);
-      setErrorOficinas(null);
-      return;
-    }
-
-    setBuscandoOficinas(true);
-    setErrorOficinas(null);
-    fetch(`/api/chilexpress/oficinas?comuna=${encodeURIComponent(comunaRetiroNombre)}`)
-      .then(async (res) => {
-        const datos = await res.json();
-        if (!res.ok) throw new Error(datos.error ?? "No se pudieron buscar sucursales.");
-        setOficinas(datos.oficinas ?? []);
-        setOficinaSeleccionada(datos.oficinas?.[0]?.officeCode ?? null);
+      .catch((err) => {
+        if (!cancelado) setErrorEnvio(err instanceof Error ? err.message : "No se pudo cotizar el envío.");
       })
-      .catch((err) =>
-        setErrorOficinas(err instanceof Error ? err.message : "No se pudieron buscar sucursales.")
-      )
-      .finally(() => setBuscandoOficinas(false));
-  }, [comunaRetiroNombre]);
+      .finally(() => {
+        if (!cancelado) setCargandoEnvio(false);
+      });
 
-  // Chilexpress cobra por el traslado entre la comuna de origen y la
-  // comuna destino sin importar si el último tramo es a domicilio o
-  // retiro en sucursal -- así que el retiro se cotiza igual que el
-  // envío, usando la comuna de la sucursal elegida como destino.
-  useEffect(() => {
-    if (!comunaRetiroCode) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- limpia el costo si no hay comuna elegida
-      setCostoRetiro(0);
-      setServicioRetiro(null);
-      setErrorCostoRetiro(null);
-      return;
-    }
+    return () => {
+      cancelado = true;
+    };
+  }, [region, comuna, claveCarrito]);
 
-    setCargandoCostoRetiro(true);
-    setErrorCostoRetiro(null);
-    fetch("/api/chilexpress", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ destinationCountyCode: comunaRetiroCode }),
-    })
-      .then(async (res) => {
-        const datos = await res.json();
-        if (!res.ok) throw new Error(datos.error ?? "No se pudo calcular el costo de retiro.");
-        const opciones = (datos.opciones ?? []) as OpcionEnvio[];
-        const barata = opciones.reduce<OpcionEnvio | null>(
-          (min, o) => (min === null || o.precio < min.precio ? o : min),
-          null
-        );
-        setCostoRetiro(barata?.precio ?? 0);
-        setServicioRetiro(barata?.servicio ?? null);
-      })
-      .catch((err) =>
-        setErrorCostoRetiro(
-          err instanceof Error ? err.message : "No se pudo calcular el costo de retiro."
-        )
-      )
-      .finally(() => setCargandoCostoRetiro(false));
-  }, [comunaRetiroCode]);
-
-  const costoEnvio =
-    entrega === "retiro"
-      ? costoRetiro
-      : opcionesEnvio.find((o) => o.servicio === servicioSeleccionado)?.precio ?? 0;
+  const opcionElegida = opcionesEnvio.find((o) => o.id === opcionSeleccionada) ?? null;
+  const costoEnvio = opcionElegida?.precio ?? 0;
 
   const [codigoInput, setCodigoInput] = useState("");
   const [codigoAplicado, setCodigoAplicado] = useState<{ codigo: string; descuento: number } | null>(
@@ -267,16 +160,8 @@ export default function Page() {
       return;
     }
 
-    if (
-      entrega === "envio" &&
-      (!comunaCode || !calleEnvio.trim() || !numeroEnvio.trim() || servicioSeleccionado === null)
-    ) {
+    if (!region || !comuna || !calleEnvio.trim() || !numeroEnvio.trim() || !opcionElegida) {
       setErrorPedido("Completa la dirección de envío y elige un método de despacho.");
-      return;
-    }
-
-    if (entrega === "retiro" && (!comunaRetiroCode || oficinaSeleccionada === null)) {
-      setErrorPedido("Elige una sucursal de retiro.");
       return;
     }
 
@@ -299,38 +184,28 @@ export default function Page() {
         return;
       }
 
-      const oficina = oficinas.find((o) => o.officeCode === oficinaSeleccionada);
-      const comunaNombre =
-        entrega === "envio"
-          ? comunas.find((c) => c.countyCode === comunaCode)?.countyName ?? ""
-          : comunaRetiroNombre;
-
       // crear_pedido_pendiente hace todo en un solo paso atómico dentro
       // de la base de datos: crea el pedido en estado "pendiente_pago",
       // guarda los items y reserva el stock de cada variante -- si a
       // algún producto no le alcanza el stock, no queda nada a medias.
+      // El costo de envío lo toma de la cotización guardada en el
+      // servidor (p_cotizacion_envio_id), no de este componente.
       // El pedido se confirma como pagado recién cuando Getnet
       // confirma el pago (ver /api/getnet y /checkout/retorno).
       const { data: nuevoPedidoId, error: errorPedidoRpc } = await supabase.rpc(
         "crear_pedido_pendiente",
         {
           p_subtotal: subtotal,
-          p_costo_envio: costoEnvio,
-          p_direccion:
-            entrega === "envio"
-              ? `${calleEnvio.trim()} ${numeroEnvio.trim()}`
-              : `Retiro en ${oficina?.officeName ?? "sucursal"}`,
-          p_comuna: comunaNombre,
-          p_comuna_code: entrega === "envio" ? comunaCode : comunaRetiroCode,
-          p_calle: entrega === "envio" ? calleEnvio.trim() : "DEFAULT",
-          p_numero: entrega === "envio" ? numeroEnvio.trim() : "0",
-          p_depto: entrega === "envio" ? depto.trim() || null : null,
+          p_cotizacion_envio_id: opcionElegida.id,
+          p_direccion: `${calleEnvio.trim()} ${numeroEnvio.trim()}`,
+          p_region_code: region,
+          p_comuna: comuna,
+          p_calle: calleEnvio.trim(),
+          p_numero: numeroEnvio.trim(),
+          p_depto: depto.trim() || null,
           p_destinatario_nombre: `${nombre.trim()} ${apellidos.trim()}`.trim(),
           p_destinatario_telefono: telefono.trim(),
           p_destinatario_email: email.trim(),
-          p_servicio_type_code: entrega === "envio" ? servicioSeleccionado : servicioRetiro,
-          p_retiro_oficina_code: entrega === "retiro" ? oficinaSeleccionada : null,
-          p_retiro_oficina_nombre: entrega === "retiro" ? oficina?.officeName ?? null : null,
           p_items: items.map((item) => ({
             varianteId: item.id,
             cantidad: item.cantidad,
@@ -364,7 +239,7 @@ export default function Page() {
       return;
     }
 
-    window.location.href = datos.processUrl;
+    window.location.assign(datos.processUrl);
   }
 
   if (items.length === 0 && !pedidoPendienteId) {
@@ -419,211 +294,112 @@ export default function Page() {
           </div>
 
           <div>
-            <h2 className="text-lg font-semibold">Entrega</h2>
+            <h2 className="text-lg font-semibold">Dirección de envío</h2>
 
-            <div className="mt-3 grid grid-cols-2 overflow-hidden rounded-md border border-black/15">
-              <button
-                type="button"
-                onClick={() => setEntrega("envio")}
-                className={`h-11 text-sm font-medium ${entrega === "envio" ? "bg-black text-white" : "bg-white text-black/60 hover:bg-black/5"}`}
-              >
-                Envío
-              </button>
-              <button
-                type="button"
-                onClick={() => setEntrega("retiro")}
-                className={`h-11 border-l border-black/15 text-sm font-medium ${entrega === "retiro" ? "bg-black text-white" : "bg-white text-black/60 hover:bg-black/5"}`}
-              >
-                Retiro
-              </button>
-            </div>
-
-            {entrega === "envio" && (
-              <div className="mt-4 flex flex-col gap-3">
-                <div className="grid grid-cols-2 gap-3">
-                  <select
-                    className={inputClass}
-                    value={region}
-                    onChange={(e) => setRegion(e.target.value)}
-                  >
-                    <option value="" disabled>
-                      Región
+            <div className="mt-3 flex flex-col gap-3">
+              <div className="grid grid-cols-2 gap-3">
+                <select
+                  className={inputClass}
+                  value={region}
+                  onChange={(e) => {
+                    setRegion(e.target.value);
+                    setComuna("");
+                  }}
+                >
+                  <option value="" disabled>
+                    Región
+                  </option>
+                  {REGIONES_CHILE.map((r) => (
+                    <option key={r.codigo} value={r.codigo}>
+                      {r.nombre}
                     </option>
-                    {regiones.map((r) => (
-                      <option key={r.regionId} value={r.regionId}>
-                        {r.regionName}
-                      </option>
-                    ))}
-                  </select>
+                  ))}
+                </select>
 
-                  <select
-                    className={inputClass}
-                    value={comunaCode}
-                    disabled={!region || cargandoComunas}
-                    onChange={(e) => setComunaCode(e.target.value)}
-                  >
-                    <option value="">{cargandoComunas ? "Cargando..." : "Comuna"}</option>
-                    {comunas.map((c) => (
-                      <option key={c.countyCode} value={c.countyCode}>
-                        {c.countyName}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                <select
+                  className={inputClass}
+                  value={comuna}
+                  disabled={!region}
+                  onChange={(e) => setComuna(e.target.value)}
+                >
+                  <option value="">Comuna</option>
+                  {comunas.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-                <div className="grid grid-cols-[1fr_120px] gap-3">
-                  <input
-                    placeholder="Calle"
-                    value={calleEnvio}
-                    onChange={(e) => setCalleEnvio(e.target.value)}
-                    className={inputClass}
-                  />
-                  <input
-                    placeholder="Número"
-                    value={numeroEnvio}
-                    onChange={(e) => setNumeroEnvio(e.target.value)}
-                    className={inputClass}
-                  />
-                </div>
-
+              <div className="grid grid-cols-[1fr_120px] gap-3">
                 <input
-                  placeholder="Casa, departamento, etc. (opcional)"
-                  value={depto}
-                  onChange={(e) => setDepto(e.target.value)}
+                  placeholder="Calle"
+                  value={calleEnvio}
+                  onChange={(e) => setCalleEnvio(e.target.value)}
                   className={inputClass}
                 />
-                <label className="flex items-center gap-2 text-sm text-black/70">
-                  <input type="checkbox" className="h-4 w-4" />
-                  Guardar mi información y consultar más rápidamente la próxima vez
-                </label>
+                <input
+                  placeholder="Número"
+                  value={numeroEnvio}
+                  onChange={(e) => setNumeroEnvio(e.target.value)}
+                  className={inputClass}
+                />
               </div>
-            )}
 
-            {entrega === "retiro" && (
-              <div className="mt-4 flex flex-col gap-3">
-                <p className="text-sm text-black/50">Elige la comuna para ver las sucursales disponibles.</p>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <select
-                    className={inputClass}
-                    value={regionRetiro}
-                    onChange={(e) => setRegionRetiro(e.target.value)}
-                  >
-                    <option value="" disabled>
-                      Región
-                    </option>
-                    {regiones.map((r) => (
-                      <option key={r.regionId} value={r.regionId}>
-                        {r.regionName}
-                      </option>
-                    ))}
-                  </select>
-
-                  <select
-                    className={inputClass}
-                    value={comunaRetiroNombre}
-                    disabled={!regionRetiro || cargandoComunasRetiro}
-                    onChange={(e) => {
-                      const nombre = e.target.value;
-                      setComunaRetiroNombre(nombre);
-                      setComunaRetiroCode(
-                        comunasRetiro.find((c) => c.countyName === nombre)?.countyCode ?? ""
-                      );
-                    }}
-                  >
-                    <option value="">{cargandoComunasRetiro ? "Cargando..." : "Comuna"}</option>
-                    {comunasRetiro.map((c) => (
-                      <option key={c.countyCode} value={c.countyName}>
-                        {c.countyName}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {comunaRetiroNombre && buscandoOficinas && (
-                  <p className="text-sm text-black/50">Buscando sucursales...</p>
-                )}
-
-                {comunaRetiroNombre && !buscandoOficinas && errorOficinas && (
-                  <p className="text-sm text-red-600">{errorOficinas}</p>
-                )}
-
-                {comunaRetiroNombre && !buscandoOficinas && !errorOficinas && oficinas.length === 0 && (
-                  <p className="text-sm text-black/50">No hay sucursales en esa comuna.</p>
-                )}
-
-                {oficinas.length > 0 && (
-                  <div className="flex flex-col gap-2">
-                    {oficinas.map((oficina) => (
-                      <label
-                        key={oficina.officeCode}
-                        className={`flex cursor-pointer flex-col gap-0.5 rounded-md border p-3 text-sm ${
-                          oficinaSeleccionada === oficina.officeCode ? "border-black" : "border-black/15"
-                        }`}
-                      >
-                        <span className="flex items-center gap-2 font-medium">
-                          <input
-                            type="radio"
-                            name="oficina"
-                            checked={oficinaSeleccionada === oficina.officeCode}
-                            onChange={() => setOficinaSeleccionada(oficina.officeCode)}
-                            className="h-4 w-4"
-                          />
-                          {oficina.officeName}
-                        </span>
-                        <span className="pl-6 text-black/50">
-                          {oficina.direccion}, {oficina.comuna}
-                        </span>
-                      </label>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
+              <input
+                placeholder="Casa, departamento, etc. (opcional)"
+                value={depto}
+                onChange={(e) => setDepto(e.target.value)}
+                className={inputClass}
+              />
+              <label className="flex items-center gap-2 text-sm text-black/70">
+                <input type="checkbox" className="h-4 w-4" />
+                Guardar mi información y consultar más rápidamente la próxima vez
+              </label>
+            </div>
           </div>
 
-          {entrega === "envio" && (
           <div>
             <h2 className="text-lg font-semibold">Métodos de envío</h2>
 
-            {!comunaCode && (
+            {!comuna && (
               <div className="mt-3 rounded-md bg-black/5 p-4 text-sm text-black/60">
                 Ingresa tu dirección de envío para ver los métodos disponibles.
               </div>
             )}
 
-            {comunaCode && cargandoEnvio && (
+            {comuna && cargandoEnvio && (
               <div className="mt-3 rounded-md bg-black/5 p-4 text-sm text-black/60">
                 Calculando el costo de envío...
               </div>
             )}
 
-            {comunaCode && !cargandoEnvio && errorEnvio && (
+            {comuna && !cargandoEnvio && errorEnvio && (
               <div className="mt-3 rounded-md bg-red-50 p-4 text-sm text-red-600">{errorEnvio}</div>
             )}
 
-            {comunaCode && !cargandoEnvio && !errorEnvio && (
+            {comuna && !cargandoEnvio && !errorEnvio && (
               <div className="mt-3 flex flex-col gap-2">
                 {opcionesEnvio.map((opcion) => (
                   <label
-                    key={opcion.servicio}
+                    key={opcion.id}
                     className={`flex cursor-pointer items-start justify-between gap-3 rounded-md border p-3 text-sm ${
-                      servicioSeleccionado === opcion.servicio ? "border-black" : "border-black/15"
+                      opcionSeleccionada === opcion.id ? "border-black" : "border-black/15"
                     }`}
                   >
                     <span className="flex items-start gap-2">
                       <input
                         type="radio"
                         name="envio"
-                        checked={servicioSeleccionado === opcion.servicio}
-                        onChange={() => setServicioSeleccionado(opcion.servicio)}
+                        checked={opcionSeleccionada === opcion.id}
+                        onChange={() => setOpcionSeleccionada(opcion.id)}
                         className="mt-0.5 h-4 w-4 shrink-0"
                       />
                       <span className="flex flex-col">
-                        {opcion.descripcion}
-                        {detalleServicioEnvio(opcion.descripcion) && (
+                        {nombreOpcion(opcion)}
+                        {opcion.plazo && (
                           <span className="mt-0.5 text-xs font-normal text-black/50">
-                            {detalleServicioEnvio(opcion.descripcion)}
+                            Entrega estimada: {opcion.plazo} desde que se despacha tu pedido.
                           </span>
                         )}
                       </span>
@@ -634,7 +410,6 @@ export default function Page() {
               </div>
             )}
           </div>
-          )}
 
           <div>
             <h2 className="text-lg font-semibold">Pago</h2>
@@ -751,20 +526,8 @@ export default function Page() {
             </div>
             <div className="flex items-center justify-between">
               <span className="text-black/60">Envío</span>
-              <span
-                className={
-                  entrega === "envio" && servicioSeleccionado === null ? "text-black/60" : undefined
-                }
-              >
-                {entrega === "retiro"
-                  ? oficinaSeleccionada === null
-                    ? "Elegir sucursal de retiro"
-                    : cargandoCostoRetiro
-                    ? "Calculando..."
-                    : errorCostoRetiro
-                    ? "No se pudo calcular"
-                    : formatoPrecio.format(costoRetiro)
-                  : servicioSeleccionado === null
+              <span className={opcionElegida === null ? "text-black/60" : undefined}>
+                {opcionElegida === null
                   ? "Introducir la dirección de envío"
                   : formatoPrecio.format(costoEnvio)}
               </span>

@@ -1670,3 +1670,253 @@ $$;
 
 revoke execute on function public.fallar_pedido_pendiente(uuid) from public;
 grant execute on function public.fallar_pedido_pendiente(uuid) to service_role;
+
+-- ============================================================
+-- Envíos con Envia.com (capa src/lib/shipping) -- 2026-12-16
+-- ============================================================
+-- Reemplaza la cotización de Chilexpress del checkout. Los datos
+-- propios de Chilexpress (comuna_code, servicio_type_code,
+-- retiro_oficina_*, etiqueta_chilexpress) se dejan en la tabla para
+-- no perder pedidos antiguos, pero los pedidos nuevos ya no los usan.
+
+-- Datos del envío de cada pedido.
+--   region_code: código de 2 letras de la región (catálogo de Envia).
+--   proveedor_envio / courier / servicio_envio: qué se cotizó y se
+--     usará para la guía ("envia" / "starken" / "normal", etc.).
+--   costo_envio: lo que pagó el cliente por el envío.
+--   costo_envio_real: lo que cobró Envia al generar la guía (puede
+--     diferir; la diferencia la absorbe el negocio).
+--   estado_guia: pendiente | generada | sin_saldo | error. "sin_saldo"
+--     y "error" NO afectan el estado del pago: el pedido sigue pagado
+--     y la guía se reintenta desde el panel.
+alter table pedidos
+  add column region_code text,
+  add column proveedor_envio text,
+  add column courier text,
+  add column servicio_envio text,
+  add column costo_envio integer,
+  add column costo_envio_real integer,
+  add column cotizacion_envio_id uuid,
+  add column envio_id text,
+  add column etiqueta_url text,
+  add column tracking_url text,
+  add column estado_guia text not null default 'pendiente'
+    check (estado_guia in ('pendiente', 'generada', 'sin_saldo', 'error')),
+  add column error_guia text,
+  add column guia_generada_en timestamptz;
+
+-- Cotizaciones de envío hechas en el servidor. El checkout recibe el
+-- id de cada opción y crear_pedido_pendiente toma el precio de aquí,
+-- así el navegador no puede cambiar el costo del envío. Vencen a los
+-- 30 minutos y se marcan usadas al crear el pedido.
+create table cotizaciones_envio (
+  id uuid primary key default gen_random_uuid(),
+  usuario_id uuid not null references auth.users(id) on delete cascade,
+  region_code text not null,
+  comuna text not null,
+  proveedor text not null,
+  courier text not null,
+  servicio text not null,
+  descripcion text not null,
+  precio integer not null check (precio >= 0),
+  plazo text,
+  usada boolean not null default false,
+  expira_en timestamptz not null default now() + interval '30 minutes',
+  created_at timestamptz not null default now()
+);
+
+create index cotizaciones_envio_usuario_idx on cotizaciones_envio (usuario_id, created_at desc);
+
+-- RLS: solo el servidor (service_role) crea cotizaciones; el cliente
+-- puede leer las suyas. Nadie las modifica desde el navegador.
+alter table cotizaciones_envio enable row level security;
+
+create policy "Clientes ven sus propias cotizaciones de envio"
+  on cotizaciones_envio for select
+  using (auth.uid() = usuario_id);
+
+create policy "Admins ven todas las cotizaciones de envio"
+  on cotizaciones_envio for select
+  using (public.is_admin());
+
+-- Nueva versión de crear_pedido_pendiente: recibe el id de la
+-- cotización de envío en vez del monto, y la región/comuna en vez de
+-- los códigos de Chilexpress. Se borra la versión anterior para que
+-- no quede una puerta que acepte el costo de envío desde el navegador.
+drop function if exists public.crear_pedido_pendiente(
+  integer, integer, text, text, text, text, text, text, text, text, text, integer, integer, text, jsonb, text
+);
+
+create function public.crear_pedido_pendiente(
+  p_subtotal integer,
+  p_cotizacion_envio_id uuid,
+  p_direccion text,
+  p_region_code text,
+  p_comuna text,
+  p_calle text,
+  p_numero text,
+  p_depto text,
+  p_destinatario_nombre text,
+  p_destinatario_telefono text,
+  p_destinatario_email text,
+  p_items jsonb,
+  p_codigo_descuento text default null
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_pedido_id uuid;
+  v_item jsonb;
+  v_variante_id uuid;
+  v_cantidad integer;
+  v_precio_unitario integer;
+  v_nombre_producto text;
+  v_talla text;
+  v_codigo record;
+  v_hay_oferta boolean := false;
+  v_descuento integer := 0;
+  v_codigo_normalizado text;
+  v_total integer;
+  v_cot record;
+begin
+  if auth.uid() is null then
+    raise exception 'Debes iniciar sesión para comprar.';
+  end if;
+
+  -- El costo de envío sale de una cotización hecha en el servidor
+  -- (/api/envios/cotizar), nunca de un monto enviado por el navegador.
+  -- Debe ser del mismo usuario, no estar vencida ni usada, y ser para
+  -- la misma región y comuna del pedido.
+  select * into v_cot
+  from cotizaciones_envio
+  where id = p_cotizacion_envio_id
+    and usuario_id = auth.uid()
+    and usada = false
+    and expira_en > now()
+  for update;
+
+  if not found then
+    raise exception 'La cotización de envío venció. Vuelve a elegir el envío.';
+  end if;
+
+  if v_cot.region_code <> p_region_code or v_cot.comuna <> p_comuna then
+    raise exception 'La cotización de envío no corresponde a la dirección indicada.';
+  end if;
+
+  update cotizaciones_envio set usada = true where id = v_cot.id;
+
+  select exists (
+    select 1
+    from jsonb_array_elements(p_items) it
+    join variantes va on va.id = (it ->> 'varianteId')::uuid
+    join productos p on p.id = va.producto_id
+    where p.precio_oferta is not null
+      and (p.oferta_hasta is null or p.oferta_hasta > now())
+  ) into v_hay_oferta;
+
+  if p_codigo_descuento is not null and trim(p_codigo_descuento) <> '' then
+    v_codigo_normalizado := upper(trim(p_codigo_descuento));
+
+    select * into v_codigo
+    from codigos_descuento
+    where codigo = v_codigo_normalizado
+      and activo = true
+    for update;
+
+    if not found then
+      raise exception 'El código de descuento no existe o ya no está activo.';
+    end if;
+
+    if v_codigo.vigente_hasta is not null and v_codigo.vigente_hasta < now() then
+      raise exception 'El código de descuento ya venció.';
+    end if;
+
+    if v_codigo.usos_maximos is not null and v_codigo.usos_actuales >= v_codigo.usos_maximos then
+      raise exception 'El código de descuento alcanzó su límite de usos.';
+    end if;
+
+    if v_codigo.usuarios_maximos is not null
+       and not exists (
+         select 1 from pedidos
+         where codigo_descuento = v_codigo.codigo and cliente_id = auth.uid() and estado <> 'fallido'
+       )
+       and (
+         select count(distinct cliente_id) from pedidos
+         where codigo_descuento = v_codigo.codigo and estado <> 'fallido'
+       ) >= v_codigo.usuarios_maximos
+    then
+      raise exception 'Este código de descuento alcanzó el límite de clientes que pueden usarlo.';
+    end if;
+
+    if v_codigo.monto_minimo is not null and p_subtotal < v_codigo.monto_minimo then
+      raise exception 'El código requiere una compra mínima de %.', v_codigo.monto_minimo;
+    end if;
+
+    if v_hay_oferta and not v_codigo.permite_con_oferta then
+      raise exception 'Este código no se puede combinar con productos en oferta.';
+    end if;
+
+    v_descuento := case
+      when v_codigo.tipo = 'porcentaje' then round(p_subtotal * v_codigo.valor / 100.0)::integer
+      else least(v_codigo.valor, p_subtotal)
+    end;
+
+    if v_codigo.tope_maximo is not null then
+      v_descuento := least(v_descuento, v_codigo.tope_maximo);
+    end if;
+
+    update codigos_descuento set usos_actuales = usos_actuales + 1 where id = v_codigo.id;
+  end if;
+
+  v_total := greatest(0, p_subtotal - v_descuento) + v_cot.precio;
+
+  insert into pedidos (
+    cliente_id, estado, total, direccion, comuna, region_code, calle, numero, depto,
+    destinatario_nombre, destinatario_telefono, destinatario_email,
+    proveedor_envio, courier, servicio_envio, costo_envio, cotizacion_envio_id,
+    codigo_descuento, descuento_aplicado
+  ) values (
+    auth.uid(), 'pendiente_pago', v_total, p_direccion, p_comuna, p_region_code, p_calle, p_numero, p_depto,
+    p_destinatario_nombre, p_destinatario_telefono, p_destinatario_email,
+    v_cot.proveedor, v_cot.courier, v_cot.servicio, v_cot.precio, v_cot.id,
+    case when v_descuento > 0 then v_codigo_normalizado else null end, v_descuento
+  )
+  returning id into v_pedido_id;
+
+  for v_item in select * from jsonb_array_elements(p_items)
+  loop
+    v_variante_id := (v_item ->> 'varianteId')::uuid;
+    v_cantidad := (v_item ->> 'cantidad')::integer;
+    v_precio_unitario := (v_item ->> 'precioUnitario')::integer;
+
+    update variantes
+    set stock = stock - v_cantidad
+    where id = v_variante_id and stock >= v_cantidad;
+
+    if not found then
+      select p.nombre, va.talla into v_nombre_producto, v_talla
+      from variantes va join productos p on p.id = va.producto_id
+      where va.id = v_variante_id;
+
+      raise exception 'Sin stock suficiente de % (talla %).',
+        coalesce(v_nombre_producto, 'producto'), coalesce(v_talla, '-');
+    end if;
+
+    insert into pedido_items (pedido_id, variante_id, cantidad, precio_unitario)
+    values (v_pedido_id, v_variante_id, v_cantidad, v_precio_unitario);
+  end loop;
+
+  return v_pedido_id;
+end;
+$$;
+
+revoke execute on function public.crear_pedido_pendiente(
+  integer, uuid, text, text, text, text, text, text, text, text, text, jsonb, text
+) from public;
+
+grant execute on function public.crear_pedido_pendiente(
+  integer, uuid, text, text, text, text, text, text, text, text, text, jsonb, text
+) to authenticated;

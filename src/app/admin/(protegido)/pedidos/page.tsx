@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import PedidoRow from "@/components/admin/PedidoRow";
-import type { EstadoPedido, PedidoListado } from "@/lib/types";
+import type { EstadoGuia, EstadoPedido, PedidoListado } from "@/lib/types";
 
 type FiltroEstado = "todos" | EstadoPedido;
 
@@ -46,6 +46,12 @@ interface PedidoConsulta {
   codigo_descuento: string | null;
   descuento_aplicado: number;
   created_at: string;
+  courier: string | null;
+  servicio_envio: string | null;
+  estado_guia: EstadoGuia;
+  error_guia: string | null;
+  etiqueta_url: string | null;
+  tracking_url: string | null;
   pedido_items: { count: number }[];
 }
 
@@ -62,7 +68,7 @@ export default function PedidosPage() {
     const { data, error } = await supabase
       .from("pedidos")
       .select(
-        "id, cliente_id, estado, total, direccion, comuna, comuna_code, calle, numero, depto, destinatario_nombre, destinatario_telefono, destinatario_email, servicio_type_code, retiro_oficina_code, retiro_oficina_nombre, numero_seguimiento, codigo_descuento, descuento_aplicado, created_at, pedido_items(count)"
+        "id, cliente_id, estado, total, direccion, comuna, comuna_code, calle, numero, depto, destinatario_nombre, destinatario_telefono, destinatario_email, servicio_type_code, retiro_oficina_code, retiro_oficina_nombre, numero_seguimiento, codigo_descuento, descuento_aplicado, created_at, courier, servicio_envio, estado_guia, error_guia, etiqueta_url, tracking_url, pedido_items(count)"
       )
       .order("created_at", { ascending: false });
 
@@ -108,6 +114,12 @@ export default function PedidosPage() {
         retiro_oficina_code: p.retiro_oficina_code,
         retiro_oficina_nombre: p.retiro_oficina_nombre,
         numero_seguimiento: p.numero_seguimiento,
+        courier: p.courier,
+        servicio_envio: p.servicio_envio,
+        estado_guia: p.estado_guia,
+        error_guia: p.error_guia,
+        etiqueta_url: p.etiqueta_url,
+        tracking_url: p.tracking_url,
         codigo_descuento: p.codigo_descuento,
         descuento_aplicado: p.descuento_aplicado,
         created_at: p.created_at,
@@ -171,6 +183,13 @@ export default function PedidosPage() {
     paginaSegura * POR_PAGINA
   );
 
+
+  // Pedidos pagados que todavía no tienen guía (incluye los que fallaron
+  // por saldo insuficiente en Envia). La compra nunca se bloquea por
+  // esto: se muestran aquí para generar la guía a mano.
+  const pagadosSinGuia = pedidos.filter(
+    (p) => (p.estado === "pagado" || p.estado === "preparando") && !p.numero_seguimiento
+  );
   return (
     <div>
       <nav className="mb-2 text-xs text-zinc-500 dark:text-zinc-400">
@@ -182,6 +201,34 @@ export default function PedidosPage() {
       </nav>
 
       <h1 className="mb-6 text-3xl font-bold tracking-tight">Pedidos</h1>
+
+      {pagadosSinGuia.length > 0 && (
+        <div className="mb-6 rounded-md border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200">
+          <p className="font-semibold">
+            {pagadosSinGuia.length === 1
+              ? "Hay 1 pedido pagado sin guía de envío."
+              : `Hay ${pagadosSinGuia.length} pedidos pagados sin guía de envío.`}
+          </p>
+          {pagadosSinGuia.some((p) => p.estado_guia === "sin_saldo") && (
+            <p className="mt-1">
+              Al menos uno falló por falta de saldo en Envia: recarga saldo en el panel de Envia y
+              vuelve a generar la guía desde el pedido. Los pedidos siguen pagados.
+            </p>
+          )}
+          <ul className="mt-2 list-inside list-disc">
+            {pagadosSinGuia.slice(0, 10).map((p) => (
+              <li key={p.id}>
+                <span className="font-mono">{p.id.slice(0, 8).toUpperCase()}</span>
+                {p.estado_guia === "sin_saldo"
+                  ? " · sin saldo"
+                  : p.estado_guia === "error"
+                  ? " · error al generar"
+                  : " · pendiente"}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       <div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
         {[
