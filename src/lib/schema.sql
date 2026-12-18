@@ -1920,3 +1920,266 @@ revoke execute on function public.crear_pedido_pendiente(
 grant execute on function public.crear_pedido_pendiente(
   integer, uuid, text, text, text, text, text, text, text, text, text, jsonb, text
 ) to authenticated;
+
+-- ============================================
+-- PRECIOS DEL PEDIDO CALCULADOS EN LA BASE
+-- ============================================
+-- Arreglo de seguridad: hasta ahora crear_pedido_pendiente recibía el
+-- subtotal (p_subtotal) y el precio de cada item (precioUnitario)
+-- desde el navegador y los guardaba tal cual. Como la función está
+-- concedida a "authenticated", cualquier usuario logueado podía
+-- llamarla con precios inventados, y /api/getnet cobraba ese total.
+--
+-- En esta versión:
+--   * El precio unitario de cada item sale de productos.precio, o de
+--     productos.precio_oferta si la oferta está vigente (misma regla
+--     que ofertaVigente() en src/lib/productos.ts). Se ignora
+--     cualquier "precioUnitario" que venga en p_items.
+--   * El subtotal se calcula sumando esos precios por la cantidad.
+--   * p_subtotal_esperado es el subtotal que el checkout le mostró al
+--     cliente: si no coincide con el calculado (por ejemplo, terminó
+--     una oferta; el carrito guarda los precios en localStorage) se
+--     rechaza el pedido para no cobrar un monto distinto al que vio.
+--   * Se valida que la cantidad sea un entero mayor que 0 (una
+--     cantidad negativa sumaba stock y restaba del total), que la
+--     variante exista y que el producto esté activo.
+--   * El costo de envío sigue saliendo de cotizaciones_envio (ver la
+--     versión anterior, sección Envia.com).
+drop function if exists public.crear_pedido_pendiente(
+  integer, uuid, text, text, text, text, text, text, text, text, text, jsonb, text
+);
+
+create function public.crear_pedido_pendiente(
+  p_subtotal_esperado integer,
+  p_cotizacion_envio_id uuid,
+  p_direccion text,
+  p_region_code text,
+  p_comuna text,
+  p_calle text,
+  p_numero text,
+  p_depto text,
+  p_destinatario_nombre text,
+  p_destinatario_telefono text,
+  p_destinatario_email text,
+  p_items jsonb,
+  p_codigo_descuento text default null
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_pedido_id uuid;
+  v_item jsonb;
+  v_variante_id uuid;
+  v_cantidad integer;
+  v_precio_unitario integer;
+  v_nombre_producto text;
+  v_talla text;
+  v_activo boolean;
+  v_codigo record;
+  v_hay_oferta boolean := false;
+  v_descuento integer := 0;
+  v_codigo_normalizado text;
+  v_subtotal integer := 0;
+  v_total integer;
+  v_cot record;
+begin
+  if auth.uid() is null then
+    raise exception 'Debes iniciar sesión para comprar.';
+  end if;
+
+  if p_items is null or jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) = 0 then
+    raise exception 'Tu carrito está vacío.';
+  end if;
+
+  -- Primera pasada: validar cada item y calcular el subtotal con los
+  -- precios guardados en la base (nunca con los del navegador).
+  for v_item in select * from jsonb_array_elements(p_items)
+  loop
+    if jsonb_typeof(v_item -> 'cantidad') <> 'number'
+       or (v_item ->> 'cantidad')::numeric <> trunc((v_item ->> 'cantidad')::numeric)
+       or (v_item ->> 'cantidad')::numeric < 1
+       or (v_item ->> 'cantidad')::numeric > 100 then
+      raise exception 'Cantidad inválida en el carrito.';
+    end if;
+
+    v_variante_id := (v_item ->> 'varianteId')::uuid;
+    v_cantidad := (v_item ->> 'cantidad')::integer;
+
+    select
+      case
+        when p.precio_oferta is not null
+             and (p.oferta_hasta is null or p.oferta_hasta > now())
+          then p.precio_oferta
+        else p.precio
+      end,
+      coalesce(p.activo, false),
+      p.nombre
+    into v_precio_unitario, v_activo, v_nombre_producto
+    from variantes va
+    join productos p on p.id = va.producto_id
+    where va.id = v_variante_id;
+
+    if not found then
+      raise exception 'Un producto de tu carrito ya no existe. Quítalo y vuelve a intentarlo.';
+    end if;
+
+    if not v_activo then
+      raise exception '% ya no está disponible. Quítalo del carrito y vuelve a intentarlo.', v_nombre_producto;
+    end if;
+
+    v_subtotal := v_subtotal + v_precio_unitario * v_cantidad;
+  end loop;
+
+  if p_subtotal_esperado is distinct from v_subtotal then
+    raise exception 'El precio de algún producto cambió desde que lo agregaste al carrito. Quítalo y vuelve a agregarlo para ver el precio actual.';
+  end if;
+
+  -- El costo de envío sale de una cotización hecha en el servidor
+  -- (/api/envios/cotizar), nunca de un monto enviado por el navegador.
+  select * into v_cot
+  from cotizaciones_envio
+  where id = p_cotizacion_envio_id
+    and usuario_id = auth.uid()
+    and usada = false
+    and expira_en > now()
+  for update;
+
+  if not found then
+    raise exception 'La cotización de envío venció. Vuelve a elegir el envío.';
+  end if;
+
+  if v_cot.region_code <> p_region_code or v_cot.comuna <> p_comuna then
+    raise exception 'La cotización de envío no corresponde a la dirección indicada.';
+  end if;
+
+  update cotizaciones_envio set usada = true where id = v_cot.id;
+
+  select exists (
+    select 1
+    from jsonb_array_elements(p_items) it
+    join variantes va on va.id = (it ->> 'varianteId')::uuid
+    join productos p on p.id = va.producto_id
+    where p.precio_oferta is not null
+      and (p.oferta_hasta is null or p.oferta_hasta > now())
+  ) into v_hay_oferta;
+
+  if p_codigo_descuento is not null and trim(p_codigo_descuento) <> '' then
+    v_codigo_normalizado := upper(trim(p_codigo_descuento));
+
+    select * into v_codigo
+    from codigos_descuento
+    where codigo = v_codigo_normalizado
+      and activo = true
+    for update;
+
+    if not found then
+      raise exception 'El código de descuento no existe o ya no está activo.';
+    end if;
+
+    if v_codigo.vigente_hasta is not null and v_codigo.vigente_hasta < now() then
+      raise exception 'El código de descuento ya venció.';
+    end if;
+
+    if v_codigo.usos_maximos is not null and v_codigo.usos_actuales >= v_codigo.usos_maximos then
+      raise exception 'El código de descuento alcanzó su límite de usos.';
+    end if;
+
+    if v_codigo.usuarios_maximos is not null
+       and not exists (
+         select 1 from pedidos
+         where codigo_descuento = v_codigo.codigo and cliente_id = auth.uid() and estado <> 'fallido'
+       )
+       and (
+         select count(distinct cliente_id) from pedidos
+         where codigo_descuento = v_codigo.codigo and estado <> 'fallido'
+       ) >= v_codigo.usuarios_maximos
+    then
+      raise exception 'Este código de descuento alcanzó el límite de clientes que pueden usarlo.';
+    end if;
+
+    if v_codigo.monto_minimo is not null and v_subtotal < v_codigo.monto_minimo then
+      raise exception 'El código requiere una compra mínima de %.', v_codigo.monto_minimo;
+    end if;
+
+    if v_hay_oferta and not v_codigo.permite_con_oferta then
+      raise exception 'Este código no se puede combinar con productos en oferta.';
+    end if;
+
+    v_descuento := case
+      when v_codigo.tipo = 'porcentaje' then round(v_subtotal * v_codigo.valor / 100.0)::integer
+      else least(v_codigo.valor, v_subtotal)
+    end;
+
+    if v_codigo.tope_maximo is not null then
+      v_descuento := least(v_descuento, v_codigo.tope_maximo);
+    end if;
+
+    update codigos_descuento set usos_actuales = usos_actuales + 1 where id = v_codigo.id;
+  end if;
+
+  v_total := greatest(0, v_subtotal - v_descuento) + v_cot.precio;
+
+  insert into pedidos (
+    cliente_id, estado, total, direccion, comuna, region_code, calle, numero, depto,
+    destinatario_nombre, destinatario_telefono, destinatario_email,
+    proveedor_envio, courier, servicio_envio, costo_envio, cotizacion_envio_id,
+    codigo_descuento, descuento_aplicado
+  ) values (
+    auth.uid(), 'pendiente_pago', v_total, p_direccion, p_comuna, p_region_code, p_calle, p_numero, p_depto,
+    p_destinatario_nombre, p_destinatario_telefono, p_destinatario_email,
+    v_cot.proveedor, v_cot.courier, v_cot.servicio, v_cot.precio, v_cot.id,
+    case when v_descuento > 0 then v_codigo_normalizado else null end, v_descuento
+  )
+  returning id into v_pedido_id;
+
+  -- Segunda pasada: reservar stock y guardar cada item con el precio
+  -- de la base (el mismo que se usó para el subtotal: todo corre en la
+  -- misma transacción).
+  for v_item in select * from jsonb_array_elements(p_items)
+  loop
+    v_variante_id := (v_item ->> 'varianteId')::uuid;
+    v_cantidad := (v_item ->> 'cantidad')::integer;
+
+    select
+      case
+        when p.precio_oferta is not null
+             and (p.oferta_hasta is null or p.oferta_hasta > now())
+          then p.precio_oferta
+        else p.precio
+      end
+    into v_precio_unitario
+    from variantes va
+    join productos p on p.id = va.producto_id
+    where va.id = v_variante_id;
+
+    update variantes
+    set stock = stock - v_cantidad
+    where id = v_variante_id and stock >= v_cantidad;
+
+    if not found then
+      select p.nombre, va.talla into v_nombre_producto, v_talla
+      from variantes va join productos p on p.id = va.producto_id
+      where va.id = v_variante_id;
+
+      raise exception 'Sin stock suficiente de % (talla %).',
+        coalesce(v_nombre_producto, 'producto'), coalesce(v_talla, '-');
+    end if;
+
+    insert into pedido_items (pedido_id, variante_id, cantidad, precio_unitario)
+    values (v_pedido_id, v_variante_id, v_cantidad, v_precio_unitario);
+  end loop;
+
+  return v_pedido_id;
+end;
+$$;
+
+revoke execute on function public.crear_pedido_pendiente(
+  integer, uuid, text, text, text, text, text, text, text, text, text, jsonb, text
+) from public;
+
+grant execute on function public.crear_pedido_pendiente(
+  integer, uuid, text, text, text, text, text, text, text, text, text, jsonb, text
+) to authenticated;

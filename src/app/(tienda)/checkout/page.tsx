@@ -188,14 +188,17 @@ export default function Page() {
       // de la base de datos: crea el pedido en estado "pendiente_pago",
       // guarda los items y reserva el stock de cada variante -- si a
       // algún producto no le alcanza el stock, no queda nada a medias.
-      // El costo de envío lo toma de la cotización guardada en el
-      // servidor (p_cotizacion_envio_id), no de este componente.
+      // Los precios de cada producto los toma de la tabla productos y
+      // el costo de envío de la cotización guardada en el servidor
+      // (p_cotizacion_envio_id), no de este componente.
       // El pedido se confirma como pagado recién cuando Getnet
       // confirma el pago (ver /api/getnet y /checkout/retorno).
       const { data: nuevoPedidoId, error: errorPedidoRpc } = await supabase.rpc(
         "crear_pedido_pendiente",
         {
-          p_subtotal: subtotal,
+          // Solo para comparar: la base recalcula el subtotal con los
+          // precios guardados y rechaza el pedido si no coincide.
+          p_subtotal_esperado: subtotal,
           p_cotizacion_envio_id: opcionElegida.id,
           p_direccion: `${calleEnvio.trim()} ${numeroEnvio.trim()}`,
           p_region_code: region,
@@ -209,7 +212,6 @@ export default function Page() {
           p_items: items.map((item) => ({
             varianteId: item.id,
             cantidad: item.cantidad,
-            precioUnitario: item.precio,
           })),
           p_codigo_descuento: codigoAplicado?.codigo ?? null,
         }
