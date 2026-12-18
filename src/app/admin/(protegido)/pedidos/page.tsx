@@ -68,7 +68,7 @@ export default function PedidosPage() {
     const { data, error } = await supabase
       .from("pedidos")
       .select(
-        "id, cliente_id, estado, total, direccion, comuna, comuna_code, calle, numero, depto, destinatario_nombre, destinatario_telefono, destinatario_email, servicio_type_code, retiro_oficina_code, retiro_oficina_nombre, numero_seguimiento, codigo_descuento, descuento_aplicado, created_at, courier, servicio_envio, estado_guia, error_guia, etiqueta_url, tracking_url, pedido_items(count)"
+        "id, cliente_id, estado, total, direccion, comuna, comuna_code, calle, numero, depto, destinatario_nombre, destinatario_telefono, destinatario_email, servicio_type_code, retiro_oficina_code, retiro_oficina_nombre, numero_seguimiento, codigo_descuento, descuento_aplicado, created_at, courier, servicio_envio, estado_guia, error_guia, etiqueta_url, tracking_url, modalidad_entrega, sucursal_destino_codigo, sucursal_destino_nombre, sucursal_destino_direccion, pedido_items(count)"
       )
       .order("created_at", { ascending: false });
 
