@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { urlMiniatura } from "@/lib/miniatura";
 import { useState } from "react";
 import type { ProductoImagen } from "@/lib/types";
 
@@ -52,7 +53,7 @@ export default function ProductoGaleria({
                 i === seleccionada ? "border-black" : "border-black/10 hover:border-black/30"
               }`}
             >
-              <Image src={imagen.url} alt="" fill sizes="56px" className="object-cover" />
+              <Image src={urlMiniatura(imagen.url)} alt="" fill sizes="56px" className="object-cover" />
             </button>
           ))}
         </div>

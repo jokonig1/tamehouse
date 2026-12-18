@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { urlMiniatura } from "@/lib/miniatura";
 import Link from "next/link";
 import type { Producto } from "@/lib/productos";
 
@@ -37,7 +38,7 @@ export default function ProductGrid({
             )}
             {producto.imagenUrl && (
               <Image
-                src={producto.imagenUrl}
+                src={urlMiniatura(producto.imagenUrl)}
                 alt={producto.nombre}
                 fill
                 sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"

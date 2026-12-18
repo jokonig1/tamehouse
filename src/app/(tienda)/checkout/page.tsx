@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { urlMiniatura } from "@/lib/miniatura";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useCart } from "@/lib/cart";
@@ -606,7 +607,7 @@ export default function Page() {
                 <div className="relative h-16 w-14 shrink-0 overflow-hidden rounded-md bg-black/5">
                   {item.imagenUrl && (
                     <Image
-                      src={item.imagenUrl}
+                      src={urlMiniatura(item.imagenUrl)}
                       alt={item.nombre}
                       fill
                       sizes="56px"

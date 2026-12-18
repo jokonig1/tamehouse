@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { urlMiniatura } from "@/lib/miniatura";
 
 type ProductoVendido = {
   id: string;
@@ -25,7 +26,7 @@ export default function TopProductos({ items, vacio }: TopProductosProps) {
         <li key={item.id} className="flex items-center gap-3">
           <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-black/5 dark:bg-white/10">
             {item.imagenUrl && (
-              <Image src={item.imagenUrl} alt={item.nombre} fill sizes="40px" className="object-cover" />
+              <Image src={urlMiniatura(item.imagenUrl)} alt={item.nombre} fill sizes="40px" className="object-cover" />
             )}
           </div>
 

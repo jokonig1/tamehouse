@@ -153,10 +153,10 @@ export default function HeroPreview({ slides, titulo, subtitulo }: HeroPreviewPr
           )}
 
           <Image
-            src="/images/logooficial.png"
+            src="/images/logooficial.webp"
             alt=""
-            width={1224}
-            height={1285}
+            width={244}
+            height={256}
             className={`justify-self-center object-contain ${esMobile ? "h-14 w-auto" : "h-[6.5cqw] w-auto"}`}
           />
 

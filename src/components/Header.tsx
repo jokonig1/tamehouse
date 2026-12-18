@@ -179,20 +179,20 @@ export default function Header() {
           onClick={irAlInicio}
         >
           <Image
-            src="/images/logooficial.png"
+            src="/images/logooficial.webp"
             alt="Tamehouse"
-            width={1224}
-            height={1285}
+            width={244}
+            height={256}
             className={`absolute left-1/2 top-1/2 h-28 w-auto -translate-x-1/2 -translate-y-[calc(50%-14px)] object-contain transition-opacity duration-500 ${
               transparenteVisual ? "opacity-100" : "opacity-0"
             }`}
             priority
           />
           <Image
-            src="/images/logolobo1.png"
+            src="/images/logolobo1.webp"
             alt="Tamehouse"
-            width={1024}
-            height={1024}
+            width={192}
+            height={128}
             className={`absolute left-1/2 top-1/2 h-14 w-auto -translate-x-1/2 -translate-y-1/2 object-contain transition-opacity duration-500 ${
               transparenteVisual ? "opacity-0" : "opacity-100"
             }`}
