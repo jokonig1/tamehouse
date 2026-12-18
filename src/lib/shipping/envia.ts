@@ -53,6 +53,9 @@ function couriersPermitidos(): string[] {
 // nacional real cuesta menos; una cifra menor indica un error de la
 // API o del sandbox. Configurable con ENVIO_PRECIO_MINIMO.
 function precioMinimo(): number {
+  // Solo en el sandbox se permite ENVIO_PRECIO_MINIMO=0, para probar el
+  // checkout local (el sandbox cotiza Starken a $0 y Chilexpress a $60).
+  if (ES_SANDBOX && process.env.ENVIO_PRECIO_MINIMO?.trim() === "0") return 0;
   const valor = Number(process.env.ENVIO_PRECIO_MINIMO);
   return Number.isFinite(valor) && valor > 0 ? valor : 1500;
 }
@@ -108,17 +111,20 @@ function destinoApi(d: Partial<DireccionEnvio> & Pick<DireccionEnvio, "comuna" |
 }
 
 // ¿Este servicio de Envia entrega en sucursal (el cliente retira) en
-// vez de a domicilio? Envia no documenta los códigos de servicio de
-// Chilexpress, así que se puede fijar la lista exacta con
-// ENVIA_SERVICIOS_SUCURSAL (códigos separados por coma, tal como los
-// muestra scripts/probar-envia.mjs). Sin esa variable se reconoce por
-// el nombre del servicio.
-function esServicioSucursal(servicio: string, descripcion: string | undefined): boolean {
+// vez de a domicilio? En orden:
+//   1. ENVIA_SERVICIOS_SUCURSAL: lista exacta de códigos (coma), si se
+//      configuró (verlos con scripts/consultar-chilexpress-envia.mjs).
+//   2. El campo "dropOff" de la cotización: en el sandbox (dic. 2026)
+//      los servicios a domicilio vienen con dropOff=0 y el de entrega
+//      en sucursal (Starken "normal_sucursal") con dropOff=2.
+//   3. El nombre del servicio.
+function esServicioSucursal(servicio: string, descripcion: string | undefined, dropOff: number | undefined): boolean {
   const lista = (process.env.ENVIA_SERVICIOS_SUCURSAL ?? "")
     .split(",")
     .map((c) => c.trim().toLowerCase())
     .filter(Boolean);
   if (lista.length > 0) return lista.includes(servicio.toLowerCase());
+  if (dropOff === 2 || dropOff === 3) return true;
   return /sucursal|branch|ocurre|pickup|pick_up|retiro|oficina|office|pudo/i.test(`${servicio} ${descripcion ?? ""}`);
 }
 
@@ -187,6 +193,7 @@ interface TarifaApi {
   deliveryEstimate?: string;
   totalPrice: number;
   currency: string;
+  dropOff?: number;
 }
 
 interface GuiaApi {
@@ -268,7 +275,8 @@ export const proveedorEnvia: ProveedorEnvio = {
         calle,
         numero,
         comuna,
-        direccion: b.address?.address?.trim() || `${calle} ${numero}, ${comuna}`.trim(),
+        // Envia a veces trae el número dentro de "street" y "number" vacío.
+        direccion: b.address?.address?.trim() || [[calle, numero].filter(Boolean).join(" "), comuna].filter(Boolean).join(", "),
       });
     }
     return sucursales.sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
@@ -304,7 +312,7 @@ export const proveedorEnvia: ProveedorEnvio = {
         if (t.currency !== "CLP" || !(t.totalPrice >= minimo)) continue;
         // Solo servicios de la modalidad elegida: a domicilio no se
         // ofrece un servicio "a sucursal" y viceversa.
-        const modalidad: ModalidadEntrega = esServicioSucursal(t.service, t.serviceDescription) ? "sucursal" : "domicilio";
+        const modalidad: ModalidadEntrega = esServicioSucursal(t.service, t.serviceDescription, t.dropOff) ? "sucursal" : "domicilio";
         if (modalidad !== modalidadPedida) continue;
         opciones.push({
           proveedor: "envia",
