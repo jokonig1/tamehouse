@@ -4,6 +4,7 @@ import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { getProveedorEnvio } from "@/lib/shipping";
 import { comunaValida } from "@/lib/shipping/comunas";
 import { armarPaquete, validarItems } from "@/lib/shipping/paquetes";
+import { buscarSucursal } from "@/lib/shipping/sucursales";
 
 // Cotiza el envío del carrito hacia una comuna. Todo se calcula en el
 // servidor: el peso y las medidas salen de la base, y cada opción se
@@ -12,8 +13,9 @@ import { armarPaquete, validarItems } from "@/lib/shipping/paquetes";
 //
 // Dos modalidades: "domicilio" (despacho a la casa del cliente) o
 // "sucursal" (retira en una sucursal Chilexpress). En "sucursal" la
-// sucursal se vuelve a buscar aquí en Envia: el navegador solo manda
-// su código y no puede inventar una dirección.
+// sucursal se vuelve a buscar aquí en la tabla sucursales_chilexpress:
+// el navegador solo manda su id y no puede inventar una dirección. Se
+// cotiza hacia la dirección de la sucursal con un servicio normal.
 export async function POST(request: Request) {
   let body: unknown;
   try {
@@ -51,8 +53,7 @@ export async function POST(request: Request) {
 
     let sucursal = null;
     if (modalidad === "sucursal") {
-      const sucursales = await proveedor.sucursales({ region: regionCode, comuna });
-      sucursal = sucursales.find((s) => s.codigo === sucursalCodigo) ?? null;
+      sucursal = await buscarSucursal(admin, String(sucursalCodigo), regionCode, comuna);
       if (!sucursal) {
         return NextResponse.json(
           { error: "Esa sucursal ya no está disponible en tu comuna. Elige otra." },
@@ -62,10 +63,9 @@ export async function POST(request: Request) {
     }
 
     const opciones = await proveedor.cotizar(
-      sucursal
-        ? { region: regionCode, comuna, calle: sucursal.calle, numero: sucursal.numero, sucursalCodigo: sucursal.codigo }
-        : { region: regionCode, comuna },
-      [paquete]
+      sucursal ? { region: regionCode, comuna, calle: sucursal.calle, numero: sucursal.numero } : { region: regionCode, comuna },
+      [paquete],
+      modalidad
     );
 
     if (opciones.length === 0) {
@@ -73,7 +73,7 @@ export async function POST(request: Request) {
         {
           error:
             modalidad === "sucursal"
-              ? "No hay retiro en sucursal disponible para esa sucursal. Prueba con otra o con despacho a domicilio."
+              ? "No pudimos cotizar el envío a esa sucursal. Prueba con otra o con despacho a domicilio."
               : "No encontramos despacho a domicilio para esa comuna. Prueba con retiro en sucursal o escríbenos.",
         },
         { status: 404 }

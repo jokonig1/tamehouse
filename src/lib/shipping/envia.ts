@@ -1,14 +1,12 @@
 import "server-only";
 import type {
   DireccionEnvio,
-  ModalidadEntrega,
   EstadoEnvioNormalizado,
   EstadoSeguimiento,
   OpcionEnvio,
   PaqueteEnvio,
   ProveedorEnvio,
   ResultadoCrearEnvio,
-  Sucursal,
 } from "./types";
 
 // Proveedor Envia.com (Shipping API). Formatos según la doc oficial:
@@ -24,11 +22,6 @@ import type {
 // .env.example), igual se usa el sandbox en vez de una URL vacía.
 const BASE_URL = process.env.ENVIA_BASE_URL || "https://api-test.envia.com";
 const ES_SANDBOX = BASE_URL.includes("-test.");
-
-// API de consultas de Envia (catálogos, sucursales). Otro host, uno
-// por ambiente: queries.test.envia.com (sandbox) y queries.envia.com.
-const QUERIES_URL =
-  process.env.ENVIA_QUERIES_URL || (ES_SANDBOX ? "https://queries.test.envia.com" : "https://queries.envia.com");
 
 // Código de error de Envia para "no hay saldo para cobrar la guía".
 const ERROR_SIN_SALDO = 1110;
@@ -60,22 +53,17 @@ function precioMinimo(): number {
   return Number.isFinite(valor) && valor > 0 ? valor : 1500;
 }
 
-// Origen del envío. Aerstame NO despacha desde una casa: deja todos los
-// paquetes en una sucursal Chilexpress (drop-off). Por eso:
-//   - ENVIO_ORIGEN_BRANCH_CODE (obligatorio fuera del sandbox) es el
-//     código de esa sucursal (se obtiene con scripts/probar-envia.mjs).
-//   - ENVIO_ORIGEN_CALLE/NUMERO/COMUNA/REGION son la dirección DE ESA
-//     SUCURSAL (la API exige una dirección de origen igual).
-//   - NOMBRE/TELEFONO/EMAIL/RUT son los datos del remitente (Aerstame).
+// Origen del envío. Aerstame no despacha desde su casa: genera la guía
+// y deja el paquete en cualquier sucursal Chilexpress. Según soporte de
+// Envia (18-12-2026) eso no requiere nada especial en la guía. OJO: si
+// el paquete no se entrega, VUELVE A ESTA DIRECCIÓN DE ORIGEN, así que
+// ENVIO_ORIGEN_CALLE/NUMERO/COMUNA/REGION tiene que ser una dirección
+// donde Aerstame pueda recibir devoluciones.
 function origen(): Record<string, unknown> {
   const requeridas = ["NOMBRE", "TELEFONO", "EMAIL", "CALLE", "NUMERO", "COMUNA", "REGION"] as const;
   const faltan = requeridas.filter((k) => !process.env[`ENVIO_ORIGEN_${k}`]);
   if (faltan.length > 0) {
     throw new Error(`Falta configurar la dirección de origen: ${faltan.map((k) => `ENVIO_ORIGEN_${k}`).join(", ")}.`);
-  }
-  const branchCode = process.env.ENVIO_ORIGEN_BRANCH_CODE;
-  if (!branchCode && !ES_SANDBOX) {
-    throw new Error("Falta configurar ENVIO_ORIGEN_BRANCH_CODE (sucursal Chilexpress donde se dejan los paquetes).");
   }
   return {
     name: process.env.ENVIO_ORIGEN_NOMBRE,
@@ -88,7 +76,6 @@ function origen(): Record<string, unknown> {
     country: "CL",
     postalCode: "000",
     ...(process.env.ENVIO_ORIGEN_RUT ? { identificationNumber: process.env.ENVIO_ORIGEN_RUT } : {}),
-    ...(branchCode ? { branchCode } : {}),
   };
 }
 
@@ -105,50 +92,19 @@ function destinoApi(d: Partial<DireccionEnvio> & Pick<DireccionEnvio, "comuna" |
     country: "CL",
     postalCode: "000", // Chile no usa código postal, pero la API lo exige.
     ...(d.rut ? { identificationNumber: d.rut } : {}),
-    // Retiro en sucursal: Envia entrega en la sucursal con este código.
-    ...(d.sucursalCodigo ? { branchCode: d.sucursalCodigo } : {}),
+    // Retiro en sucursal: la dirección ya es la de la sucursal y aquí va
+    // su nombre (soporte de Envia: "ingresar su dirección y nombre").
+    ...(d.empresa ? { company: d.empresa } : {}),
   };
 }
 
-// ¿Este servicio de Envia entrega en sucursal (el cliente retira) en
-// vez de a domicilio? En orden:
-//   1. ENVIA_SERVICIOS_SUCURSAL: lista exacta de códigos (coma), si se
-//      configuró (verlos con scripts/consultar-chilexpress-envia.mjs).
-//   2. El campo "dropOff" de la cotización: en el sandbox (dic. 2026)
-//      los servicios a domicilio vienen con dropOff=0 y el de entrega
-//      en sucursal (Starken "normal_sucursal") con dropOff=2.
-//   3. El nombre del servicio.
-function esServicioSucursal(servicio: string, descripcion: string | undefined, dropOff: number | undefined): boolean {
-  const lista = (process.env.ENVIA_SERVICIOS_SUCURSAL ?? "")
-    .split(",")
-    .map((c) => c.trim().toLowerCase())
-    .filter(Boolean);
-  if (lista.length > 0) return lista.includes(servicio.toLowerCase());
+// Servicios de Envia que exigen elegir una sucursal en SU sistema
+// (dropOff=2/3, ej. Starken "normal_sucursal"). No se usan: para
+// Chilexpress Envia no tiene sucursales, y el retiro se hace mandando
+// el paquete a la dirección de la sucursal con un servicio normal.
+function esServicioDeSucursalEnvia(servicio: string, descripcion: string | undefined, dropOff: number | undefined): boolean {
   if (dropOff === 2 || dropOff === 3) return true;
-  return /sucursal|branch|ocurre|pickup|pick_up|retiro|oficina|office|pudo/i.test(`${servicio} ${descripcion ?? ""}`);
-}
-
-interface SucursalApi {
-  branch_code?: string;
-  branch_id?: string | number;
-  reference?: string;
-  address?: {
-    street?: string;
-    number?: string;
-    city?: string;
-    locality?: string;
-    state?: string;
-    address?: string;
-    delivery?: boolean;
-  };
-}
-
-function normalizarTexto(t: string): string {
-  return t
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .trim();
+  return /sucursal|branch|pudo/i.test(`${servicio} ${descripcion ?? ""}`);
 }
 
 function paquetesApi(paquetes: PaqueteEnvio[]) {
@@ -226,65 +182,8 @@ function normalizarEstado(status: string | undefined): EstadoEnvioNormalizado {
 export const proveedorEnvia: ProveedorEnvio = {
   nombre: "envia",
 
-  async sucursales(destino) {
-    const resultados = await Promise.all(
-      couriersPermitidos().map(async (carrier) => {
-        const params = new URLSearchParams({
-          state: destino.region,
-          locality: destino.comuna,
-          type: "2", // 2 = sucursales donde se entregan paquetes al cliente
-        });
-        const respuesta = await fetch(`${QUERIES_URL}/branches/${carrier}/CL?${params}`, {
-          headers: { Authorization: `Bearer ${token()}` },
-          signal: AbortSignal.timeout(10000),
-        });
-        if (!respuesta.ok) throw new Error(`Envia respondió ${respuesta.status} al listar sucursales.`);
-        const datos = (await respuesta.json()) as unknown;
-        // La API responde un arreglo directo (a veces dentro de "data").
-        const lista = Array.isArray(datos)
-          ? datos
-          : Array.isArray((datos as { data?: unknown })?.data)
-          ? (datos as { data: unknown[] }).data
-          : [];
-        return lista as SucursalApi[];
-      })
-    );
-
-    const comunaBuscada = normalizarTexto(destino.comuna);
-    const todas = resultados.flat().filter((b) => b.address?.delivery !== false);
-    // El filtro "locality" de Envia busca por texto (ej. "Santiago"
-    // también trae "Santiago Centro"): se prefieren las de la comuna
-    // exacta y, si ninguna calza, se muestran las que devolvió Envia.
-    const exactas = todas.filter(
-      (b) =>
-        normalizarTexto(b.address?.city ?? "") === comunaBuscada ||
-        normalizarTexto(b.address?.locality ?? "") === comunaBuscada
-    );
-    const vistas = new Set<string>();
-    const sucursales: Sucursal[] = [];
-    for (const b of exactas.length > 0 ? exactas : todas) {
-      const codigo = b.branch_code ?? (b.branch_id != null ? String(b.branch_id) : "");
-      if (!codigo || vistas.has(codigo)) continue;
-      const comuna = b.address?.city ?? b.address?.locality ?? destino.comuna;
-      vistas.add(codigo);
-      const calle = b.address?.street ?? "";
-      const numero = b.address?.number ?? "";
-      sucursales.push({
-        codigo,
-        nombre: b.reference?.trim() || `Sucursal ${codigo}`,
-        calle,
-        numero,
-        comuna,
-        // Envia a veces trae el número dentro de "street" y "number" vacío.
-        direccion: b.address?.address?.trim() || [[calle, numero].filter(Boolean).join(" "), comuna].filter(Boolean).join(", "),
-      });
-    }
-    return sucursales.sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
-  },
-
-  async cotizar(destino, paquetes) {
+  async cotizar(destino, paquetes, modalidad) {
     const couriers = couriersPermitidos();
-    const modalidadPedida: ModalidadEntrega = destino.sucursalCodigo ? "sucursal" : "domicilio";
     const resultados = await Promise.all(
       couriers.map((carrier) =>
         llamar<TarifaApi>(
@@ -310,10 +209,7 @@ export const proveedorEnvia: ProveedorEnvio = {
         // confiable (ej. el sandbox devuelve Chilexpress a $60 y Starken
         // a $0): se descarta para no cobrarle de menos al cliente.
         if (t.currency !== "CLP" || !(t.totalPrice >= minimo)) continue;
-        // Solo servicios de la modalidad elegida: a domicilio no se
-        // ofrece un servicio "a sucursal" y viceversa.
-        const modalidad: ModalidadEntrega = esServicioSucursal(t.service, t.serviceDescription, t.dropOff) ? "sucursal" : "domicilio";
-        if (modalidad !== modalidadPedida) continue;
+        if (esServicioDeSucursalEnvia(t.service, t.serviceDescription, t.dropOff)) continue;
         opciones.push({
           proveedor: "envia",
           courier: t.carrier,

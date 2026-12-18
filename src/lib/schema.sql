@@ -2478,3 +2478,63 @@ revoke execute on function public.crear_pedido_pendiente(
 grant execute on function public.crear_pedido_pendiente(
   integer, uuid, text, text, text, text, text, text, text, text, text, jsonb, text
 ) to authenticated;
+
+-- ============================================
+-- SUCURSALES CHILEXPRESS PARA RETIRO (LISTA PROPIA)
+-- ============================================
+-- Soporte de Envia confirmó (18-12-2026) que para Chilexpress:
+--   * No tiene listado de sucursales en su sistema (por eso
+--     /branches/chilexpress/CL venía vacío).
+--   * La entrega en sucursal se hace poniendo la DIRECCIÓN y el NOMBRE
+--     de la sucursal como destino de la guía (no hay branchCode).
+--   * El despacho desde sucursal no necesita nada especial: se genera
+--     la guía y se deja el paquete en cualquier sucursal Chilexpress.
+--     Las devoluciones vuelven a la dirección de origen de la guía.
+-- Por eso las sucursales donde el cliente puede retirar se guardan en
+-- esta tabla, que mantiene Aerstame. La comuna debe escribirse igual
+-- que en la lista del checkout (src/lib/shipping/comunas.ts) y
+-- region_code es el código de 2 letras (RM, VS, BI...).
+-- En cotizaciones_envio.sucursal_codigo y pedidos.sucursal_destino_codigo
+-- se guarda el id (uuid) de la fila elegida.
+create table sucursales_chilexpress (
+  id uuid primary key default gen_random_uuid(),
+  nombre text not null,
+  calle text not null,
+  numero text not null default '',
+  comuna text not null,
+  region_code text not null,
+  referencia text,
+  activa boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+create index sucursales_chilexpress_comuna_idx on sucursales_chilexpress (region_code, comuna);
+
+alter table sucursales_chilexpress enable row level security;
+
+-- Cualquiera (también sin sesión) ve las sucursales activas: es la
+-- lista que se muestra en el checkout.
+create policy "Cualquiera ve sucursales activas"
+  on sucursales_chilexpress for select
+  using (activa = true);
+
+create policy "Admins ven todas las sucursales"
+  on sucursales_chilexpress for select
+  using (public.is_admin());
+
+create policy "Admins crean sucursales"
+  on sucursales_chilexpress for insert
+  with check (public.is_admin());
+
+create policy "Admins editan sucursales"
+  on sucursales_chilexpress for update
+  using (public.is_admin());
+
+create policy "Admins eliminan sucursales"
+  on sucursales_chilexpress for delete
+  using (public.is_admin());
+
+-- Ejemplo para cargar sucursales desde el SQL Editor (datos reales del
+-- buscador de sucursales de Chilexpress):
+-- insert into sucursales_chilexpress (nombre, calle, numero, comuna, region_code) values
+--   ('Chilexpress Providencia', 'Av. Providencia', '1234', 'Providencia', 'RM');

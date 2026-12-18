@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
-import { getProveedorEnvio } from "@/lib/shipping";
+import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { comunaValida } from "@/lib/shipping/comunas";
+import { listarSucursales } from "@/lib/shipping/sucursales";
 
-// Lista las sucursales Chilexpress (vía Envia) de una comuna donde el
-// cliente puede retirar su pedido. Solo informa: al cotizar, el
-// servidor vuelve a buscar la sucursal elegida para no confiar en lo
-// que mande el navegador.
+// Lista las sucursales Chilexpress de una comuna donde el cliente puede
+// retirar su pedido (tabla sucursales_chilexpress, la mantiene
+// Aerstame). Solo informa: al cotizar, el servidor vuelve a buscar la
+// sucursal elegida para no confiar en lo que mande el navegador.
 export async function POST(request: Request) {
   let body: unknown;
   try {
@@ -20,7 +21,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const sucursales = await getProveedorEnvio().sucursales({ region: regionCode, comuna });
+    const sucursales = await listarSucursales(getSupabaseAdmin(), regionCode, comuna);
     return NextResponse.json({ sucursales });
   } catch (err) {
     console.error("Error listando sucursales:", err);
