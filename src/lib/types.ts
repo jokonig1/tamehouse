@@ -113,13 +113,19 @@ export interface Pedido {
   descuento_aplicado: number;
   created_at: string;
   // Envío con la capa src/lib/shipping (ver schema.sql, sección Envia).
-  // Opcionales porque los pedidos antiguos (Chilexpress) no los tienen.
+  // Opcionales porque los pedidos antiguos (anteriores a Envia) no los tienen.
   courier?: string | null;
   servicio_envio?: string | null;
   estado_guia?: EstadoGuia;
   error_guia?: string | null;
   etiqueta_url?: string | null;
   tracking_url?: string | null;
+  // Despacho a domicilio o retiro en sucursal Chilexpress (sección
+  // "ENVÍOS SOLO CON CHILEXPRESS" de schema.sql).
+  modalidad_entrega?: "domicilio" | "sucursal";
+  sucursal_destino_codigo?: string | null;
+  sucursal_destino_nombre?: string | null;
+  sucursal_destino_direccion?: string | null;
   // getnet_request_id/getnet_referencia/getnet_estado/getnet_confirmado_en
   // también existen en la tabla (ver schema.sql) pero no se agregan
   // aquí todavía por el mismo motivo que EstadoPedido más arriba: el

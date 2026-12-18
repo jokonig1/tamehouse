@@ -9,6 +9,11 @@ import { armarPaquete, validarItems } from "@/lib/shipping/paquetes";
 // servidor: el peso y las medidas salen de la base, y cada opción se
 // guarda en cotizaciones_envio. El checkout solo recibe el id de cada
 // opción; crear_pedido_pendiente toma el precio desde esa tabla.
+//
+// Dos modalidades: "domicilio" (despacho a la casa del cliente) o
+// "sucursal" (retira en una sucursal Chilexpress). En "sucursal" la
+// sucursal se vuelve a buscar aquí en Envia: el navegador solo manda
+// su código y no puede inventar una dirección.
 export async function POST(request: Request) {
   let body: unknown;
   try {
@@ -17,9 +22,15 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Solicitud inválida." }, { status: 400 });
   }
 
-  const { regionCode, comuna, items: itemsRaw } = (body ?? {}) as Record<string, unknown>;
+  const { regionCode, comuna, items: itemsRaw, modalidad, sucursalCodigo } = (body ?? {}) as Record<string, unknown>;
   if (typeof regionCode !== "string" || typeof comuna !== "string" || !comunaValida(regionCode, comuna)) {
     return NextResponse.json({ error: "Elige una región y comuna válidas." }, { status: 400 });
+  }
+  if (modalidad !== "domicilio" && modalidad !== "sucursal") {
+    return NextResponse.json({ error: "Elige despacho a domicilio o retiro en sucursal." }, { status: 400 });
+  }
+  if (modalidad === "sucursal" && (typeof sucursalCodigo !== "string" || !sucursalCodigo.trim())) {
+    return NextResponse.json({ error: "Elige la sucursal donde quieres retirar." }, { status: 400 });
   }
   const items = validarItems(itemsRaw);
   if (!items) {
@@ -37,14 +48,34 @@ export async function POST(request: Request) {
   try {
     const paquete = await armarPaquete(admin, items);
     const proveedor = getProveedorEnvio();
-    const opciones = (await proveedor.cotizar({ region: regionCode, comuna }, [paquete]))
-      // Los servicios "a sucursal" (ej. Starken normal_sucursal) exigen
-      // elegir la sucursal de destino; por ahora solo envío a domicilio.
-      .filter((o) => !o.servicio.toLowerCase().includes("sucursal"));
+
+    let sucursal = null;
+    if (modalidad === "sucursal") {
+      const sucursales = await proveedor.sucursales({ region: regionCode, comuna });
+      sucursal = sucursales.find((s) => s.codigo === sucursalCodigo) ?? null;
+      if (!sucursal) {
+        return NextResponse.json(
+          { error: "Esa sucursal ya no está disponible en tu comuna. Elige otra." },
+          { status: 400 }
+        );
+      }
+    }
+
+    const opciones = await proveedor.cotizar(
+      sucursal
+        ? { region: regionCode, comuna, calle: sucursal.calle, numero: sucursal.numero, sucursalCodigo: sucursal.codigo }
+        : { region: regionCode, comuna },
+      [paquete]
+    );
 
     if (opciones.length === 0) {
       return NextResponse.json(
-        { error: "No encontramos envíos disponibles para esa comuna. Escríbenos y lo coordinamos." },
+        {
+          error:
+            modalidad === "sucursal"
+              ? "No hay retiro en sucursal disponible para esa sucursal. Prueba con otra o con despacho a domicilio."
+              : "No encontramos despacho a domicilio para esa comuna. Prueba con retiro en sucursal o escríbenos.",
+        },
         { status: 404 }
       );
     }
@@ -62,9 +93,15 @@ export async function POST(request: Request) {
           descripcion: o.descripcion,
           precio: o.precio,
           plazo: o.plazo,
+          modalidad: o.modalidad,
+          sucursal_codigo: sucursal?.codigo ?? null,
+          sucursal_nombre: sucursal?.nombre ?? null,
+          sucursal_calle: sucursal?.calle ?? null,
+          sucursal_numero: sucursal?.numero ?? null,
+          sucursal_direccion: sucursal?.direccion ?? null,
         }))
       )
-      .select("id, courier, servicio, descripcion, precio, plazo");
+      .select("id, courier, servicio, descripcion, precio, plazo, modalidad, sucursal_nombre, sucursal_direccion");
 
     if (error || !guardadas) {
       return NextResponse.json({ error: "No se pudo guardar la cotización." }, { status: 500 });

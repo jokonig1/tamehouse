@@ -58,35 +58,12 @@ interface VarianteEmbebida {
   } | null;
 }
 
-// Paquete declarado para cotizar y generar el envío en Chilexpress.
-// No se arma a partir de las medidas de cada producto (variaba según
-// cuántos productos distintos tuviera el pedido) -- queda fijo en el
-// tamaño más chico, que es el que la clienta usa siempre sin
-// problemas al declarar sus envíos.
-const PAQUETE_FIJO = { pesoKg: 1, altoCm: 10, anchoCm: 10, largoCm: 10 };
-
 interface PedidoItemConsulta {
   id: string;
   cantidad: number;
   precio_unitario: number;
   variantes: VarianteEmbebida | null;
 }
-
-type EventoSeguimiento = {
-  fecha: string;
-  hora: string;
-  descripcion: string;
-  ubicacion: string | null;
-};
-
-type EstadoEnvio = {
-  numeroOrden: string;
-  estado: string;
-  ubicacionEstado: string;
-  producto: string;
-  servicio: string;
-  eventos: EventoSeguimiento[];
-};
 
 interface PedidoRowProps {
   pedido: PedidoListado;
@@ -102,10 +79,6 @@ export default function PedidoRow({ pedido }: PedidoRowProps) {
   const [items, setItems] = useState<ItemDetallado[]>([]);
   const [cargandoItems, setCargandoItems] = useState(true);
   const [errorItems, setErrorItems] = useState<string | null>(null);
-
-  const [estadoEnvio, setEstadoEnvio] = useState<EstadoEnvio | null>(null);
-  const [cargandoEstadoEnvio, setCargandoEstadoEnvio] = useState(false);
-  const [errorEstadoEnvio, setErrorEstadoEnvio] = useState<string | null>(null);
 
   const [generandoEnvio, setGenerandoEnvio] = useState(false);
   const [errorGenerarEnvio, setErrorGenerarEnvio] = useState<string | null>(
@@ -183,25 +156,6 @@ export default function PedidoRow({ pedido }: PedidoRowProps) {
     if (error) alert(`No se pudo actualizar: ${error.message}`);
   }
 
-  async function consultarEstadoEnvio() {
-    setCargandoEstadoEnvio(true);
-    setErrorEstadoEnvio(null);
-    try {
-      const res = await fetch("/api/chilexpress/tracking", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ reference: pedido.id }),
-      });
-      const datos = await res.json();
-      if (!res.ok) throw new Error(datos.error ?? "No se pudo consultar el estado.");
-      setEstadoEnvio(datos);
-    } catch (err) {
-      setErrorEstadoEnvio(err instanceof Error ? err.message : "No se pudo consultar el estado.");
-    } finally {
-      setCargandoEstadoEnvio(false);
-    }
-  }
-
   // Pedidos nuevos: genera la guía con la capa de envíos (Envia), con
   // el courier y servicio que el cliente eligió al pagar. Cada guía
   // descuenta saldo real de Envia, por eso se confirma antes.
@@ -225,69 +179,6 @@ export default function PedidoRow({ pedido }: PedidoRowProps) {
       setTrackingUrl(datos.envio.trackingUrl ?? null);
     } catch (err) {
       setErrorGenerarEnvio(err instanceof Error ? err.message : "No se pudo generar la guía.");
-    } finally {
-      setGenerandoEnvio(false);
-    }
-  }
-
-  // Pedidos antiguos (antes de Envia): genera el envío en Chilexpress
-  // con el paquete declarado en PAQUETE_FIJO (ver comentario arriba).
-  async function generarEnvio() {
-    if (
-      !pedido.comuna_code ||
-      !pedido.calle ||
-      !pedido.numero ||
-      !pedido.destinatario_nombre ||
-      !pedido.destinatario_telefono ||
-      !pedido.destinatario_email ||
-      pedido.servicio_type_code === null
-    ) {
-      setErrorGenerarEnvio(
-        "A este pedido le faltan datos de despacho (comuna, dirección, contacto o servicio)."
-      );
-      return;
-    }
-
-    if (!confirm("¿Generar el envío en Chilexpress para este pedido?")) return;
-
-    setGenerandoEnvio(true);
-    setErrorGenerarEnvio(null);
-
-    try {
-      const res = await fetch("/api/chilexpress/envio", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          pedidoId: pedido.id,
-          destino: {
-            countyCoverageCode: pedido.comuna_code,
-            streetName: pedido.calle,
-            streetNumber: Number(pedido.numero) || 0,
-            supplement: pedido.depto ?? undefined,
-          },
-          destinatario: {
-            nombre: pedido.destinatario_nombre,
-            telefono: pedido.destinatario_telefono,
-            email: pedido.destinatario_email,
-          },
-          paquete: {
-            ...PAQUETE_FIJO,
-            valorDeclarado: pedido.total,
-            servicioTypeCode: pedido.servicio_type_code,
-          },
-          ...(pedido.retiro_oficina_code
-            ? { retiroEnOficina: { officeCode: pedido.retiro_oficina_code } }
-            : {}),
-        }),
-      });
-
-      const datos = await res.json();
-      if (!res.ok) throw new Error(datos.error ?? "No se pudo generar el envío.");
-
-      setSeguimiento(datos.numeroSeguimiento);
-      setEtiquetaBase64(datos.etiquetaBase64 ?? null);
-    } catch (err) {
-      setErrorGenerarEnvio(err instanceof Error ? err.message : "No se pudo generar el envío.");
     } finally {
       setGenerandoEnvio(false);
     }
@@ -552,18 +443,30 @@ export default function PedidoRow({ pedido }: PedidoRowProps) {
             </div>
 
             <div className="max-w-xs">
-              {!pedido.numero_seguimiento && !seguimiento && (
+              {pedido.modalidad_entrega === "sucursal" && (
+                <p className="mb-3 text-xs text-zinc-600 dark:text-zinc-400">
+                  <span className="font-semibold">Retiro en sucursal:</span>{" "}
+                  {pedido.sucursal_destino_nombre ?? pedido.sucursal_destino_codigo}
+                  {pedido.sucursal_destino_direccion ? ` (${pedido.sucursal_destino_direccion})` : ""}
+                </p>
+              )}
+
+              {!pedido.numero_seguimiento && !seguimiento && !pedido.courier && (
+                <p className="text-xs text-zinc-600 dark:text-zinc-400">
+                  Pedido anterior a Envia: genera la guía a mano en el panel de Envia y anota el número aquí.
+                </p>
+              )}
+
+              {!pedido.numero_seguimiento && !seguimiento && pedido.courier && (
                 <button
                   type="button"
-                  onClick={pedido.courier ? generarGuia : generarEnvio}
+                  onClick={generarGuia}
                   disabled={generandoEnvio || cargandoItems || items.length === 0}
                   className="w-fit bg-black px-4 py-2 text-xs font-semibold uppercase tracking-widest text-white hover:opacity-70 disabled:opacity-50 dark:bg-white dark:text-black"
                 >
                   {generandoEnvio
                     ? "Generando..."
-                    : pedido.courier
-                    ? `Generar guía (${pedido.courier} · ${pedido.servicio_envio ?? ""})`
-                    : "Generar envío con Chilexpress"}
+                    : `Generar guía (${pedido.courier} · ${pedido.servicio_envio ?? ""})`}
                 </button>
               )}
 
@@ -595,36 +498,6 @@ export default function PedidoRow({ pedido }: PedidoRowProps) {
                 </a>
               )}
 
-              {pedido.numero_seguimiento && !trackingUrl && !pedido.courier && (
-                <button
-                  type="button"
-                  onClick={consultarEstadoEnvio}
-                  disabled={cargandoEstadoEnvio}
-                  className="mt-2 text-xs font-semibold text-blue-600 hover:opacity-70 disabled:opacity-50 dark:text-blue-400"
-                >
-                  {cargandoEstadoEnvio ? "Consultando..." : "Ver estado"}
-                </button>
-              )}
-
-              {errorEstadoEnvio && (
-                <p className="mt-1 text-xs text-red-600 dark:text-red-400">{errorEstadoEnvio}</p>
-              )}
-
-              {estadoEnvio && (
-                <div className="mt-1 rounded-md border border-black/8 p-2 text-xs dark:border-white/[.145]">
-                  <p className="font-semibold">{estadoEnvio.estado}</p>
-                  <p className="text-zinc-500">{estadoEnvio.ubicacionEstado}</p>
-                  {estadoEnvio.eventos.length > 0 && (
-                    <ul className="mt-2 space-y-1">
-                      {estadoEnvio.eventos.map((evento, i) => (
-                        <li key={i} className="text-zinc-600 dark:text-zinc-400">
-                          {evento.fecha} {evento.hora} — {evento.descripcion}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              )}
             </div>
           </div>
         </div>

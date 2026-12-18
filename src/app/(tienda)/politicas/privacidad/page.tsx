@@ -57,7 +57,9 @@ export default function Page() {
             <p className="mt-3">
               Solo con los proveedores que necesitamos para operar la tienda:{" "}
               <strong className="text-black">Getnet</strong> (procesamiento de pagos),{" "}
-              <strong className="text-black">Chilexpress</strong> (envío de tus pedidos) y{" "}
+              <strong className="text-black">Chilexpress</strong> (envío de tus pedidos),{" "}
+              <strong className="text-black">Envia.com</strong> (plataforma con la que cotizamos y
+              generamos tus envíos con Chilexpress) y{" "}
               <strong className="text-black">Supabase</strong> (almacenamiento seguro de la base
               de datos). No vendemos ni compartimos tus datos con terceros para fines
               publicitarios.
