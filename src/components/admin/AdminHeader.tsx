@@ -41,7 +41,7 @@ export default function AdminHeader({ onAbrirMenu }: AdminHeaderProps) {
           </button>
           <Link href="/admin/pedidos" aria-label="Tamehouse" className="flex items-center">
             <Image
-              src="/images/logolobo1.png"
+              src="/images/logolobo1.webp"
               alt="Tamehouse"
               width={64}
               height={64}

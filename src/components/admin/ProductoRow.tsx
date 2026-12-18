@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { urlMiniatura } from "@/lib/miniatura";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import VariantesEditor from "@/components/admin/VariantesEditor";
@@ -79,7 +80,7 @@ export default function ProductoRow({
             />
             {producto.imagenUrl ? (
               <Image
-                src={producto.imagenUrl}
+                src={urlMiniatura(producto.imagenUrl)}
                 alt=""
                 width={40}
                 height={40}
@@ -148,7 +149,7 @@ export default function ProductoRow({
           <div className="flex items-center gap-3">
             {producto.imagenUrl ? (
               <Image
-                src={producto.imagenUrl}
+                src={urlMiniatura(producto.imagenUrl)}
                 alt=""
                 width={40}
                 height={40}

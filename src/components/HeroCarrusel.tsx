@@ -7,9 +7,9 @@ import type { HeroSlide } from "@/lib/heroSlides";
 
 // Fallback si todavia no hay imagenes cargadas desde /admin/hero.
 const SLIDES_POR_DEFECTO = [
-  { url: "/images/fotoinicio3.jpg", logo_oscuro: true, foco_movil_x: 50 },
-  { url: "/images/fotoinicio1.png", logo_oscuro: false, foco_movil_x: 50 },
-  { url: "/images/fotoinicio2.png", logo_oscuro: true, foco_movil_x: 50 },
+  { url: "/images/fotoinicio3.webp", logo_oscuro: true, foco_movil_x: 50 },
+  { url: "/images/fotoinicio1.webp", logo_oscuro: false, foco_movil_x: 50 },
+  { url: "/images/fotoinicio2.webp", logo_oscuro: true, foco_movil_x: 50 },
 ];
 
 const INTERVALO_MS = 5000;
