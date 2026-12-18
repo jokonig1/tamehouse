@@ -14,14 +14,16 @@ export interface DireccionEnvio {
   comuna: string;
   region: CodigoRegion;
   rut?: string | null;
-  // Código de la sucursal del courier donde el cliente retira el
-  // pedido. null/undefined = despacho a domicilio.
-  sucursalCodigo?: string | null;
+  // Retiro en sucursal: nombre de la sucursal Chilexpress de destino
+  // (la calle/número/comuna son los de la sucursal). null = domicilio.
+  empresa?: string | null;
 }
 
 export type ModalidadEntrega = "domicilio" | "sucursal";
 
-// Sucursal del courier donde el cliente puede retirar su pedido.
+// Sucursal Chilexpress donde el cliente puede retirar su pedido. Sale
+// de la tabla sucursales_chilexpress (ver src/lib/shipping/sucursales.ts);
+// codigo es el id (uuid) de la fila.
 export interface Sucursal {
   codigo: string;
   nombre: string;
@@ -75,16 +77,13 @@ export interface EstadoSeguimiento {
 
 export interface ProveedorEnvio {
   readonly nombre: string;
-  // Cotiza a domicilio (destino sin sucursal) o a una sucursal
-  // (destino con la dirección y el código de la sucursal). Solo
-  // devuelve opciones de la modalidad pedida.
+  // Cotiza hacia una comuna (domicilio) o hacia la dirección de una
+  // sucursal (retiro). Las opciones quedan marcadas con la modalidad.
   cotizar(
-    destino: Pick<DireccionEnvio, "comuna" | "region"> &
-      Partial<Pick<DireccionEnvio, "calle" | "numero" | "sucursalCodigo">>,
-    paquetes: PaqueteEnvio[]
+    destino: Pick<DireccionEnvio, "comuna" | "region"> & Partial<Pick<DireccionEnvio, "calle" | "numero">>,
+    paquetes: PaqueteEnvio[],
+    modalidad: ModalidadEntrega
   ): Promise<OpcionEnvio[]>;
-  // Sucursales del courier en una comuna donde el cliente puede retirar.
-  sucursales(destino: Pick<DireccionEnvio, "comuna" | "region">): Promise<Sucursal[]>;
   crearEnvio(params: {
     referencia: string;
     destino: DireccionEnvio;

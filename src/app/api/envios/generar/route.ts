@@ -34,7 +34,7 @@ export async function POST(request: Request) {
   const { data: pedido, error } = await admin
     .from("pedidos")
     .select(
-      "id, estado, estado_guia, courier, servicio_envio, region_code, comuna, calle, numero, depto, modalidad_entrega, sucursal_destino_codigo, destinatario_nombre, destinatario_telefono, destinatario_email, pedido_items(variante_id, cantidad)"
+      "id, estado, estado_guia, courier, servicio_envio, region_code, comuna, calle, numero, depto, modalidad_entrega, sucursal_destino_nombre, destinatario_nombre, destinatario_telefono, destinatario_email, pedido_items(variante_id, cantidad)"
     )
     .eq("id", pedidoId)
     .single();
@@ -76,10 +76,13 @@ export async function POST(request: Request) {
         depto: pedido.depto,
         comuna: pedido.comuna ?? "",
         region: pedido.region_code,
-        // Retiro en sucursal: Envia entrega en la sucursal elegida por
-        // el cliente (calle y número ya son los de la sucursal).
-        sucursalCodigo:
-          pedido.modalidad_entrega === "sucursal" ? pedido.sucursal_destino_codigo : null,
+        // Retiro en sucursal: calle, número y comuna ya son los de la
+        // sucursal; se agrega su nombre para que Chilexpress la deje ahí
+        // (el nombre del cliente sigue siendo el destinatario).
+        empresa:
+          pedido.modalidad_entrega === "sucursal"
+            ? `Sucursal Chilexpress ${pedido.sucursal_destino_nombre ?? ""}`.trim()
+            : null,
       },
     });
 
