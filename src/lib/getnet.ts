@@ -90,14 +90,37 @@ export async function crearSesionPago(
 
 export type EstadoSesionGetnet = "APPROVED" | "REJECTED" | "PENDING";
 
+// Monto de un intento de pago. Según el manual (consulta de una
+// transacción), "amount" no trae "total" directo: trae "from" (monto
+// solicitado), "to" (monto procesado por la entidad) y "factor".
+interface MontoPagoGetnet {
+  from?: { total?: number; currency?: string };
+  to?: { total?: number; currency?: string };
+  factor?: number;
+  total?: number;
+}
+
+interface PagoGetnet {
+  status?: { status?: string };
+  amount?: MontoPagoGetnet;
+}
+
 interface ConsultaResponseApi {
   status?: { status?: string };
   request?: {
-    payment?: Array<{ status?: { status?: string }; amount?: { total?: number } }>;
+    payment?: PagoGetnet[];
   };
-  // Según el manual, el arreglo de pagos podría venir al nivel superior
-  // y no dentro de "request": se leen ambos lugares.
-  payment?: Array<{ status?: { status?: string }; amount?: { total?: number } }>;
+  // Según el manual, el arreglo de pagos viene al nivel superior;
+  // se lee también dentro de "request" por si acaso.
+  payment?: PagoGetnet[];
+}
+
+// Se prefiere "to" (lo que efectivamente procesó la entidad) y, si no
+// viene, "from". "total" directo queda solo como respaldo.
+function montoDelPago(pago: PagoGetnet | undefined): number {
+  const monto = pago?.amount;
+  const total = monto?.to?.total ?? monto?.from?.total ?? monto?.total;
+  return typeof total === "number" ? Math.round(total) : 0;
 }
 
 // Consulta el estado real de una sesión directo en Getnet. Esta
@@ -125,5 +148,5 @@ export async function consultarEstadoSesion(
   const estado: EstadoSesionGetnet =
     estadoCrudo === "APPROVED" ? "APPROVED" : estadoCrudo === "REJECTED" ? "REJECTED" : "PENDING";
 
-  return { estado, montoPagado: pago?.amount?.total ?? 0, raw: datos };
+  return { estado, montoPagado: montoDelPago(pago), raw: datos };
 }

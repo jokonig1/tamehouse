@@ -10,6 +10,17 @@ import { consultarEstadoSesion } from "@/lib/getnet";
 // Nunca se confía en el estado/monto que traiga el navegador o el
 // payload del webhook: siempre se vuelve a consultar a Getnet
 // directo, con nuestra propia auth, antes de tocar la base de datos.
+// Llama una función de la base y lanza si falla. supabase-js no lanza
+// por sí solo: devuelve { error }, y si no se revisa, un rechazo de la
+// base (por ejemplo, monto que no coincide) pasa en silencio y el
+// pedido queda pendiente para siempre.
+async function llamarRpc(nombre: string, params: Record<string, unknown>): Promise<void> {
+  const { error } = await getSupabaseAdmin().rpc(nombre, params);
+  if (error) {
+    throw new Error(`${nombre} falló: ${error.message}`);
+  }
+}
+
 export async function procesarConfirmacionPedido(pedidoId: string): Promise<void> {
   const admin = getSupabaseAdmin();
 
@@ -30,20 +41,20 @@ export async function procesarConfirmacionPedido(pedidoId: string): Promise<void
   if (!pedido.getnet_request_id) {
     // La creación de la sesión de pago nunca llegó a completarse --
     // no hay nada que consultarle a Getnet, así que se da por fallido.
-    await admin.rpc("fallar_pedido_pendiente", { p_pedido_id: pedidoId });
+    await llamarRpc("fallar_pedido_pendiente", { p_pedido_id: pedidoId });
     return;
   }
 
   const { estado, montoPagado } = await consultarEstadoSesion(pedido.getnet_request_id);
 
   if (estado === "APPROVED") {
-    await admin.rpc("confirmar_pago_pedido", {
+    await llamarRpc("confirmar_pago_pedido", {
       p_pedido_id: pedidoId,
       p_referencia_getnet: pedido.getnet_request_id,
       p_monto_pagado: montoPagado,
     });
   } else if (estado === "REJECTED") {
-    await admin.rpc("fallar_pedido_pendiente", { p_pedido_id: pedidoId });
+    await llamarRpc("fallar_pedido_pendiente", { p_pedido_id: pedidoId });
   }
   // PENDING: todavía no hay una respuesta definitiva de Getnet --
   // se deja el pedido como está para que una consulta posterior
