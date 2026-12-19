@@ -84,10 +84,10 @@ export default function ProductGrid({
                   strokeLinejoin="round"
                   className="h-[18px] w-[18px]"
                 >
-                  <circle cx="9" cy="20" r="1.3" />
-                  <circle cx="17" cy="20" r="1.3" />
-                  <path d="M2.5 3.5h2.2l2.2 11.2h10.6l1.9-7.7H11" />
-                  <path d="M15 2.5v6M12 5.5h6" />
+                  <circle cx="9" cy="20.8" r="1.3" />
+                  <circle cx="17" cy="20.8" r="1.3" />
+                  <path d="M2.5 7h2.2l1.9 10h10.9l1.8-6.5H10" />
+                  <path d="M15 1.5v5M12.5 4h5" />
                 </svg>
               </span>
             )}
