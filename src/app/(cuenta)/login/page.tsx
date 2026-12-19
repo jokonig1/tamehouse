@@ -26,13 +26,22 @@ export default function Page() {
     setError(null);
     setCargando(true);
 
-    const respuesta = await fetch("/api/auth/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
-    });
-
-    const resultado = await respuesta.json();
+    // Si el servidor falla (o responde algo que no es JSON), se muestra
+    // un error en vez de dejar el botón cargando para siempre.
+    let respuesta: Response;
+    let resultado: { error?: string; rol?: string };
+    try {
+      respuesta = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      resultado = await respuesta.json();
+    } catch {
+      setError("No se pudo ingresar. Intenta de nuevo en unos minutos.");
+      setCargando(false);
+      return;
+    }
 
     if (!respuesta.ok) {
       setError(resultado.error ?? "No se pudo ingresar.");

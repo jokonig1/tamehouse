@@ -51,6 +51,13 @@ const inputClass =
 export default function Page() {
   const { items, subtotal, clearCart } = useCart();
 
+  // Cotizar el envío y pagar requieren sesión: se avisa arriba, antes
+  // de que la persona llene toda la dirección. null = todavía revisando.
+  const [sesionIniciada, setSesionIniciada] = useState<boolean | null>(null);
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => setSesionIniciada(!!data.user));
+  }, []);
+
   const [region, setRegion] = useState("");
   const [comuna, setComuna] = useState("");
   const [calleEnvio, setCalleEnvio] = useState("");
@@ -308,12 +315,21 @@ export default function Page() {
       clearCart();
     }
 
-    const respuesta = await fetch("/api/getnet", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ pedidoId }),
-    });
-    const datos = await respuesta.json();
+    let respuesta: Response;
+    let datos: { error?: string; processUrl?: string };
+    try {
+      respuesta = await fetch("/api/getnet", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pedidoId }),
+      });
+      datos = await respuesta.json();
+    } catch {
+      // El pedido ya quedó creado: el botón pasa a "Reintentar pago".
+      setCreandoPedido(false);
+      setErrorPedido("No se pudo conectar con Getnet. Intenta de nuevo en unos minutos.");
+      return;
+    }
     setCreandoPedido(false);
 
     if (!respuesta.ok || !datos.processUrl) {
@@ -339,6 +355,23 @@ export default function Page() {
     <div className="grid min-h-[calc(100vh-5rem)] w-full bg-white text-black lg:grid-cols-2">
       <div className="border-b border-black/10 px-6 py-10 sm:px-12 lg:border-b-0 lg:border-r">
         <div className="mx-auto flex max-w-md flex-col gap-8">
+          {sesionIniciada === false && (
+            <div className="rounded-md border border-black/15 bg-zinc-50 p-4 text-sm">
+              <p className="font-medium">Inicia sesión para cotizar el envío y pagar.</p>
+              <p className="mt-1 text-black/60">
+                Tu carrito se mantiene.{" "}
+                <Link href="/login" className="font-medium text-black underline">
+                  Iniciar sesión
+                </Link>{" "}
+                o{" "}
+                <Link href="/registro" className="font-medium text-black underline">
+                  crear una cuenta
+                </Link>
+                .
+              </p>
+            </div>
+          )}
+
           <div>
             <h2 className="text-lg font-semibold">Contacto</h2>
             <div className="mt-3 grid grid-cols-2 gap-3">
