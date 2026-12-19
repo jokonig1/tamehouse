@@ -562,8 +562,7 @@ export default function Page() {
           <div>
             <h2 className="text-lg font-semibold">Pago</h2>
             <p className="text-sm text-black/50">
-              Todas las transacciones son seguras y están encriptadas. Ingresas los datos de tu
-              tarjeta en la página de Getnet, nunca en Tamehouse.
+              Todas las transacciones son seguras y están encriptadas con Getnet.
             </p>
 
             <div className="mt-3 flex flex-col items-center gap-3 rounded-md border border-black/15 bg-white px-4 py-6">
