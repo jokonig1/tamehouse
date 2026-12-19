@@ -49,23 +49,49 @@ export default function ProductGrid({
           <p className="mt-3 text-sm font-medium group-hover:opacity-70">
             {producto.nombre}
           </p>
-          {producto.precioOferta !== null ? (
-            <p className="flex flex-wrap items-baseline gap-1.5 text-sm">
-              <span className="font-semibold text-red-600 dark:text-red-400">
-                {formatoPrecio.format(producto.precioOferta)}
-              </span>
-              <span className="text-zinc-400 line-through dark:text-zinc-500">
+          <div className="mt-0.5 flex items-center justify-between gap-2">
+            {producto.precioOferta !== null ? (
+              <p className="flex flex-wrap items-baseline gap-1.5 text-sm">
+                <span className="font-semibold text-red-600 dark:text-red-400">
+                  {formatoPrecio.format(producto.precioOferta)}
+                </span>
+                <span className="text-zinc-400 line-through dark:text-zinc-500">
+                  {formatoPrecio.format(producto.precio)}
+                </span>
+                <span className="rounded bg-red-600 px-1.5 py-0.5 text-xs font-bold text-white">
+                  -{Math.round((1 - producto.precioOferta / producto.precio) * 100)}%
+                </span>
+              </p>
+            ) : (
+              <p className="text-sm text-zinc-600 dark:text-zinc-400">
                 {formatoPrecio.format(producto.precio)}
+              </p>
+            )}
+            {/* Atajo visual para agregar al carrito: está dentro del mismo
+                link, así que abre la ficha del producto (donde se elige
+                talla y cantidad). No se muestra si está agotado. */}
+            {!producto.agotado && (
+              <span
+                aria-hidden="true"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-black text-white transition-transform group-hover:scale-110 dark:bg-white dark:text-black"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-[18px] w-[18px]"
+                >
+                  <circle cx="9" cy="20" r="1.3" />
+                  <circle cx="17" cy="20" r="1.3" />
+                  <path d="M2.5 3.5h2.2l2.2 11.2h10.6l1.9-7.7H11" />
+                  <path d="M15 2.5v6M12 5.5h6" />
+                </svg>
               </span>
-              <span className="rounded bg-red-600 px-1.5 py-0.5 text-xs font-bold text-white">
-                -{Math.round((1 - producto.precioOferta / producto.precio) * 100)}%
-              </span>
-            </p>
-          ) : (
-            <p className="text-sm text-zinc-600 dark:text-zinc-400">
-              {formatoPrecio.format(producto.precio)}
-            </p>
-          )}
+            )}
+          </div>
         </Link>
       ))}
     </div>
