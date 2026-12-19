@@ -129,6 +129,9 @@ function etiquetaMes(fecha: Date) {
   return fecha.toLocaleDateString("es-CL", { month: "short" }).replace(".", "");
 }
 
+// Estados de un pedido cuyo pago Getnet ya confirmó.
+const ESTADOS_PAGADOS = ["pagado", "preparando", "despachado", "entregado"];
+
 export default function DashboardPage() {
   const [pedidos, setPedidos] = useState<PedidoConsulta[]>([]);
   const [items, setItems] = useState<PedidoItemConsulta[]>([]);
@@ -145,12 +148,15 @@ export default function DashboardPage() {
       supabase
         .from("pedidos")
         .select("id, total, comuna, created_at")
+        // Solo ventas con el pago confirmado (sin pendientes ni rechazados).
+        .in("estado", ESTADOS_PAGADOS)
         .order("created_at", { ascending: false }),
       supabase
         .from("pedido_items")
         .select(
-          "cantidad, variantes(talla, producto_id, productos(nombre, producto_imagenes(url, orden)))"
-        ),
+          "cantidad, pedidos!inner(estado), variantes(talla, producto_id, productos(nombre, producto_imagenes(url, orden)))"
+        )
+        .in("pedidos.estado", ESTADOS_PAGADOS),
       supabase
         .from("variantes")
         .select("id, talla, stock, producto_id, productos(nombre)")

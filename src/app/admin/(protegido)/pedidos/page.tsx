@@ -70,6 +70,11 @@ export default function PedidosPage() {
       .select(
         "id, cliente_id, estado, total, direccion, comuna, comuna_code, calle, numero, depto, destinatario_nombre, destinatario_telefono, destinatario_email, servicio_type_code, retiro_oficina_code, retiro_oficina_nombre, numero_seguimiento, codigo_descuento, descuento_aplicado, created_at, courier, servicio_envio, estado_guia, error_guia, etiqueta_url, tracking_url, modalidad_entrega, sucursal_destino_codigo, sucursal_destino_nombre, sucursal_destino_direccion, pedido_items(count)"
       )
+      // Solo pedidos con el pago confirmado. Los "pendiente_pago" (el
+      // cliente no terminó de pagar) y "fallido" (Getnet rechazó) no se
+      // preparan ni cuentan como ingreso; antes aparecían marcados como
+      // "Pagado" porque el selector no tiene esos estados.
+      .in("estado", ["pagado", "preparando", "despachado", "entregado"])
       .order("created_at", { ascending: false });
 
     if (error) {
