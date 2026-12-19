@@ -43,7 +43,6 @@ const formatoPrecio = new Intl.NumberFormat("es-CL", {
   currency: "CLP",
 });
 
-const TARJETAS = ["VISA", "Mastercard", "AMEX", "Diners"];
 
 const inputClass =
   "h-12 w-full rounded-md border border-black/15 bg-white px-4 text-sm text-black placeholder:text-black/40 outline-none focus:border-black/40";
@@ -563,22 +562,20 @@ export default function Page() {
           <div>
             <h2 className="text-lg font-semibold">Pago</h2>
             <p className="text-sm text-black/50">
-              Todas las transacciones son seguras y están encriptadas. Ingresas los datos de tu
-              tarjeta en la página de Getnet, nunca en Tamehouse.
+              Todas las transacciones son seguras y están encriptadas con Getnet.
             </p>
 
-            <div className="mt-3 flex items-center justify-between rounded-md border border-black bg-black/[.02] p-4">
-              <span className="text-sm font-medium">Tarjeta de crédito o débito</span>
-              <div className="flex gap-1.5">
-                {TARJETAS.map((t) => (
-                  <span
-                    key={t}
-                    className="flex h-6 items-center rounded border border-black/10 bg-white px-2 text-[10px] font-semibold text-black/60"
-                  >
-                    {t}
-                  </span>
-                ))}
-              </div>
+            <div className="mt-3 flex flex-col items-center gap-3 rounded-md border border-black/15 bg-white px-4 py-6">
+              {/* Logo de Getnet con las tarjetas aceptadas (Visa, Mastercard,
+                  Magna, Amex, Diners, Redcompra). public/images/pago-getnet.webp */}
+              <Image
+                src="/images/pago-getnet.webp"
+                alt="Pago con Getnet by Santander: Visa, Mastercard, Magna, American Express, Diners Club y Redcompra"
+                width={299}
+                height={208}
+                className="h-auto w-56"
+              />
+              <span className="text-sm text-black/60">Tarjeta de crédito, débito o prepago</span>
             </div>
           </div>
 
@@ -594,7 +591,7 @@ export default function Page() {
               ? "Procesando..."
               : pedidoPendienteId
               ? "Reintentar pago"
-              : `Pagar ${formatoPrecio.format(total)} con Getnet`}
+              : "Ir a pagar"}
           </button>
         </div>
       </div>
