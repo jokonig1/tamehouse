@@ -3,22 +3,64 @@ import { createSupabaseServerClient } from "@/lib/supabaseServer";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { procesarConfirmacionPedido } from "@/lib/pedidos";
 
+type TipoMensaje = "exito" | "error" | "pendiente";
+
+// Ícono grande en un círculo de color, según cómo terminó el pago.
+function IconoEstado({ tipo }: { tipo: TipoMensaje }) {
+  const estilos: Record<TipoMensaje, string> = {
+    exito: "bg-green-100 text-green-600",
+    error: "bg-red-100 text-red-600",
+    pendiente: "bg-amber-100 text-amber-600",
+  };
+  return (
+    <div
+      className={`flex h-24 w-24 items-center justify-center rounded-full ${estilos[tipo]}`}
+      aria-hidden="true"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={2.5}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="h-12 w-12"
+      >
+        {tipo === "exito" && <path d="M5 12.5l4.5 4.5L19 7.5" />}
+        {tipo === "error" && <path d="M7 7l10 10M17 7L7 17" />}
+        {tipo === "pendiente" && (
+          <>
+            <circle cx="12" cy="12" r="8" />
+            <path d="M12 8v4.5l3 1.5" />
+          </>
+        )}
+      </svg>
+    </div>
+  );
+}
+
 function Mensaje({
   titulo,
   texto,
   enlaceHref,
   enlaceLabel,
+  tipo,
 }: {
   titulo: string;
   texto: string;
   enlaceHref: string;
   enlaceLabel: string;
+  tipo?: TipoMensaje;
 }) {
   return (
-    <div className="flex min-h-[calc(100vh-5rem)] flex-col items-center justify-center gap-4 bg-white px-6 text-center text-black">
-      <p className="text-lg font-semibold">{titulo}</p>
+    <div className="flex min-h-[calc(100vh-5rem)] flex-col items-center justify-center gap-5 bg-white px-6 text-center text-black">
+      {tipo && <IconoEstado tipo={tipo} />}
+      <h1 className="text-2xl font-bold">{titulo}</h1>
       <p className="max-w-sm text-sm text-black/60">{texto}</p>
-      <Link href={enlaceHref} className="text-sm font-medium underline hover:opacity-70">
+      <Link
+        href={enlaceHref}
+        className="mt-2 flex h-12 items-center justify-center rounded-md bg-black px-8 text-sm font-semibold uppercase tracking-widest text-white transition-colors hover:bg-black/80"
+      >
         {enlaceLabel}
       </Link>
     </div>
@@ -92,6 +134,7 @@ export default async function Page({
   if (estado === "pagado") {
     return (
       <Mensaje
+        tipo="exito"
         titulo="¡Pago confirmado!"
         texto="Tu pedido quedó pagado y ya estamos preparándolo."
         enlaceHref="/mi-cuenta/pedidos"
@@ -103,6 +146,7 @@ export default async function Page({
   if (estado === "fallido") {
     return (
       <Mensaje
+        tipo="error"
         titulo="El pago no se pudo completar"
         texto="Getnet rechazó el pago o quedó sin confirmar. No se te cobró nada y el stock quedó liberado -- puedes volver a intentarlo agregando tus productos de nuevo."
         enlaceHref="/"
@@ -113,6 +157,7 @@ export default async function Page({
 
   return (
     <Mensaje
+      tipo="pendiente"
       titulo="Estamos confirmando tu pago"
       texto="Todavía no tenemos una respuesta definitiva de Getnet. Te avisaremos por correo apenas se confirme; puedes revisar el estado más tarde en Mis pedidos."
       enlaceHref="/mi-cuenta/pedidos"
