@@ -1,6 +1,12 @@
 import ShowCard from "@/components/ShowCard";
 import { getProximosShows } from "@/lib/shows";
 
+// Sin esto Next genera la página una sola vez al publicar y Netlify
+// la guarda en caché: lo que se cambia en el panel (próximos shows)
+// no se vería hasta la siguiente publicación. Con revalidate la página
+// se regenera como máximo una vez por minuto cuando alguien la visita.
+export const revalidate = 60;
+
 export default async function Page() {
   const shows = await getProximosShows();
 
