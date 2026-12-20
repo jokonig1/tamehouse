@@ -81,6 +81,7 @@ export default function Page() {
               type="text"
               required
               placeholder="Nombre"
+              maxLength={60}
               value={nombre}
               onChange={(e) => setNombre(e.target.value)}
               className={inputClass}
@@ -89,6 +90,7 @@ export default function Page() {
               type="text"
               required
               placeholder="Apellido"
+              maxLength={60}
               value={apellido}
               onChange={(e) => setApellido(e.target.value)}
               className={inputClass}
@@ -108,6 +110,7 @@ export default function Page() {
               type="tel"
               required
               placeholder="Teléfono"
+              maxLength={20}
               value={telefono}
               onChange={(e) => setTelefono(e.target.value)}
               className="h-full flex-1 border-0 bg-transparent px-3 text-sm text-black placeholder:text-black/40 outline-none"
@@ -117,6 +120,7 @@ export default function Page() {
             type="email"
             required
             placeholder="Correo electrónico"
+            maxLength={254}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             className={inputClass}
@@ -126,6 +130,7 @@ export default function Page() {
             required
             minLength={6}
             placeholder="Contraseña"
+            maxLength={72}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             className={inputClass}
@@ -135,6 +140,7 @@ export default function Page() {
             required
             minLength={6}
             placeholder="Confirmar contraseña"
+            maxLength={72}
             value={passwordConfirm}
             onChange={(e) => setPasswordConfirm(e.target.value)}
             className={inputClass}

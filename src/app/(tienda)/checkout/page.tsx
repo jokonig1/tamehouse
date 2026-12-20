@@ -199,6 +199,10 @@ export default function Page() {
   async function aplicarCodigo() {
     setErrorCodigo(null);
     if (!codigoInput.trim()) return;
+    if (!sesionIniciada) {
+      setErrorCodigo("Inicia sesión para usar un código de descuento.");
+      return;
+    }
 
     setAplicandoCodigo(true);
     const { data, error } = await supabase.rpc("validar_codigo_descuento", {
@@ -389,12 +393,14 @@ export default function Page() {
             <div className="mt-3 grid grid-cols-2 gap-3">
               <input
                 placeholder="Nombre"
+                maxLength={60}
                 value={nombre}
                 onChange={(e) => setNombre(e.target.value)}
                 className={inputClass}
               />
               <input
                 placeholder="Apellidos"
+                maxLength={60}
                 value={apellidos}
                 onChange={(e) => setApellidos(e.target.value)}
                 className={inputClass}
@@ -403,6 +409,7 @@ export default function Page() {
             <input
               type="email"
               placeholder="Correo electrónico"
+              maxLength={254}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className={`${inputClass} mt-3`}
@@ -410,6 +417,7 @@ export default function Page() {
             <input
               type="tel"
               placeholder="Teléfono"
+              maxLength={20}
               value={telefono}
               onChange={(e) => setTelefono(e.target.value)}
               className={`${inputClass} mt-3`}
@@ -492,12 +500,14 @@ export default function Page() {
                   <div className="grid grid-cols-[1fr_120px] gap-3">
                     <input
                       placeholder="Calle"
+                      maxLength={100}
                       value={calleEnvio}
                       onChange={(e) => setCalleEnvio(e.target.value)}
                       className={inputClass}
                     />
                     <input
                       placeholder="Número"
+                      maxLength={10}
                       value={numeroEnvio}
                       onChange={(e) => setNumeroEnvio(e.target.value)}
                       className={inputClass}
@@ -506,6 +516,7 @@ export default function Page() {
 
                   <input
                     placeholder="Casa, departamento, etc. (opcional)"
+                    maxLength={50}
                     value={depto}
                     onChange={(e) => setDepto(e.target.value)}
                     className={inputClass}
@@ -707,6 +718,7 @@ export default function Page() {
             <div className="flex gap-3">
               <input
                 placeholder="Código de descuento"
+                maxLength={30}
                 value={codigoInput}
                 onChange={(e) => setCodigoInput(e.target.value)}
                 className={`${inputClass} bg-white`}

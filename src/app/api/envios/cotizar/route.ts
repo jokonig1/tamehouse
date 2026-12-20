@@ -6,6 +6,11 @@ import { comunaValida } from "@/lib/shipping/comunas";
 import { armarPaquete, validarItems } from "@/lib/shipping/paquetes";
 import { buscarSucursal } from "@/lib/shipping/sucursales";
 
+// Tope de cotizaciones por usuario: cada cotización guarda una fila por
+// opción (unas 3), así que 90 filas en 10 minutos son unas 30 cotizaciones.
+const VENTANA_COTIZACION_MIN = 10;
+const MAX_FILAS_COTIZACION = 90;
+
 // Cotiza el envío del carrito hacia una comuna. Todo se calcula en el
 // servidor: el peso y las medidas salen de la base, y cada opción se
 // guarda en cotizaciones_envio. El checkout solo recibe el id de cada
@@ -46,6 +51,22 @@ export async function POST(request: Request) {
   }
 
   const admin = getSupabaseAdmin();
+
+  // Límite por usuario: cada cotización consulta la API de Envia y
+  // guarda filas en cotizaciones_envio. Sin tope, una sola cuenta podría
+  // llamar en bucle y hacer que Envia bloquee la cuenta de la tienda.
+  const desde = new Date(Date.now() - VENTANA_COTIZACION_MIN * 60 * 1000).toISOString();
+  const { count: cotizacionesRecientes } = await admin
+    .from("cotizaciones_envio")
+    .select("id", { count: "exact", head: true })
+    .eq("usuario_id", userData.user.id)
+    .gte("created_at", desde);
+  if ((cotizacionesRecientes ?? 0) >= MAX_FILAS_COTIZACION) {
+    return NextResponse.json(
+      { error: "Hiciste muchas cotizaciones seguidas. Espera unos minutos y vuelve a intentar." },
+      { status: 429 }
+    );
+  }
 
   try {
     const paquete = await armarPaquete(admin, items);

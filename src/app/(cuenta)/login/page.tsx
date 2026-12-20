@@ -95,6 +95,7 @@ export default function Page() {
               type="email"
               required
               placeholder="Correo electrónico"
+              maxLength={254}
               value={emailRecuperar}
               onChange={(e) => setEmailRecuperar(e.target.value)}
               className={inputClass}
@@ -134,6 +135,7 @@ export default function Page() {
             type="email"
             required
             placeholder="Correo electrónico"
+            maxLength={254}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             className={inputClass}
@@ -142,6 +144,7 @@ export default function Page() {
             type="password"
             required
             placeholder="Contraseña"
+            maxLength={72}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             className={inputClass}
