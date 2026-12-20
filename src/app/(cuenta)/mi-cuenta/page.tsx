@@ -83,8 +83,8 @@ export default function Page() {
       setErrorPassword("Las contraseñas no coinciden.");
       return;
     }
-    if (nuevaPassword.length < 6) {
-      setErrorPassword("La contraseña debe tener al menos 6 caracteres.");
+    if (nuevaPassword.length < 10) {
+      setErrorPassword("La contraseña debe tener al menos 10 caracteres.");
       return;
     }
 
@@ -198,8 +198,8 @@ export default function Page() {
             <input
               type="password"
               required
-              minLength={6}
-              placeholder="Nueva contraseña"
+              minLength={10}
+              placeholder="Nueva contraseña (mín. 10 caracteres)"
               maxLength={72}
               value={nuevaPassword}
               onChange={(e) => setNuevaPassword(e.target.value)}
@@ -208,7 +208,7 @@ export default function Page() {
             <input
               type="password"
               required
-              minLength={6}
+              minLength={10}
               placeholder="Confirmar contraseña"
               maxLength={72}
               value={confirmarPassword}
