@@ -1,4 +1,9 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "Política de privacidad",
+};
 
 export default function Page() {
   return (
@@ -63,6 +68,17 @@ export default function Page() {
               <strong className="text-black">Supabase</strong> (almacenamiento seguro de la base
               de datos). No vendemos ni compartimos tus datos con terceros para fines
               publicitarios.
+            </p>
+          </div>
+
+          <div>
+            <h2 className="text-base font-semibold text-black">Cookies</h2>
+            <p className="mt-3">
+              Usamos solo las cookies necesarias para que la tienda funcione: las que mantienen
+              tu sesión iniciada mientras navegas y compras. El carrito se guarda en tu propio
+              navegador. No usamos cookies de publicidad, de seguimiento ni de analítica, y no
+              compartimos información de tu navegación con terceros. Si borras las cookies de
+              tu navegador, solo tendrás que volver a iniciar sesión.
             </p>
           </div>
 
