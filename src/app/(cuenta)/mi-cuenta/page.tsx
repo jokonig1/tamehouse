@@ -134,6 +134,7 @@ export default function Page() {
             <input
               type="text"
               placeholder="Nombre"
+              maxLength={60}
               value={nombreEdit}
               onChange={(e) => setNombreEdit(e.target.value)}
               className={inputClass}
@@ -141,6 +142,7 @@ export default function Page() {
             <input
               type="tel"
               placeholder="Teléfono"
+              maxLength={20}
               value={telefonoEdit}
               onChange={(e) => setTelefonoEdit(e.target.value)}
               className={inputClass}
@@ -198,6 +200,7 @@ export default function Page() {
               required
               minLength={6}
               placeholder="Nueva contraseña"
+              maxLength={72}
               value={nuevaPassword}
               onChange={(e) => setNuevaPassword(e.target.value)}
               className={inputClass}
@@ -207,6 +210,7 @@ export default function Page() {
               required
               minLength={6}
               placeholder="Confirmar contraseña"
+              maxLength={72}
               value={confirmarPassword}
               onChange={(e) => setConfirmarPassword(e.target.value)}
               className={inputClass}

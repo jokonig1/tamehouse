@@ -14,6 +14,14 @@ const nextConfig: NextConfig = {
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+          // CSP mínima que no rompe Getnet, Supabase ni los videos de
+          // YouTube/Spotify: prohíbe plugins (<object>), que otro sitio
+          // cambie la base de los links o enmarque la tienda, y que un
+          // formulario envíe datos a otro dominio.
+          {
+            key: "Content-Security-Policy",
+            value: "object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'",
+          },
         ],
       },
     ];

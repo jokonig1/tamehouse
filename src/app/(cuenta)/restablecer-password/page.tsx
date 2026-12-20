@@ -54,6 +54,7 @@ export default function Page() {
             required
             minLength={6}
             placeholder="Nueva contraseña"
+            maxLength={72}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             className={inputClass}
@@ -63,6 +64,7 @@ export default function Page() {
             required
             minLength={6}
             placeholder="Confirmar contraseña"
+            maxLength={72}
             value={passwordConfirm}
             onChange={(e) => setPasswordConfirm(e.target.value)}
             className={inputClass}
