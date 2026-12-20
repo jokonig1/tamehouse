@@ -14,6 +14,20 @@ function formatoFecha(fechaIso: string) {
   return `${dia}/${mes}/${fecha.getFullYear()}`;
 }
 
+// La boleta se arma como HTML en una ventana nueva del mismo sitio.
+// Nombre y dirección los escribe el cliente: sin escaparlos, alguien
+// podría registrarse con un "nombre" que sea código y ejecutarlo en la
+// sesión del admin al imprimir (XSS). Por eso todo texto que venga de
+// la base pasa por acá antes de entrar al HTML.
+function escaparHtml(texto: string): string {
+  return texto
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 const ESTADOS: {
   valor: EstadoPedido;
   label: string;
@@ -239,7 +253,7 @@ export default function PedidoRow({ pedido }: PedidoRowProps) {
         const variante = [item.talla, item.color].filter(Boolean).join(" · ");
         return `<tr>
           <td style="padding:6px 0;border-bottom:1px solid #ddd;">
-            ${item.productoNombre}${variante ? `<br /><span style="color:#777;font-size:11px;">${variante}</span>` : ""}
+            ${escaparHtml(item.productoNombre)}${variante ? `<br /><span style="color:#777;font-size:11px;">${escaparHtml(variante)}</span>` : ""}
           </td>
           <td style="padding:6px 0;border-bottom:1px solid #ddd;text-align:center;">×${item.cantidad}</td>
           <td style="padding:6px 0;border-bottom:1px solid #ddd;text-align:right;">${formatoPrecio.format(
@@ -264,11 +278,11 @@ export default function PedidoRow({ pedido }: PedidoRowProps) {
         </head>
         <body>
           <h1>Pedido ${pedido.id.slice(0, 8).toUpperCase()}</h1>
-          <p>${pedido.clienteNombre ?? "Invitado"}</p>
+          <p>${escaparHtml(pedido.clienteNombre ?? "Invitado")}</p>
 
           <div class="direccion">
             <p class="etiqueta">Enviar a</p>
-            <p>${pedido.direccion ?? "-"}${pedido.comuna ? `, ${pedido.comuna}` : ""}</p>
+            <p>${escaparHtml(pedido.direccion ?? "-")}${pedido.comuna ? `, ${escaparHtml(pedido.comuna)}` : ""}</p>
           </div>
 
           <table>${filasItems}</table>

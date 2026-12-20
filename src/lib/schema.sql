@@ -2538,3 +2538,24 @@ create policy "Admins eliminan sucursales"
 -- buscador de sucursales de Chilexpress):
 -- insert into sucursales_chilexpress (nombre, calle, numero, comuna, region_code) values
 --   ('Chilexpress Providencia', 'Av. Providencia', '1234', 'Providencia', 'RM');
+
+-- ============================================================
+-- SEGURIDAD: los clientes no pueden crear pedidos directamente
+-- ============================================================
+-- Las políticas "Clientes crean sus propios pedidos" e "Items
+-- creables si el pedido es propio" vienen de la primera versión y
+-- nunca se borraron. Con ellas, un cliente con sesión podía insertar
+-- un pedido directo por la API de Supabase (sin pasar por
+-- crear_pedido_pendiente ni por Getnet), con el total que quisiera y
+-- con estado 'pagado' (el valor por defecto de la columna): el pedido
+-- aparecía en el panel como pagado. La tienda nunca inserta pedidos
+-- así -- siempre usa crear_pedido_pendiente(), que es security
+-- definer y no necesita estas políticas --, así que se eliminan.
+drop policy if exists "Clientes crean sus propios pedidos" on pedidos;
+drop policy if exists "Items creables si el pedido es propio" on pedido_items;
+revoke insert on pedidos from anon, authenticated;
+revoke insert on pedido_items from anon, authenticated;
+
+-- Un pedido nuevo nunca debería nacer pagado: solo
+-- confirmar_pago_pedido() lo marca así después de consultar a Getnet.
+alter table pedidos alter column estado set default 'pendiente_pago';
