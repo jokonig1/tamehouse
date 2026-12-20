@@ -4,6 +4,7 @@ import Link from "next/link";
 import { createSupabaseServerClient } from "@/lib/supabaseServer";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { procesarConfirmacionPedido } from "@/lib/pedidos";
+import { registrarError } from "@/lib/registro";
 
 export const metadata: Metadata = {
   title: "Estado del pago",
@@ -128,7 +129,7 @@ export default async function Page({
       // Se muestra el estado que tenga el pedido (seguirá pendiente) y
       // el error queda en el log del servidor; el webhook o la limpieza
       // automática lo vuelven a intentar.
-      console.error("Error confirmando el pago al volver de Getnet:", err);
+      registrarError("Error confirmando el pago al volver de Getnet", err);
     }
   }
 

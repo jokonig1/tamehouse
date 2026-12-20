@@ -27,7 +27,7 @@ type CartContextValue = {
   subtotal: number;
   // Revisa contra la base el precio, el stock y si el producto sigue a
   // la venta, corrige el carrito y devuelve avisos para el cliente.
-  refrescarCarrito: () => Promise<string[]>;
+  refrescarCarrito: (actuales: CartItem[]) => Promise<string[]>;
   // true cuando el carrito ya se leyó desde localStorage.
   cargado: boolean;
 };
@@ -111,15 +111,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setItems([]);
   }
 
-  // Referencia al carrito actual, para que refrescarCarrito lea siempre
-  // la última versión sin tener que recrearse en cada cambio.
-  const itemsRef = useRef(items);
-  useEffect(() => {
-    itemsRef.current = items;
-  }, [items]);
-
-  const refrescarCarrito = useCallback(async (): Promise<string[]> => {
-    const actuales = itemsRef.current;
+  // Recibe el carrito como parámetro (y no lo lee del estado) porque se
+  // llama justo cuando termina de cargarse desde localStorage.
+  const refrescarCarrito = useCallback(async (actuales: CartItem[]): Promise<string[]> => {
     if (actuales.length === 0) return [];
 
     const { data, error } = await supabase
@@ -207,15 +201,15 @@ export function useCart() {
 // Revisa el carrito una vez, apenas termina de cargarse, y devuelve los
 // avisos para mostrar (precio cambiado, agotado, ya no disponible).
 export function useRevisionCarrito() {
-  const { cargado, refrescarCarrito } = useCart();
+  const { cargado, items, refrescarCarrito } = useCart();
   const [avisos, setAvisos] = useState<string[]>([]);
   const revisado = useRef(false);
 
   useEffect(() => {
     if (!cargado || revisado.current) return;
     revisado.current = true;
-    refrescarCarrito().then(setAvisos);
-  }, [cargado, refrescarCarrito]);
+    refrescarCarrito(items).then(setAvisos);
+  }, [cargado, items, refrescarCarrito]);
 
   return avisos;
 }

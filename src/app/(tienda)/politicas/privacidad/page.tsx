@@ -183,11 +183,12 @@ export default function Page() {
               <li>• <strong className="text-black">Bloqueo</strong>: pedir que suspendamos temporalmente el uso de tus datos.</li>
             </ul>
             <p className="mt-3">
-              Puedes actualizar tus datos de contacto en cualquier momento desde{" "}
+              Desde{" "}
               <Link href="/mi-cuenta" className="underline hover:opacity-70">
                 Mi cuenta
-              </Link>
-              . Para ejercer cualquiera de los otros derechos, escríbenos a {correo} desde el
+              </Link>{" "}
+              puedes actualizar tus datos de contacto, descargar una copia de tus datos y eliminar tu
+              cuenta. Para ejercer cualquiera de los otros derechos, escríbenos a {correo} desde el
               correo de tu cuenta, indicando qué derecho quieres ejercer. Te responderemos dentro
               de los plazos que establece la ley. Ejercer estos derechos es gratuito.
             </p>

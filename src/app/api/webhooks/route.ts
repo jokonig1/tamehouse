@@ -1,6 +1,7 @@
 ﻿import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { procesarConfirmacionPedido } from "@/lib/pedidos";
+import { registrarError } from "@/lib/registro";
 
 interface NotificacionGetnet {
   requestId?: number | string;
@@ -44,7 +45,7 @@ export async function POST(request: Request) {
       await procesarConfirmacionPedido(pedidoId);
     }
   } catch (err) {
-    console.error("Error procesando notificación de Getnet:", err);
+    registrarError("Error procesando notificación de Getnet", err);
   }
 
   return NextResponse.json({ status: "ok" });

@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
+import TusDatos from "@/components/TusDatos";
 
 type Perfil = {
   nombre: string | null;
@@ -241,6 +242,8 @@ export default function Page() {
           <p className="mt-3 text-sm text-zinc-500">{mensajePassword ?? "••••••••"}</p>
         )}
       </div>
+
+      {usuario && <TusDatos usuario={usuario} />}
     </div>
   );
 }

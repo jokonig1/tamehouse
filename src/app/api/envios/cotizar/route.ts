@@ -5,6 +5,7 @@ import { getProveedorEnvio } from "@/lib/shipping";
 import { comunaValida } from "@/lib/shipping/comunas";
 import { armarPaquete, validarItems } from "@/lib/shipping/paquetes";
 import { buscarSucursal } from "@/lib/shipping/sucursales";
+import { registrarError } from "@/lib/registro";
 
 // Tope de cotizaciones por usuario: cada cotización guarda una fila por
 // opción (unas 3), así que 90 filas en 10 minutos son unas 30 cotizaciones.
@@ -132,7 +133,7 @@ export async function POST(request: Request) {
       opciones: guardadas.sort((a, b) => a.precio - b.precio),
     });
   } catch (err) {
-    console.error("Error cotizando envío:", err);
+    registrarError("Error cotizando envío", err);
     return NextResponse.json({ error: "No se pudo cotizar el envío. Intenta de nuevo." }, { status: 502 });
   }
 }
