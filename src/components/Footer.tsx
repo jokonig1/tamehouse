@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { identificacionEmpresa } from "@/lib/empresa";
 
 const NAVEGACION = [
@@ -62,9 +63,9 @@ export default function Footer() {
           <ul className="mt-4 flex flex-col gap-3 text-sm">
             {NAVEGACION.map((enlace) => (
               <li key={enlace.href}>
-                <a href={enlace.href} className="hover:text-white">
+                <Link href={enlace.href} className="hover:text-white">
                   {enlace.label}
-                </a>
+                </Link>
               </li>
             ))}
           </ul>
@@ -75,9 +76,9 @@ export default function Footer() {
           <ul className="mt-4 flex flex-col gap-3 text-sm">
             {POLITICAS.map((enlace) => (
               <li key={enlace.label}>
-                <a href={enlace.href} className="hover:text-white">
+                <Link href={enlace.href} className="hover:text-white">
                   {enlace.label}
-                </a>
+                </Link>
               </li>
             ))}
           </ul>

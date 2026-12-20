@@ -8,7 +8,7 @@ Tienda online a medida para la venta de merchandising de un cantante (poleras, v
 - Supabase (base de datos Postgres, autenticación, storage)
 - Hosting: Netlify (rama `main` conectada a producción)
 - Pago: Getnet
-- Envío: API Chilexpress
+- Envío: Envia.com (solo Chilexpress; despacho a domicilio o retiro en sucursal, sucursales en la tabla `sucursales_chilexpress`)
 - Facturación electrónica: Facto (plan Micro)
 
 ## Estructura de carpetas
@@ -17,14 +17,14 @@ src/
         (tienda)/ → Home, catálogo, ficha de producto, carrito, checkout
         (cuenta)/ → Login, registro, mi cuenta
         admin/ → Panel de administración
-        api/ → Rutas de integración (Getnet, Chilexpress, webhooks)
+        api/ → Rutas de integración (Getnet, Envia, webhooks)
         components/ → Componentes reutilizables
         lib/ → Conexión a Supabase, schema.sql, lógica compartida
 
 ## División de trabajo
 
 - **Persona A:** todo lo orientado al cliente/fan — Home, catálogo, ficha de producto, carrito, checkout (UI y formulario), cuenta de cliente (Auth, RLS del lado de uso), contenido de artista (bio, shows en el sitio público), páginas legales.
-- **Persona B:** todo el panel de administración, integraciones (Getnet, Chilexpress, facturación), notificaciones, y seguridad backend (rate limiting, manejo de variables de entorno, verificación de webhooks).
+- **Persona B:** todo el panel de administración, integraciones (Getnet, Envia, facturación), notificaciones, y seguridad backend (rate limiting, manejo de variables de entorno, verificación de webhooks).
 - **Punto de cruce:** el checkout — Persona A hace el formulario y la lógica de carrito, Persona B conecta el pago real con Getnet. Revisar el Pull Request del otro con más atención en esta parte.
 
 ## Reglas de Git — SIEMPRE seguir esto
@@ -45,7 +45,7 @@ src/
   y abrir un Pull Request hacia `dev` en GitHub (nunca hacia `main` directamente).
 - `main` solo recibe código desde `dev`, cuando un bloque de funcionalidad está probado y estable.
 - Nunca hacer `git push --force` a `dev` ni a `main`.
-- Las claves (Supabase, Getnet, Chilexpress) van siempre en `.env.local`, nunca en el código. Si se necesita una variable nueva, agregarla también a `.env.example` (sin el valor real) para que el otro sepa que existe.
+- Las claves (Supabase, Getnet, Envia) van siempre en `.env.local`, nunca en el código. Si se necesita una variable nueva, agregarla también a `.env.example` (sin el valor real) para que el otro sepa que existe.
 
 ## Reglas de código
 
