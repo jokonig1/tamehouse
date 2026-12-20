@@ -1,5 +1,11 @@
+import type { Metadata } from "next";
 import EmbedBox from "@/components/EmbedBox";
 import { getConfiguracionMusica } from "@/lib/musica";
+
+export const metadata: Metadata = {
+  title: "Música",
+  description: "Escucha la música de Tamehouse.",
+};
 
 // Sin esto Next genera la página una sola vez al publicar y Netlify
 // la guarda en caché: lo que se cambia en el panel (configuración de música)

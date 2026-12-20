@@ -1,7 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { createSupabaseServerClient } from "@/lib/supabaseServer";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { procesarConfirmacionPedido } from "@/lib/pedidos";
+
+export const metadata: Metadata = {
+  title: "Estado del pago",
+};
 
 type TipoMensaje = "exito" | "error" | "pendiente";
 
