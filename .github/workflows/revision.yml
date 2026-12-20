@@ -16,8 +16,8 @@ jobs:
   revision:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -26,5 +26,9 @@ jobs:
         run: npm audit --omit=dev --audit-level=high
       - name: Lint
         run: npx eslint src
+      # Next genera tipos propios (LayoutProps, rutas) que tsc necesita;
+      # en local salen al correr npm run dev o build, aquí hay que crearlos.
+      - name: Tipos de Next
+        run: npx next typegen
       - name: Tipos
         run: npx tsc --noEmit -p .
