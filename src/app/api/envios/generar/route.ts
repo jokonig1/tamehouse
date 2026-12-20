@@ -3,6 +3,7 @@ import { createSupabaseServerClient } from "@/lib/supabaseServer";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { getProveedorEnvio } from "@/lib/shipping";
 import { armarPaquete } from "@/lib/shipping/paquetes";
+import { registrarError } from "@/lib/registro";
 
 // Genera la guía de un pedido pagado. SOLO admin: cada guía descuenta
 // saldo real de Envia. Si no hay saldo (error 1110 de Envia) el pedido
@@ -131,7 +132,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ envio });
   } catch (err) {
-    console.error("Error generando guía:", err);
+    registrarError("Error generando guía", err);
     const mensaje = err instanceof Error ? err.message : "No se pudo generar la guía.";
     await admin.from("pedidos").update({ estado_guia: "error", error_guia: mensaje }).eq("id", pedido.id);
     return NextResponse.json({ error: mensaje }, { status: 502 });
