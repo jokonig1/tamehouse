@@ -3004,3 +3004,154 @@ revoke execute on function public.crear_pedido_pendiente(
 grant execute on function public.crear_pedido_pendiente(
   integer, uuid, text, text, text, text, text, text, text, text, text, jsonb, text
 ) to authenticated;
+-- =====================================================================
+-- HARDENING BACKEND (SOC 2 CC7.2 / ISO 27001 A.8.15 / ISO 27701)
+-- 1) Registro de auditoría: quién cambió qué y cuándo en pedidos,
+--    productos, variantes, códigos de descuento y perfiles (roles).
+-- 2) Borrado automático de datos que ya no se necesitan.
+-- =====================================================================
+
+-- 1) REGISTRO DE AUDITORÍA
+-- Solo los admins lo leen; nadie lo escribe desde el navegador (lo
+-- llenan los triggers). Los datos personales (dirección, teléfono,
+-- correo, nombre del cliente) NO se copian: solo se anota que cambiaron.
+create table if not exists registro_auditoria (
+  id bigint generated always as identity primary key,
+  tabla text not null,
+  registro_id text,
+  accion text not null,            -- INSERT, UPDATE, DELETE
+  usuario_id uuid,                 -- quién lo hizo; null = el sistema (Getnet, tareas automáticas)
+  cambios jsonb,
+  creado_en timestamptz not null default now()
+);
+create index if not exists registro_auditoria_tabla_idx on registro_auditoria (tabla, creado_en desc);
+create index if not exists registro_auditoria_registro_idx on registro_auditoria (registro_id);
+
+alter table registro_auditoria enable row level security;
+drop policy if exists "Admins leen la auditoría" on registro_auditoria;
+create policy "Admins leen la auditoría"
+  on registro_auditoria for select
+  using (public.is_admin());
+
+-- Los argumentos del trigger son las columnas con datos personales de
+-- esa tabla. Si algo falla al registrar, NO se bloquea el cambio
+-- original (un pago o una compra nunca deben fallar por la auditoría).
+create or replace function public.registrar_auditoria()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_antes jsonb;
+  v_despues jsonb;
+  v_cambios jsonb := '{}'::jsonb;
+  v_clave text;
+  v_ocultas text[] := coalesce(tg_argv, array[]::text[]);
+begin
+  begin
+    if tg_op in ('UPDATE', 'DELETE') then v_antes := to_jsonb(old); end if;
+    if tg_op in ('UPDATE', 'INSERT') then v_despues := to_jsonb(new); end if;
+
+    if tg_op = 'UPDATE' then
+      for v_clave in select jsonb_object_keys(v_despues) loop
+        if (v_antes -> v_clave) is distinct from (v_despues -> v_clave) then
+          v_cambios := v_cambios || jsonb_build_object(
+            v_clave,
+            case when v_clave = any (v_ocultas)
+              then jsonb_build_object('cambio', true)
+              else jsonb_build_object('antes', v_antes -> v_clave, 'despues', v_despues -> v_clave)
+            end
+          );
+        end if;
+      end loop;
+      if v_cambios = '{}'::jsonb then
+        return null;
+      end if;
+    else
+      v_cambios := coalesce(v_despues, v_antes) - v_ocultas;
+    end if;
+
+    insert into registro_auditoria (tabla, registro_id, accion, usuario_id, cambios)
+    values (tg_table_name, coalesce(v_despues, v_antes) ->> 'id', tg_op, auth.uid(), v_cambios);
+  exception when others then
+    raise warning 'registrar_auditoria (%): %', tg_table_name, sqlerrm;
+  end;
+  return null;
+end;
+$$;
+
+revoke execute on function public.registrar_auditoria() from public, anon, authenticated;
+
+drop trigger if exists auditoria_pedidos on pedidos;
+create trigger auditoria_pedidos
+  after update or delete on pedidos
+  for each row execute function public.registrar_auditoria(
+    'direccion', 'comuna', 'comuna_code', 'calle', 'numero', 'depto',
+    'destinatario_nombre', 'destinatario_telefono', 'destinatario_email'
+  );
+
+drop trigger if exists auditoria_productos on productos;
+create trigger auditoria_productos
+  after insert or update or delete on productos
+  for each row execute function public.registrar_auditoria();
+
+drop trigger if exists auditoria_variantes on variantes;
+create trigger auditoria_variantes
+  after insert or update or delete on variantes
+  for each row execute function public.registrar_auditoria();
+
+drop trigger if exists auditoria_codigos_descuento on codigos_descuento;
+create trigger auditoria_codigos_descuento
+  after insert or update or delete on codigos_descuento
+  for each row execute function public.registrar_auditoria();
+
+drop trigger if exists auditoria_perfiles on perfiles;
+create trigger auditoria_perfiles
+  after update or delete on perfiles
+  for each row execute function public.registrar_auditoria('nombre', 'telefono');
+
+-- 2) BORRADO AUTOMÁTICO DE DATOS VENCIDOS
+-- La llama la tarea programada limpiar-pedidos-pendientes (cada 15 min).
+-- Plazos (ajustables cuando Aerstame defina su política de retención):
+--   cotizaciones de envío vencidas hace más de 1 día y sin pedido,
+--   intentos de login de más de 30 días,
+--   intentos de códigos de más de 1 día,
+--   registro de auditoría de más de 1 año.
+create or replace function public.limpiar_datos_vencidos()
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_cotizaciones integer;
+  v_logins integer;
+  v_codigos integer;
+  v_auditoria integer;
+begin
+  delete from cotizaciones_envio c
+  where c.expira_en < now() - interval '1 day'
+    and not exists (select 1 from pedidos p where p.cotizacion_envio_id = c.id);
+  get diagnostics v_cotizaciones = row_count;
+
+  delete from intentos_login where creado_en < now() - interval '30 days';
+  get diagnostics v_logins = row_count;
+
+  delete from intentos_codigo where creado_en < now() - interval '1 day';
+  get diagnostics v_codigos = row_count;
+
+  delete from registro_auditoria where creado_en < now() - interval '1 year';
+  get diagnostics v_auditoria = row_count;
+
+  return jsonb_build_object(
+    'cotizaciones', v_cotizaciones,
+    'intentos_login', v_logins,
+    'intentos_codigo', v_codigos,
+    'auditoria', v_auditoria
+  );
+end;
+$$;
+
+revoke execute on function public.limpiar_datos_vencidos() from public, anon, authenticated;
+grant execute on function public.limpiar_datos_vencidos() to service_role;
