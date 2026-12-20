@@ -59,12 +59,22 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   ]);
 
   return (
-    <div className="min-h-[calc(100vh-5rem)] w-full bg-white text-black">
-      <div className="px-6 pt-6 sm:px-12">
+    <div className="relative min-h-[calc(100vh-5rem)] w-full overflow-hidden bg-black text-white">
+      {/* Luces verdes de escenario, como en el resto del sitio. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-40 top-10 h-[34rem] w-[34rem] animate-luz-escenario rounded-full bg-green-700/20 blur-[120px]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-40 bottom-0 h-[28rem] w-[28rem] animate-luz-escenario rounded-full bg-green-800/15 blur-[120px] [animation-delay:3s]"
+      />
+
+      <div className="relative px-6 pt-6 sm:px-12">
         <VolverAtras />
       </div>
 
-      <div className="grid w-full lg:grid-cols-2">
+      <div className="relative mx-auto grid w-full max-w-6xl lg:grid-cols-2">
         <div className="flex items-center justify-center">
           <ProductoGaleria imagenes={imagenes} nombre={producto.nombre} />
         </div>

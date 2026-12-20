@@ -19,16 +19,16 @@ export default function Page() {
   );
 
   return (
-    <div className="min-h-[calc(100vh-5rem)] bg-white text-black">
+    <div className="min-h-[calc(100vh-5rem)] bg-black text-white">
       <div className="mx-auto w-full max-w-3xl px-6 py-16">
-        <span className="text-xs font-medium tracking-[0.3em] text-zinc-400 uppercase">
+        <span className="text-xs font-medium tracking-[0.3em] text-green-500 uppercase">
           Políticas
         </span>
         <h1 className="mt-2 text-4xl font-extrabold tracking-tight uppercase sm:text-5xl">
           Política de privacidad
         </h1>
 
-        <div className="mt-8 flex flex-col gap-8 text-sm leading-relaxed text-zinc-700">
+        <div className="mt-8 flex flex-col gap-8 text-sm leading-relaxed text-white/75">
           <p>
             En Tamehouse respetamos tu privacidad. Acá te contamos qué datos personales tratamos,
             para qué, con quién los compartimos, cuánto tiempo los guardamos y cómo puedes ejercer
@@ -36,7 +36,7 @@ export default function Page() {
           </p>
 
           <div>
-            <h2 className="text-base font-semibold text-black">¿Quién es responsable de tus datos?</h2>
+            <h2 className="text-base font-semibold text-white">¿Quién es responsable de tus datos?</h2>
             <p className="mt-3">
               El responsable del tratamiento de tus datos es {identificacionEmpresa()}, que opera
               la tienda Tamehouse. Para cualquier consulta sobre tus datos puedes escribirnos a{" "}
@@ -45,7 +45,7 @@ export default function Page() {
           </div>
 
           <div>
-            <h2 className="text-base font-semibold text-black">¿Qué datos recopilamos?</h2>
+            <h2 className="text-base font-semibold text-white">¿Qué datos recopilamos?</h2>
             <ul className="mt-3 flex flex-col gap-1.5">
               <li>• Datos de tu cuenta: nombre, correo electrónico, teléfono y contraseña (cifrada).</li>
               <li>
@@ -61,9 +61,9 @@ export default function Page() {
           </div>
 
           <div>
-            <h2 className="text-base font-semibold text-black">Datos de pago</h2>
+            <h2 className="text-base font-semibold text-white">Datos de pago</h2>
             <p className="mt-3">
-              <strong className="text-black">Nunca almacenamos los datos de tu tarjeta.</strong>{" "}
+              <strong className="text-white">Nunca almacenamos los datos de tu tarjeta.</strong>{" "}
               El pago se procesa directamente a través de Getnet, nuestro proveedor de pagos; no
               tenemos acceso ni guardamos el número de tarjeta, CVV u otra información sensible
               de pago. Solo recibimos el resultado del pago (aprobado o rechazado) y su
@@ -72,27 +72,27 @@ export default function Page() {
           </div>
 
           <div>
-            <h2 className="text-base font-semibold text-black">
+            <h2 className="text-base font-semibold text-white">
               ¿Para qué usamos tus datos y con qué base legal?
             </h2>
             <ul className="mt-3 flex flex-col gap-1.5">
               <li>
-                • <strong className="text-black">Procesar, cobrar y despachar tus pedidos</strong>,
+                • <strong className="text-white">Procesar, cobrar y despachar tus pedidos</strong>,
                 y darte acceso a tu cuenta e historial. Base legal: la ejecución del contrato de
                 compraventa que celebras con nosotros.
               </li>
               <li>
-                • <strong className="text-black">Cumplir obligaciones legales</strong>, como las
+                • <strong className="text-white">Cumplir obligaciones legales</strong>, como las
                 tributarias y las de protección al consumidor (garantías, retracto, reclamos).
                 Base legal: el cumplimiento de una obligación legal.
               </li>
               <li>
-                • <strong className="text-black">Proteger tu cuenta y la tienda</strong> frente a
+                • <strong className="text-white">Proteger tu cuenta y la tienda</strong> frente a
                 accesos no autorizados y fraudes. Base legal: nuestro interés legítimo en la
                 seguridad del sitio.
               </li>
               <li>
-                • <strong className="text-black">Responder tus consultas</strong> y solicitudes.
+                • <strong className="text-white">Responder tus consultas</strong> y solicitudes.
                 Base legal: tu solicitud y nuestro interés legítimo en atenderla.
               </li>
             </ul>
@@ -103,23 +103,23 @@ export default function Page() {
           </div>
 
           <div>
-            <h2 className="text-base font-semibold text-black">¿Con quién compartimos tus datos?</h2>
+            <h2 className="text-base font-semibold text-white">¿Con quién compartimos tus datos?</h2>
             <p className="mt-3">
               Solo con los proveedores que necesitamos para operar la tienda, y únicamente para
               esos fines:{" "}
-              <strong className="text-black">Getnet</strong> (procesamiento de pagos),{" "}
-              <strong className="text-black">Chilexpress</strong> (envío de tus pedidos),{" "}
-              <strong className="text-black">Envia.com</strong> (plataforma con la que cotizamos y
+              <strong className="text-white">Getnet</strong> (procesamiento de pagos),{" "}
+              <strong className="text-white">Chilexpress</strong> (envío de tus pedidos),{" "}
+              <strong className="text-white">Envia.com</strong> (plataforma con la que cotizamos y
               generamos tus envíos con Chilexpress),{" "}
-              <strong className="text-black">Supabase</strong> (base de datos y autenticación) y{" "}
-              <strong className="text-black">Netlify</strong> (alojamiento del sitio). No vendemos
+              <strong className="text-white">Supabase</strong> (base de datos y autenticación) y{" "}
+              <strong className="text-white">Netlify</strong> (alojamiento del sitio). No vendemos
               tus datos ni los compartimos con terceros para fines publicitarios. También podemos
               entregarlos a autoridades cuando la ley nos obligue.
             </p>
           </div>
 
           <div>
-            <h2 className="text-base font-semibold text-black">Transferencias fuera de Chile</h2>
+            <h2 className="text-base font-semibold text-white">Transferencias fuera de Chile</h2>
             <p className="mt-3">
               Algunos de estos proveedores (por ejemplo, los servicios de base de datos,
               alojamiento y envíos) pueden almacenar o procesar tus datos en servidores ubicados
@@ -129,7 +129,7 @@ export default function Page() {
           </div>
 
           <div>
-            <h2 className="text-base font-semibold text-black">¿Cuánto tiempo guardamos tus datos?</h2>
+            <h2 className="text-base font-semibold text-white">¿Cuánto tiempo guardamos tus datos?</h2>
             <ul className="mt-3 flex flex-col gap-1.5">
               <li>• Los datos de tu cuenta, mientras la mantengas activa.</li>
               <li>
@@ -142,7 +142,7 @@ export default function Page() {
           </div>
 
           <div>
-            <h2 className="text-base font-semibold text-black">¿Cómo protegemos tus datos?</h2>
+            <h2 className="text-base font-semibold text-white">¿Cómo protegemos tus datos?</h2>
             <p className="mt-3">
               El sitio funciona solo con conexión cifrada (HTTPS), las contraseñas se guardan
               cifradas, el acceso a la base de datos está restringido para que cada cliente vea
@@ -151,7 +151,7 @@ export default function Page() {
           </div>
 
           <div>
-            <h2 className="text-base font-semibold text-black">Cookies</h2>
+            <h2 className="text-base font-semibold text-white">Cookies</h2>
             <p className="mt-3">
               Usamos solo las cookies necesarias para que la tienda funcione: las que mantienen
               tu sesión iniciada mientras navegas y compras. El carrito se guarda en tu propio
@@ -162,7 +162,7 @@ export default function Page() {
           </div>
 
           <div>
-            <h2 className="text-base font-semibold text-black">Menores de edad</h2>
+            <h2 className="text-base font-semibold text-white">Menores de edad</h2>
             <p className="mt-3">
               La tienda está dirigida a mayores de 18 años. Si eres menor de edad, necesitas la
               autorización de tu padre, madre o tutor legal para crear una cuenta y comprar. Si
@@ -172,15 +172,15 @@ export default function Page() {
           </div>
 
           <div>
-            <h2 className="text-base font-semibold text-black">Tus derechos</h2>
+            <h2 className="text-base font-semibold text-white">Tus derechos</h2>
             <p className="mt-3">Respecto de tus datos personales, tienes derecho a:</p>
             <ul className="mt-3 flex flex-col gap-1.5">
-              <li>• <strong className="text-black">Acceso</strong>: saber qué datos tuyos tenemos y cómo los usamos.</li>
-              <li>• <strong className="text-black">Rectificación</strong>: corregir datos inexactos o incompletos.</li>
-              <li>• <strong className="text-black">Supresión</strong>: pedir que eliminemos tus datos y tu cuenta.</li>
-              <li>• <strong className="text-black">Oposición</strong>: oponerte a ciertos usos de tus datos.</li>
-              <li>• <strong className="text-black">Portabilidad</strong>: recibir tus datos en un formato que puedas llevar a otro servicio.</li>
-              <li>• <strong className="text-black">Bloqueo</strong>: pedir que suspendamos temporalmente el uso de tus datos.</li>
+              <li>• <strong className="text-white">Acceso</strong>: saber qué datos tuyos tenemos y cómo los usamos.</li>
+              <li>• <strong className="text-white">Rectificación</strong>: corregir datos inexactos o incompletos.</li>
+              <li>• <strong className="text-white">Supresión</strong>: pedir que eliminemos tus datos y tu cuenta.</li>
+              <li>• <strong className="text-white">Oposición</strong>: oponerte a ciertos usos de tus datos.</li>
+              <li>• <strong className="text-white">Portabilidad</strong>: recibir tus datos en un formato que puedas llevar a otro servicio.</li>
+              <li>• <strong className="text-white">Bloqueo</strong>: pedir que suspendamos temporalmente el uso de tus datos.</li>
             </ul>
             <p className="mt-3">
               Desde{" "}
@@ -199,7 +199,7 @@ export default function Page() {
           </div>
 
           <div>
-            <h2 className="text-base font-semibold text-black">Cambios a esta política</h2>
+            <h2 className="text-base font-semibold text-white">Cambios a esta política</h2>
             <p className="mt-3">
               Si cambiamos esta política, publicaremos la nueva versión en esta página. Si el
               cambio es importante, te avisaremos antes de que empiece a regir.

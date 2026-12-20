@@ -23,12 +23,12 @@ function formatoFecha(fechaIso: string) {
 }
 
 const ESTADOS: Record<string, { label: string; pill: string }> = {
-  pendiente_pago: { label: "Pago pendiente", pill: "bg-amber-100 text-amber-700" },
-  pagado: { label: "Pagado", pill: "bg-emerald-100 text-emerald-700" },
+  pendiente_pago: { label: "Pago pendiente", pill: "bg-amber-500/15 text-amber-300" },
+  pagado: { label: "Pagado", pill: "bg-emerald-500/15 text-emerald-300" },
   preparando: { label: "Preparando", pill: "bg-purple-100 text-purple-700" },
-  despachado: { label: "Despachado", pill: "bg-blue-100 text-blue-700" },
-  entregado: { label: "Entregado", pill: "bg-green-100 text-green-700" },
-  fallido: { label: "Pago rechazado", pill: "bg-red-100 text-red-700" },
+  despachado: { label: "Despachado", pill: "bg-blue-500/15 text-blue-300" },
+  entregado: { label: "Entregado", pill: "bg-green-500/15 text-green-300" },
+  fallido: { label: "Pago rechazado", pill: "bg-red-500/15 text-red-300" },
 };
 
 type ItemPedido = {
@@ -78,18 +78,18 @@ function Entrega({ pedido }: { pedido: Pedido }) {
   const seguimiento = linkSeguro(pedido.tracking_url);
 
   return (
-    <div className="mt-4 flex flex-col gap-1 border-t border-black/10 pt-4 text-sm">
+    <div className="mt-4 flex flex-col gap-1 border-t border-white/10 pt-4 text-sm">
       <p className="font-semibold">{enSucursal ? "Retiro en sucursal Chilexpress" : "Despacho a domicilio"}</p>
       {enSucursal ? (
-        <p className="text-zinc-600">
+        <p className="text-white/60">
           {pedido.sucursal_destino_nombre ?? "Sucursal Chilexpress"}
           {pedido.sucursal_destino_direccion ? ` · ${pedido.sucursal_destino_direccion}` : ""}
           <br />
-          <span className="text-xs text-zinc-500">Lleva tu carnet para retirar.</span>
+          <span className="text-xs text-white/50">Lleva tu carnet para retirar.</span>
         </p>
       ) : (
         pedido.direccion && (
-          <p className="text-zinc-600">
+          <p className="text-white/60">
             {pedido.direccion}
             {pedido.comuna ? `, ${pedido.comuna}` : ""}
           </p>
@@ -155,18 +155,18 @@ export default function Page() {
       <h1 className="text-3xl font-extrabold uppercase tracking-tight">Mis pedidos</h1>
 
       {error && (
-        <div className="mt-8 rounded-lg border border-red-200 bg-red-50 p-6">
-          <p className="text-sm text-red-600">{error}</p>
+        <div className="mt-8 rounded-lg border border-red-500/30 bg-red-500/10 p-6">
+          <p className="text-sm text-red-400">{error}</p>
         </div>
       )}
 
       {!error && pedidos === null && (
-        <p className="mt-8 text-sm text-zinc-500">Cargando...</p>
+        <p className="mt-8 text-sm text-white/50">Cargando...</p>
       )}
 
       {!error && pedidos !== null && pedidos.length === 0 && (
-        <div className="mt-8 rounded-lg border border-black/10 p-6">
-          <p className="text-sm text-zinc-500">Todavía no tienes pedidos.</p>
+        <div className="mt-8 rounded-lg border border-white/10 p-6">
+          <p className="text-sm text-white/50">Todavía no tienes pedidos.</p>
           <Link href="/" className="mt-2 inline-block text-sm font-medium underline hover:opacity-70">
             Ir a la tienda
           </Link>
@@ -176,25 +176,25 @@ export default function Page() {
       {!error && pedidos !== null && pedidos.length > 0 && (
         <div className="mt-8 flex flex-col gap-4">
           {pedidos.map((pedido) => {
-            const estado = ESTADOS[pedido.estado] ?? { label: pedido.estado, pill: "bg-zinc-100 text-zinc-700" };
+            const estado = ESTADOS[pedido.estado] ?? { label: pedido.estado, pill: "bg-zinc-800 text-white/75" };
             return (
-              <div key={pedido.id} className="rounded-lg border border-black/10 p-6">
+              <div key={pedido.id} className="rounded-lg border border-white/10 p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <p className="text-xs text-zinc-500">{formatoFecha(pedido.created_at)}</p>
-                    <p className="text-xs text-zinc-400">Pedido #{pedido.id.slice(0, 8)}</p>
+                    <p className="text-xs text-white/50">{formatoFecha(pedido.created_at)}</p>
+                    <p className="text-xs text-white/40">Pedido #{pedido.id.slice(0, 8)}</p>
                   </div>
                   <span className={`rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-widest ${estado.pill}`}>
                     {estado.label}
                   </span>
                 </div>
 
-                <ul className="mt-4 flex flex-col gap-4 border-t border-black/10 pt-4">
+                <ul className="mt-4 flex flex-col gap-4 border-t border-white/10 pt-4">
                   {pedido.pedido_items.map((item) => {
                     const imagenUrl = imagenDe(item);
                     return (
                       <li key={item.id} className="flex items-center gap-4">
-                        <div className="relative h-16 w-14 shrink-0 overflow-hidden rounded-md bg-black/5">
+                        <div className="relative h-16 w-14 shrink-0 overflow-hidden rounded-md bg-white/5">
                           {imagenUrl && (
                             <Image
                               src={urlMiniatura(imagenUrl)}
@@ -210,7 +210,7 @@ export default function Page() {
                           {item.variantes?.talla ? ` · Talla ${item.variantes.talla}` : ""}
                           {` × ${item.cantidad}`}
                         </span>
-                        <span className="text-sm text-zinc-600">
+                        <span className="text-sm text-white/60">
                           {formatoPrecio.format(item.precio_unitario * item.cantidad)}
                         </span>
                       </li>
@@ -218,15 +218,15 @@ export default function Page() {
                   })}
                 </ul>
 
-                <div className="mt-4 flex flex-col gap-1 border-t border-black/10 pt-4 text-sm">
+                <div className="mt-4 flex flex-col gap-1 border-t border-white/10 pt-4 text-sm">
                   {pedido.costo_envio !== null && (
-                    <div className="flex justify-between text-zinc-600">
+                    <div className="flex justify-between text-white/60">
                       <span>Envío</span>
                       <span>{formatoPrecio.format(pedido.costo_envio)}</span>
                     </div>
                   )}
                   {(pedido.descuento_aplicado ?? 0) > 0 && (
-                    <div className="flex justify-between text-zinc-600">
+                    <div className="flex justify-between text-white/60">
                       <span>Descuento</span>
                       <span>−{formatoPrecio.format(pedido.descuento_aplicado as number)}</span>
                     </div>
@@ -248,7 +248,7 @@ export default function Page() {
                 </button>
 
                 {expandidos.has(pedido.id) && (
-                  <div className="mt-4 border-t border-black/10 pt-4">
+                  <div className="mt-4 border-t border-white/10 pt-4">
                     <SeguimientoPedido
                       estado={pedido.estado}
                       fechaCreacion={pedido.created_at}

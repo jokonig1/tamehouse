@@ -10,7 +10,7 @@ export default function VolverAtras() {
       type="button"
       onClick={() => router.back()}
       aria-label="Volver"
-      className="flex items-center gap-1.5 text-sm font-medium text-black/60 hover:text-black"
+      className="flex items-center gap-1.5 text-sm font-medium text-white/60 transition-colors hover:text-green-400"
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"

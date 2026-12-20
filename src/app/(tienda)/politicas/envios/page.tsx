@@ -7,24 +7,24 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <div className="min-h-[calc(100vh-5rem)] bg-white text-black">
+    <div className="min-h-[calc(100vh-5rem)] bg-black text-white">
       <div className="mx-auto w-full max-w-3xl px-6 py-16">
-        <span className="text-xs font-medium tracking-[0.3em] text-zinc-400 uppercase">
+        <span className="text-xs font-medium tracking-[0.3em] text-green-500 uppercase">
           Políticas
         </span>
         <h1 className="mt-2 text-4xl font-extrabold tracking-tight uppercase sm:text-5xl">
           Política de envíos
         </h1>
 
-        <div className="mt-8 flex flex-col gap-8 text-sm leading-relaxed text-zinc-700">
+        <div className="mt-8 flex flex-col gap-8 text-sm leading-relaxed text-white/75">
           <p>
             Hacemos envíos a todo Chile a través de{" "}
-            <strong className="text-black">Chilexpress</strong>. Puedes elegir entre despacho a
+            <strong className="text-white">Chilexpress</strong>. Puedes elegir entre despacho a
             domicilio o retiro en una sucursal Chilexpress cercana a ti.
           </p>
 
           <div>
-            <h2 className="text-base font-semibold text-black">Costo del envío</h2>
+            <h2 className="text-base font-semibold text-white">Costo del envío</h2>
             <p className="mt-3">
               El costo se calcula en el checkout según tu región, comuna y la opción de envío que
               elijas. No cobramos ningún monto adicional fuera de lo que cotiza Chilexpress —
@@ -33,7 +33,7 @@ export default function Page() {
           </div>
 
           <div>
-            <h2 className="text-base font-semibold text-black">Tiempo de entrega</h2>
+            <h2 className="text-base font-semibold text-white">Tiempo de entrega</h2>
             <p className="mt-3">
               El tiempo estimado depende de tu comuna de destino y se muestra junto con el costo
               al cotizar en el checkout. Puede variar en fechas con alta demanda (por ejemplo,
@@ -42,7 +42,7 @@ export default function Page() {
           </div>
 
           <div>
-            <h2 className="text-base font-semibold text-black">Seguimiento de tu pedido</h2>
+            <h2 className="text-base font-semibold text-white">Seguimiento de tu pedido</h2>
             <p className="mt-3">
               Una vez que despachamos tu pedido, te asignamos un número de seguimiento que puedes
               revisar en cualquier momento desde{" "}
@@ -54,7 +54,7 @@ export default function Page() {
           </div>
 
           <div>
-            <h2 className="text-base font-semibold text-black">¿Tienes dudas sobre tu envío?</h2>
+            <h2 className="text-base font-semibold text-white">¿Tienes dudas sobre tu envío?</h2>
             <p className="mt-3">
               Escríbenos a{" "}
               <a href="mailto:Ventastamehouse@gmail.com" className="underline hover:opacity-70">

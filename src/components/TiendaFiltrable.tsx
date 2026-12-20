@@ -6,8 +6,8 @@ import { PRODUCTOS_BOCETO, type Producto } from "@/lib/productos";
 
 function pillClass(activo: boolean) {
   return activo
-    ? "bg-black text-white shadow-sm dark:bg-white dark:text-black"
-    : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-white/10 dark:text-white dark:hover:bg-white/20";
+    ? "bg-green-600 text-white shadow-[0_0_24px_rgba(34,197,94,0.45)]"
+    : "bg-white/5 text-white/80 ring-1 ring-white/10 hover:bg-white/10 hover:text-white";
 }
 
 function IconoOferta() {
@@ -80,7 +80,7 @@ export default function TiendaFiltrable({ productos }: { productos: Producto[] }
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
               placeholder="Buscar productos..."
-              className="h-10 w-40 rounded-full bg-zinc-100 px-4 text-sm outline-none dark:bg-white/10 sm:w-56"
+              className="h-10 w-40 rounded-full bg-white/10 px-4 text-sm text-white outline-none ring-1 ring-white/10 placeholder:text-white/40 focus:ring-green-500/60 sm:w-56"
             />
           )}
           <button
@@ -90,7 +90,7 @@ export default function TiendaFiltrable({ productos }: { productos: Producto[] }
               setBusquedaAbierta((v) => !v);
             }}
             aria-label="Buscar"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-zinc-700 transition-colors hover:bg-zinc-200 dark:bg-white/10 dark:text-white dark:hover:bg-white/20"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/5 text-white ring-1 ring-white/10 transition-colors hover:bg-white/10"
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"

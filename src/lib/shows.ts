@@ -26,3 +26,16 @@ export async function getProximosShows(limit?: number): Promise<Show[]> {
 
   return data ?? [];
 }
+
+// Los últimos shows que ya pasaron (el más reciente primero), para
+// mostrarlos cuando no hay fechas nuevas.
+export async function getShowsAnteriores(limit = 2): Promise<Show[]> {
+  const { data } = await supabase
+    .from("shows")
+    .select("id, fecha, hora, ciudad, lugar, link_entradas, imagen_url, titulo")
+    .lt("fecha", new Date().toISOString().slice(0, 10))
+    .order("fecha", { ascending: false })
+    .limit(limit);
+
+  return data ?? [];
+}

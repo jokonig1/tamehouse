@@ -27,3 +27,61 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* ---------- Rediseño "Concierto" ---------- */
+/* Franja de texto que se desplaza sin fin (Marquesina). El contenido va
+   duplicado, así que moverlo la mitad de su ancho lo deja igual que al
+   comienzo y el salto no se nota. */
+@keyframes marquesina {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Brillo que "respira", como una luz de escenario. */
+@keyframes luz-escenario {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+@theme inline {
+  --animate-marquesina: marquesina 40s linear infinite;
+  --animate-luz-escenario: luz-escenario 6s ease-in-out infinite;
+}
+
+/* Quien pide menos movimiento en su sistema no ve animaciones. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquesina,
+  .animate-luz-escenario {
+    animation: none;
+  }
+}
+
+/* Barras de ecualizador que suben y bajan (página de Música). */
+@keyframes ecualizador {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@theme inline {
+  --animate-ecualizador: ecualizador 1s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ecualizador {
+    animation: none;
+  }
+}

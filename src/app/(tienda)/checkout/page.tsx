@@ -46,7 +46,7 @@ const formatoPrecio = new Intl.NumberFormat("es-CL", {
 
 
 const inputClass =
-  "h-12 w-full rounded-md border border-black/15 bg-white px-4 text-sm text-black placeholder:text-black/40 outline-none focus:border-black/40";
+  "h-12 w-full rounded-md border border-white/15 bg-white/5 px-4 text-sm text-white placeholder:text-white/40 outline-none focus:border-green-500/60";
 
 
 export default function Page() {
@@ -362,11 +362,11 @@ export default function Page() {
 
   if (items.length === 0 && !pedidoPendienteId) {
     return (
-      <div className="flex min-h-[calc(100vh-5rem)] flex-col items-center justify-center gap-4 bg-white text-black">
+      <div className="flex min-h-[calc(100vh-5rem)] flex-col items-center justify-center gap-4 bg-black text-white [color-scheme:dark]">
         <div className="w-full max-w-md px-6">
           <AvisosCarrito avisos={avisosCarrito} />
         </div>
-        <p className="text-black/60">Tu carrito está vacío.</p>
+        <p className="text-white/60">Tu carrito está vacío.</p>
         <Link href="/" className="text-sm font-medium underline hover:opacity-70">
           Ir a la tienda
         </Link>
@@ -375,20 +375,20 @@ export default function Page() {
   }
 
   return (
-    <div className="grid min-h-[calc(100vh-5rem)] w-full bg-white text-black lg:grid-cols-2">
-      <div className="border-b border-black/10 px-6 py-10 sm:px-12 lg:border-b-0 lg:border-r">
+    <div className="grid min-h-[calc(100vh-5rem)] w-full bg-black text-white lg:grid-cols-2 [color-scheme:dark]">
+      <div className="border-b border-white/10 px-6 py-10 sm:px-12 lg:border-b-0 lg:border-r">
         <div className="mx-auto flex max-w-md flex-col gap-8">
           <AvisosCarrito avisos={avisosCarrito} />
           {sesionIniciada === false && (
-            <div className="rounded-md border border-black/15 bg-zinc-50 p-4 text-sm">
+            <div className="rounded-md border border-white/15 bg-zinc-900/80 p-4 text-sm">
               <p className="font-medium">Inicia sesión para cotizar el envío y pagar.</p>
-              <p className="mt-1 text-black/60">
+              <p className="mt-1 text-white/60">
                 Tu carrito se mantiene.{" "}
-                <Link href="/login" className="font-medium text-black underline">
+                <Link href="/login" className="font-medium text-white underline">
                   Iniciar sesión
                 </Link>{" "}
                 o{" "}
-                <Link href="/registro" className="font-medium text-black underline">
+                <Link href="/registro" className="font-medium text-white underline">
                   crear una cuenta
                 </Link>
                 .
@@ -447,7 +447,7 @@ export default function Page() {
                     <label
                       key={op.valor}
                       className={`flex cursor-pointer flex-col gap-0.5 rounded-md border p-3 text-sm ${
-                        modalidad === op.valor ? "border-black" : "border-black/15"
+                        modalidad === op.valor ? "border-white" : "border-white/15"
                       }`}
                     >
                       <span className="flex items-center gap-2 font-medium">
@@ -460,13 +460,13 @@ export default function Page() {
                         />
                         {op.titulo}
                       </span>
-                      <span className="pl-6 text-xs text-black/50">{op.detalle}</span>
+                      <span className="pl-6 text-xs text-white/50">{op.detalle}</span>
                     </label>
                   ))}
                 </div>
               )}
               {!hayRetiro && (
-                <p className="text-sm text-black/60">Despacho a domicilio con Chilexpress.</p>
+                <p className="text-sm text-white/60">Despacho a domicilio con Chilexpress.</p>
               )}
 
               <div className="grid grid-cols-2 gap-3">
@@ -535,15 +535,15 @@ export default function Page() {
               {modalidad === "sucursal" && (
                 <>
                   {!comuna && (
-                    <div className="rounded-md bg-black/5 p-4 text-sm text-black/60">
+                    <div className="rounded-md bg-white/5 p-4 text-sm text-white/60">
                       Elige tu región y comuna para ver las sucursales Chilexpress.
                     </div>
                   )}
                   {comuna && cargandoSucursales && (
-                    <div className="rounded-md bg-black/5 p-4 text-sm text-black/60">Buscando sucursales...</div>
+                    <div className="rounded-md bg-white/5 p-4 text-sm text-white/60">Buscando sucursales...</div>
                   )}
                   {comuna && !cargandoSucursales && errorSucursales && (
-                    <div className="rounded-md bg-red-50 p-4 text-sm text-red-600">{errorSucursales}</div>
+                    <div className="rounded-md bg-red-500/10 p-4 text-sm text-red-400">{errorSucursales}</div>
                   )}
                   {comuna && !cargandoSucursales && sucursales.length > 0 && (
                     <select
@@ -570,7 +570,7 @@ export default function Page() {
             <h2 className="text-lg font-semibold">Métodos de envío</h2>
 
             {!destinoListo && (
-              <div className="mt-3 rounded-md bg-black/5 p-4 text-sm text-black/60">
+              <div className="mt-3 rounded-md bg-white/5 p-4 text-sm text-white/60">
                 {modalidad === "sucursal"
                   ? "Elige tu comuna y la sucursal para ver el costo de envío."
                   : "Ingresa tu dirección de envío para ver los métodos disponibles."}
@@ -578,13 +578,13 @@ export default function Page() {
             )}
 
             {destinoListo && cargandoEnvio && (
-              <div className="mt-3 rounded-md bg-black/5 p-4 text-sm text-black/60">
+              <div className="mt-3 rounded-md bg-white/5 p-4 text-sm text-white/60">
                 Calculando el costo de envío...
               </div>
             )}
 
             {destinoListo && !cargandoEnvio && errorEnvio && (
-              <div className="mt-3 rounded-md bg-red-50 p-4 text-sm text-red-600">{errorEnvio}</div>
+              <div className="mt-3 rounded-md bg-red-500/10 p-4 text-sm text-red-400">{errorEnvio}</div>
             )}
 
             {destinoListo && !cargandoEnvio && !errorEnvio && (
@@ -593,7 +593,7 @@ export default function Page() {
                   <label
                     key={opcion.id}
                     className={`flex cursor-pointer items-start justify-between gap-3 rounded-md border p-3 text-sm ${
-                      opcionSeleccionada === opcion.id ? "border-black" : "border-black/15"
+                      opcionSeleccionada === opcion.id ? "border-white" : "border-white/15"
                     }`}
                   >
                     <span className="flex items-start gap-2">
@@ -607,7 +607,7 @@ export default function Page() {
                       <span className="flex flex-col">
                         {nombreOpcion(opcion)}
                         {opcion.plazo && (
-                          <span className="mt-0.5 text-xs font-normal text-black/50">
+                          <span className="mt-0.5 text-xs font-normal text-white/50">
                             Entrega estimada: {opcion.plazo} desde que se despacha tu pedido.
                           </span>
                         )}
@@ -622,11 +622,11 @@ export default function Page() {
 
           <div>
             <h2 className="text-lg font-semibold">Pago</h2>
-            <p className="text-sm text-black/50">
+            <p className="text-sm text-white/50">
               Todas las transacciones son seguras y están encriptadas con Getnet.
             </p>
 
-            <div className="mt-3 flex flex-col items-center gap-3 rounded-md border border-black/15 bg-white px-4 py-6">
+            <div className="mt-3 flex flex-col items-center gap-3 rounded-xl border border-white/10 bg-white px-4 py-6">
               {/* Logo de Getnet con las tarjetas aceptadas (Visa, Mastercard,
                   Magna, Amex, Diners, Redcompra). public/images/pago-getnet.webp */}
               <Image
@@ -640,13 +640,13 @@ export default function Page() {
             </div>
           </div>
 
-          {errorPedido && <p className="text-sm text-red-600">{errorPedido}</p>}
+          {errorPedido && <p className="text-sm text-red-400">{errorPedido}</p>}
 
           <button
             type="button"
             onClick={pagar}
             disabled={creandoPedido}
-            className="flex h-12 items-center justify-center rounded-md bg-black text-sm font-semibold uppercase tracking-widest text-white transition-colors hover:bg-black/80 disabled:opacity-50"
+            className="flex h-12 items-center justify-center rounded-full bg-green-500 text-sm font-bold uppercase tracking-widest text-black transition-colors hover:bg-green-400 disabled:opacity-50 shadow-[0_0_30px_rgba(34,197,94,0.35)]"
           >
             {creandoPedido
               ? "Procesando..."
@@ -654,7 +654,7 @@ export default function Page() {
               ? "Reintentar pago"
               : "Ir a pagar"}
           </button>
-          <p className="text-xs leading-relaxed text-black/50">
+          <p className="text-xs leading-relaxed text-white/50">
             Al pagar aceptas nuestros{" "}
             <Link href="/politicas/terminos" target="_blank" className="underline">
               Términos del servicio
@@ -673,12 +673,12 @@ export default function Page() {
         </div>
       </div>
 
-      <div className="bg-zinc-50 px-6 py-10 sm:px-12 lg:sticky lg:top-20 lg:h-fit lg:self-start">
+      <div className="bg-zinc-900/80 px-6 py-10 sm:px-12 lg:sticky lg:top-20 lg:h-fit lg:self-start">
         <div className="mx-auto flex max-w-md flex-col gap-6">
           <ul className="flex flex-col gap-4">
             {items.map((item) => (
               <li key={item.id} className="flex items-center gap-4">
-                <div className="relative h-16 w-14 shrink-0 overflow-hidden rounded-md bg-black/5">
+                <div className="relative h-16 w-14 shrink-0 overflow-hidden rounded-md bg-white/5">
                   {item.imagenUrl && (
                     <Image
                       src={urlMiniatura(item.imagenUrl)}
@@ -688,14 +688,14 @@ export default function Page() {
                       className="object-cover"
                     />
                   )}
-                  <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-black text-xs text-white">
+                  <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-green-500 text-xs text-black">
                     {item.cantidad}
                   </span>
                 </div>
                 <div className="flex-1">
                   <p className="text-sm font-medium">{item.nombre}</p>
                   {(item.talla || item.color) && (
-                    <p className="text-xs text-black/50">
+                    <p className="text-xs text-white/50">
                       {[item.talla ? `Talla ${item.talla}` : null, item.color]
                         .filter(Boolean)
                         .join(" · ")}
@@ -710,14 +710,14 @@ export default function Page() {
           </ul>
 
           {codigoAplicado ? (
-            <div className="flex items-center justify-between rounded-md border border-black/15 bg-black/[.02] px-4 py-3 text-sm">
+            <div className="flex items-center justify-between rounded-md border border-white/15 bg-white/[.03] px-4 py-3 text-sm">
               <span>
                 Código <span className="font-semibold">{codigoAplicado.codigo}</span> aplicado
               </span>
               <button
                 type="button"
                 onClick={quitarCodigo}
-                className="text-xs font-medium uppercase tracking-widest text-black/60 hover:opacity-70"
+                className="text-xs font-medium uppercase tracking-widest text-white/60 hover:opacity-70"
               >
                 Quitar
               </button>
@@ -729,45 +729,45 @@ export default function Page() {
                 maxLength={30}
                 value={codigoInput}
                 onChange={(e) => setCodigoInput(e.target.value)}
-                className={`${inputClass} bg-white`}
+                className={`${inputClass} bg-white/5`}
               />
               <button
                 type="button"
                 onClick={aplicarCodigo}
                 disabled={aplicandoCodigo}
-                className="rounded-md border border-black/15 px-5 text-sm font-medium text-black/60 hover:bg-black/5 disabled:opacity-50"
+                className="rounded-md border border-white/15 px-5 text-sm font-medium text-white/60 hover:bg-white/10 disabled:opacity-50"
               >
                 {aplicandoCodigo ? "..." : "Aplicar"}
               </button>
             </div>
           )}
-          {errorCodigo && <p className="text-sm text-red-600">{errorCodigo}</p>}
+          {errorCodigo && <p className="text-sm text-red-400">{errorCodigo}</p>}
 
-          <div className="flex flex-col gap-2 border-t border-black/10 pt-4 text-sm">
+          <div className="flex flex-col gap-2 border-t border-white/10 pt-4 text-sm">
             <div className="flex items-center justify-between">
-              <span className="text-black/60">Subtotal</span>
+              <span className="text-white/60">Subtotal</span>
               <span>{formatoPrecio.format(subtotal)}</span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-black/60">Envío</span>
-              <span className={opcionElegida === null ? "text-black/60" : undefined}>
+              <span className="text-white/60">Envío</span>
+              <span className={opcionElegida === null ? "text-white/60" : undefined}>
                 {opcionElegida === null
                   ? "Introducir la dirección de envío"
                   : formatoPrecio.format(costoEnvio)}
               </span>
             </div>
             {codigoAplicado && (
-              <div className="flex items-center justify-between text-red-600">
+              <div className="flex items-center justify-between text-red-400">
                 <span>Descuento ({codigoAplicado.codigo})</span>
                 <span>-{formatoPrecio.format(descuento)}</span>
               </div>
             )}
           </div>
 
-          <div className="flex items-center justify-between border-t border-black/10 pt-4 text-lg font-semibold">
+          <div className="flex items-center justify-between border-t border-white/10 pt-4 text-lg font-semibold">
             <span>Total</span>
             <span>
-              <span className="mr-1 text-xs font-normal text-black/40">CLP</span>
+              <span className="mr-1 text-xs font-normal text-white/40">CLP</span>
               {formatoPrecio.format(total)}
             </span>
           </div>

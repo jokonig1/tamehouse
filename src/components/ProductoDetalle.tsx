@@ -97,47 +97,49 @@ export default function ProductoDetalle({
     router.push("/checkout");
   }
 
-  const claseBoton =
-    "flex h-11 items-center justify-center rounded-md border border-black bg-white text-sm font-semibold uppercase tracking-widest text-black transition-colors hover:bg-black hover:text-white disabled:cursor-not-allowed disabled:border-black/20 disabled:text-black/30 disabled:hover:bg-white";
+  const claseBotonPrincipal =
+    "flex h-12 items-center justify-center rounded-full bg-green-500 text-sm font-bold uppercase tracking-widest text-black shadow-[0_0_30px_rgba(34,197,94,0.35)] transition-all hover:scale-[1.02] hover:bg-green-400 disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-white/30 disabled:shadow-none disabled:hover:scale-100";
+  const claseBotonSecundario =
+    "flex h-12 items-center justify-center rounded-full bg-white/5 text-sm font-bold uppercase tracking-widest text-white ring-1 ring-white/20 transition-colors hover:bg-white/10 hover:ring-green-500/60 disabled:cursor-not-allowed disabled:text-white/30 disabled:ring-white/10 disabled:hover:bg-white/5";
 
   return (
     <div className="flex flex-col gap-5">
       <div>
         {producto.categoria && (
-          <span className="text-xs font-medium uppercase tracking-[0.3em] text-black">
+          <span className="text-xs font-semibold uppercase tracking-[0.3em] text-green-500">
             {producto.categoria}
           </span>
         )}
-        <h1 className="mt-2 text-3xl font-extrabold uppercase tracking-tight text-black sm:text-4xl">
+        <h1 className="mt-2 text-3xl font-extrabold uppercase tracking-tight text-white sm:text-5xl">
           {producto.nombre}
         </h1>
         {enOferta ? (
-          <p className="mt-2 flex items-baseline gap-2 text-xl font-semibold">
-            <span className="text-red-600">{formatoPrecio.format(precioEfectivo)}</span>
-            <span className="text-base font-medium text-black/40 line-through">
+          <p className="mt-3 flex items-baseline gap-2 text-2xl font-bold">
+            <span className="text-red-400">{formatoPrecio.format(precioEfectivo)}</span>
+            <span className="text-base font-medium text-white/40 line-through">
               {formatoPrecio.format(producto.precio)}
             </span>
           </p>
         ) : (
-          <p className="mt-2 text-xl font-semibold text-black">
+          <p className="mt-3 text-2xl font-bold text-white">
             {formatoPrecio.format(producto.precio)}
           </p>
         )}
       </div>
 
       {agotado && (
-        <div className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+        <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm font-medium text-red-300">
           Sin stock disponible por el momento.
         </div>
       )}
 
       {producto.descripcion && (
-        <p className="max-w-md text-sm text-black">{producto.descripcion}</p>
+        <p className="max-w-md text-sm leading-relaxed text-white/75">{producto.descripcion}</p>
       )}
 
       {tallas.length > 0 && (
         <div>
-          <h2 className="text-xs font-medium uppercase tracking-widest text-black">Talla</h2>
+          <h2 className="text-xs font-semibold uppercase tracking-widest text-white/60">Talla</h2>
           <div className="mt-2 flex flex-wrap gap-2">
             {tallas.map((t) => {
               const disponible = tallaDisponible(t);
@@ -150,12 +152,12 @@ export default function ProductoDetalle({
                     setTalla(t);
                     setAvisoStock(false);
                   }}
-                  className={`flex h-10 w-10 items-center justify-center rounded-md border text-sm font-medium transition-colors ${
+                  className={`flex h-11 w-11 items-center justify-center rounded-full border text-sm font-semibold transition-all ${
                     !disponible
-                      ? "cursor-not-allowed border-black/10 text-black/30 line-through"
+                      ? "cursor-not-allowed border-white/10 text-white/25 line-through"
                       : talla === t
-                        ? "border-black bg-black text-white"
-                        : "border-black/20 text-black hover:border-black/50"
+                        ? "border-green-500 bg-green-500 text-black shadow-[0_0_20px_rgba(34,197,94,0.4)]"
+                        : "border-white/20 text-white hover:border-green-500/60"
                   }`}
                 >
                   {t}
@@ -167,36 +169,36 @@ export default function ProductoDetalle({
       )}
 
       <div>
-        <h2 className="text-xs font-medium uppercase tracking-widest text-black">Cantidad</h2>
-        <div className="mt-2 flex h-10 w-fit items-center rounded-md border border-black/20">
+        <h2 className="text-xs font-semibold uppercase tracking-widest text-white/60">Cantidad</h2>
+        <div className="mt-2 flex h-11 w-fit items-center rounded-full border border-white/20 bg-white/5">
           <button
             type="button"
             onClick={() => setCantidad((n) => Math.max(1, n - 1))}
-            className="flex h-full w-10 items-center justify-center text-lg text-black hover:opacity-70"
+            className="flex h-full w-10 items-center justify-center text-lg text-white transition-colors hover:text-green-400"
             aria-label="Restar"
           >
             −
           </button>
-          <span className="w-8 text-center text-sm font-medium text-black">{cantidad}</span>
+          <span className="w-8 text-center text-sm font-semibold text-white">{cantidad}</span>
           <button
             type="button"
             onClick={sumarCantidad}
-            className="flex h-full w-10 items-center justify-center text-lg text-black hover:opacity-70"
+            className="flex h-full w-10 items-center justify-center text-lg text-white transition-colors hover:text-green-400"
             aria-label="Sumar"
           >
             +
           </button>
         </div>
         {avisoStock && (
-          <p className="mt-2 text-xs text-red-600">No queda más stock disponible.</p>
+          <p className="mt-2 text-xs text-red-400">No queda más stock disponible.</p>
         )}
       </div>
 
-      <div className="flex flex-col gap-2">
-        <button type="button" disabled={!disponible} onClick={agregarAlCarrito} className={claseBoton}>
+      <div className="flex flex-col gap-3 pt-2">
+        <button type="button" disabled={!disponible} onClick={agregarAlCarrito} className={claseBotonSecundario}>
           Añadir al carrito
         </button>
-        <button type="button" disabled={!disponible} onClick={comprarAhora} className={claseBoton}>
+        <button type="button" disabled={!disponible} onClick={comprarAhora} className={claseBotonPrincipal}>
           Comprar ahora
         </button>
       </div>

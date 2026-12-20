@@ -1,6 +1,9 @@
 import HeroCarrusel from "@/components/HeroCarrusel";
 import TiendaFiltrable from "@/components/TiendaFiltrable";
 import RevealOnScroll from "@/components/RevealOnScroll";
+import Marquesina from "@/components/Marquesina";
+import LoNuevo from "@/components/LoNuevo";
+import TituloSeccion from "@/components/TituloSeccion";
 import { getConfiguracionHero } from "@/lib/heroConfig";
 import { getHeroSlides } from "@/lib/heroSlides";
 import { getProductos } from "@/lib/productos";
@@ -40,11 +43,33 @@ export default async function Home() {
 
       <div id="fin-hero" className="h-px w-full" />
 
-      <section id="tienda" className="mx-auto w-full max-w-6xl scroll-mt-20 px-6 pb-12 pt-6 sm:pt-12">
-        <RevealOnScroll>
-          <TiendaFiltrable productos={productos} />
-        </RevealOnScroll>
-      </section>
+      {/* Todo lo de abajo del hero va sobre negro, con luces verdes de
+          escenario de fondo, aunque el sistema esté en modo claro. */}
+      <div className="relative overflow-hidden bg-zinc-950 text-white">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-40 top-24 h-[36rem] w-[36rem] animate-luz-escenario rounded-full bg-green-700/25 blur-[120px]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-40 top-[60%] h-[32rem] w-[32rem] animate-luz-escenario rounded-full bg-green-800/20 blur-[120px] [animation-delay:3s]"
+        />
+
+        <Marquesina />
+
+        <div className="relative">
+          <RevealOnScroll>
+            <LoNuevo productos={productos} />
+          </RevealOnScroll>
+
+          <section id="tienda" className="mx-auto w-full max-w-6xl scroll-mt-20 px-6 pb-20 pt-14 sm:pt-20">
+            <RevealOnScroll>
+              <TituloSeccion antetitulo="Merch oficial" titulo="Tienda" />
+              <TiendaFiltrable productos={productos} />
+            </RevealOnScroll>
+          </section>
+        </div>
+      </div>
     </div>
   );
 }

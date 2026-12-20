@@ -15,9 +15,9 @@ type TipoMensaje = "exito" | "error" | "pendiente";
 // Ícono grande en un círculo de color, según cómo terminó el pago.
 function IconoEstado({ tipo }: { tipo: TipoMensaje }) {
   const estilos: Record<TipoMensaje, string> = {
-    exito: "bg-green-100 text-green-600",
-    error: "bg-red-100 text-red-600",
-    pendiente: "bg-amber-100 text-amber-600",
+    exito: "bg-green-500/15 text-green-400",
+    error: "bg-red-500/15 text-red-400",
+    pendiente: "bg-amber-500/15 text-amber-400",
   };
   return (
     <div
@@ -62,14 +62,14 @@ function Mensaje({
   nota?: ReactNode;
 }) {
   return (
-    <div className="flex min-h-[calc(100vh-5rem)] flex-col items-center justify-center gap-5 bg-white px-6 text-center text-black">
+    <div className="flex min-h-[calc(100vh-5rem)] flex-col items-center justify-center gap-5 bg-black px-6 text-center text-white">
       {tipo && <IconoEstado tipo={tipo} />}
       <h1 className="text-2xl font-bold">{titulo}</h1>
-      <p className="max-w-sm text-sm text-black/60">{texto}</p>
-      {nota && <p className="max-w-sm text-xs text-black/50">{nota}</p>}
+      <p className="max-w-sm text-sm text-white/60">{texto}</p>
+      {nota && <p className="max-w-sm text-xs text-white/50">{nota}</p>}
       <Link
         href={enlaceHref}
-        className="mt-2 flex h-12 items-center justify-center rounded-md bg-black px-8 text-sm font-semibold uppercase tracking-widest text-white transition-colors hover:bg-black/80"
+        className="mt-2 flex h-12 items-center justify-center rounded-full bg-green-500 px-8 text-sm font-bold uppercase tracking-widest text-black transition-colors hover:bg-green-400 shadow-[0_0_30px_rgba(34,197,94,0.35)]"
       >
         {enlaceLabel}
       </Link>

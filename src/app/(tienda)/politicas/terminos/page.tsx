@@ -8,19 +8,19 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <div className="min-h-[calc(100vh-5rem)] bg-white text-black">
+    <div className="min-h-[calc(100vh-5rem)] bg-black text-white">
       <div className="mx-auto w-full max-w-3xl px-6 py-16">
-        <span className="text-xs font-medium tracking-[0.3em] text-zinc-400 uppercase">
+        <span className="text-xs font-medium tracking-[0.3em] text-green-500 uppercase">
           Políticas
         </span>
         <h1 className="mt-2 text-4xl font-extrabold tracking-tight uppercase sm:text-5xl">
           Términos del servicio
         </h1>
 
-        <div className="mt-8 flex flex-col gap-8 text-sm leading-relaxed text-zinc-700">
+        <div className="mt-8 flex flex-col gap-8 text-sm leading-relaxed text-white/75">
           <p>
             Tamehouse es operado por{" "}
-            <strong className="text-black">{identificacionEmpresa()}</strong>. Al
+            <strong className="text-white">{identificacionEmpresa()}</strong>. Al
             usar Tamehouse y comprar en esta tienda, aceptas los siguientes términos. Te
             recomendamos leerlos junto con nuestra{" "}
             <Link href="/politicas/devoluciones" className="underline hover:opacity-70">
@@ -38,7 +38,7 @@ export default function Page() {
           </p>
 
           <div>
-            <h2 className="text-base font-semibold text-black">Quién vende</h2>
+            <h2 className="text-base font-semibold text-white">Quién vende</h2>
             <p className="mt-3">
               El vendedor es {identificacionEmpresa()}. Puedes contactarnos por cualquier
               consulta, reclamo o solicitud en{" "}
@@ -50,7 +50,7 @@ export default function Page() {
           </div>
 
           <div>
-            <h2 className="text-base font-semibold text-black">Edad para comprar</h2>
+            <h2 className="text-base font-semibold text-white">Edad para comprar</h2>
             <p className="mt-3">
               Para crear una cuenta y comprar debes ser mayor de 18 años, o contar con la
               autorización de tu padre, madre o tutor legal.
@@ -58,7 +58,7 @@ export default function Page() {
           </div>
 
           <div>
-            <h2 className="text-base font-semibold text-black">Tu cuenta</h2>
+            <h2 className="text-base font-semibold text-white">Tu cuenta</h2>
             <p className="mt-3">
               Eres responsable de mantener tu contraseña segura y de la actividad que ocurra en
               tu cuenta. Si notas un uso no autorizado, avísanos de inmediato a{" "}
@@ -70,7 +70,7 @@ export default function Page() {
           </div>
 
           <div>
-            <h2 className="text-base font-semibold text-black">Precios y disponibilidad</h2>
+            <h2 className="text-base font-semibold text-white">Precios y disponibilidad</h2>
             <p className="mt-3">
               Los precios se muestran en pesos chilenos (CLP) e incluyen IVA. Podemos actualizar
               precios y stock sin previo aviso; el precio válido es el que se muestra al momento
@@ -80,7 +80,7 @@ export default function Page() {
           </div>
 
           <div>
-            <h2 className="text-base font-semibold text-black">Cómo se hace una compra</h2>
+            <h2 className="text-base font-semibold text-white">Cómo se hace una compra</h2>
             <ul className="mt-3 flex flex-col gap-1.5">
               <li>• Agregas los productos al carrito y eliges talla y cantidad.</li>
               <li>
@@ -96,7 +96,7 @@ export default function Page() {
           </div>
 
           <div>
-            <h2 className="text-base font-semibold text-black">Pago</h2>
+            <h2 className="text-base font-semibold text-white">Pago</h2>
             <p className="mt-3">
               Los pagos se procesan de forma segura a través de Getnet. No almacenamos datos de
               tu tarjeta en ningún momento.
@@ -104,7 +104,7 @@ export default function Page() {
           </div>
 
           <div>
-            <h2 className="text-base font-semibold text-black">Retracto y garantía legal</h2>
+            <h2 className="text-base font-semibold text-white">Retracto y garantía legal</h2>
             <p className="mt-3">
               Tienes derecho a retracto dentro de 10 días desde que recibes tu pedido y a la
               garantía legal de 6 meses si el producto tiene una falla. Los detalles están en
@@ -117,7 +117,7 @@ export default function Page() {
           </div>
 
           <div>
-            <h2 className="text-base font-semibold text-black">Propiedad intelectual</h2>
+            <h2 className="text-base font-semibold text-white">Propiedad intelectual</h2>
             <p className="mt-3">
               El nombre Tamehouse, los diseños, logos e imágenes de este sitio son propiedad del
               artista y no pueden reproducirse ni usarse comercialmente sin autorización.
@@ -125,7 +125,7 @@ export default function Page() {
           </div>
 
           <div>
-            <h2 className="text-base font-semibold text-black">Cambios a estos términos</h2>
+            <h2 className="text-base font-semibold text-white">Cambios a estos términos</h2>
             <p className="mt-3">
               Podemos actualizar estos términos en cualquier momento. Los cambios rigen desde que
               se publican en esta página y no afectan las compras que ya hiciste.
@@ -133,7 +133,7 @@ export default function Page() {
           </div>
 
           <div>
-            <h2 className="text-base font-semibold text-black">Ley aplicable</h2>
+            <h2 className="text-base font-semibold text-white">Ley aplicable</h2>
             <p className="mt-3">
               Estos términos se rigen por las leyes de Chile, incluyendo la Ley N.º 19.496 sobre
               Protección de los Derechos de los Consumidores.

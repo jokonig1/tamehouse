@@ -22,6 +22,9 @@ export default function EmbedBox({
         title={titulo}
         className="h-[260px] w-full rounded-lg"
         allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+        // Sin esto, con el sistema en modo oscuro el navegador pinta de
+        // blanco la parte vacía del reproductor (franja blanca bajo Spotify).
+        style={{ colorScheme: "light" }}
       />
     );
   }

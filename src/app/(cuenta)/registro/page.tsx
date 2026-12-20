@@ -6,7 +6,7 @@ import { useState, type FormEvent } from "react";
 import { supabase } from "@/lib/supabase";
 
 const inputClass =
-  "h-12 w-full rounded-md border border-black/15 bg-white px-4 text-sm text-black placeholder:text-black/40 outline-none focus:border-black/40";
+  "h-12 w-full rounded-md border border-white/15 bg-white/5 px-4 text-sm text-white placeholder:text-white/40 outline-none focus:border-green-500/60";
 
 export default function Page() {
   const router = useRouter();
@@ -70,15 +70,15 @@ export default function Page() {
   }
 
   return (
-    <div className="flex min-h-[calc(100vh-5rem)] items-center justify-center bg-white px-6 py-12 text-black">
+    <div className="flex min-h-[calc(100vh-5rem)] items-center justify-center bg-black px-6 py-12 text-white [color-scheme:dark]">
       <form onSubmit={manejarSubmit} className="w-full max-w-sm">
         <h1 className="text-3xl font-extrabold uppercase tracking-tight">Crear cuenta</h1>
-        <p className="mt-2 text-sm text-zinc-500">
+        <p className="mt-2 text-sm text-white/50">
           Registrate para hacer seguimiento de tus pedidos.
         </p>
 
-        {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
-        {mensaje && <p className="mt-4 text-sm text-zinc-600">{mensaje}</p>}
+        {error && <p className="mt-4 text-sm text-red-400">{error}</p>}
+        {mensaje && <p className="mt-4 text-sm text-white/60">{mensaje}</p>}
 
         <div className="mt-6 flex flex-col gap-3">
           <div className="grid grid-cols-2 gap-3">
@@ -101,16 +101,16 @@ export default function Page() {
               className={inputClass}
             />
           </div>
-          <div className="flex h-12 w-full items-center overflow-hidden rounded-md border border-black/15 bg-white focus-within:border-black/40">
+          <div className="flex h-12 w-full items-center overflow-hidden rounded-md border border-white/15 bg-white/5 focus-within:border-green-500/60">
             <input
               type="tel"
               required
               aria-label="Código de país"
               value={prefijo}
               onChange={(e) => setPrefijo(e.target.value)}
-              className="h-full w-16 shrink-0 border-0 bg-transparent px-3 text-center text-sm text-zinc-400 outline-none"
+              className="h-full w-16 shrink-0 border-0 bg-transparent px-3 text-center text-sm text-white/40 outline-none"
             />
-            <span className="h-5 w-px shrink-0 bg-black/10" />
+            <span className="h-5 w-px shrink-0 bg-white/10" />
             <input
               type="tel"
               required
@@ -118,7 +118,7 @@ export default function Page() {
               maxLength={20}
               value={telefono}
               onChange={(e) => setTelefono(e.target.value)}
-              className="h-full flex-1 border-0 bg-transparent px-3 text-sm text-black placeholder:text-black/40 outline-none"
+              className="h-full flex-1 border-0 bg-transparent px-3 text-sm text-white placeholder:text-white/40 outline-none"
             />
           </div>
           <input
@@ -155,12 +155,12 @@ export default function Page() {
         <button
           type="submit"
           disabled={cargando}
-          className="mt-6 flex h-12 w-full items-center justify-center rounded-md bg-black text-sm font-semibold uppercase tracking-widest text-white transition-colors hover:bg-black/80 disabled:opacity-50"
+          className="mt-6 flex h-12 w-full items-center justify-center rounded-full bg-green-500 text-sm font-bold uppercase tracking-widest text-black transition-colors hover:bg-green-400 disabled:opacity-50 shadow-[0_0_30px_rgba(34,197,94,0.35)]"
         >
           {cargando ? "Creando cuenta..." : "Crear cuenta"}
         </button>
 
-        <p className="mt-4 text-xs leading-relaxed text-zinc-500">
+        <p className="mt-4 text-xs leading-relaxed text-white/50">
           Al crear tu cuenta aceptas los{" "}
           <Link href="/politicas/terminos" target="_blank" className="underline">
             Términos del servicio
@@ -173,9 +173,9 @@ export default function Page() {
           tutor legal.
         </p>
 
-        <p className="mt-6 text-center text-sm text-zinc-500">
+        <p className="mt-6 text-center text-sm text-white/50">
           ¿Ya tenés cuenta?{" "}
-          <Link href="/login" className="font-medium text-black underline">
+          <Link href="/login" className="font-medium text-white underline">
             Ingresa
           </Link>
         </p>

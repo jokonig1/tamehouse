@@ -6,7 +6,7 @@ import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 
 const inputClass =
-  "h-11 w-full rounded-md border border-black/15 bg-white px-4 text-sm text-black placeholder:text-black/40 outline-none focus:border-black/40";
+  "h-11 w-full rounded-md border border-white/15 bg-white/5 px-4 text-sm text-white placeholder:text-white/40 outline-none focus:border-green-500/60";
 
 // Derechos del titular (Ley 21.719 / ISO 27701): acceso y portabilidad
 // ("Descargar mis datos") y supresión ("Eliminar mi cuenta").
@@ -98,13 +98,13 @@ export default function TusDatos({ usuario }: { usuario: User }) {
   }
 
   return (
-    <div className="mt-6 rounded-lg border border-black/10 p-6">
+    <div className="mt-6 rounded-lg border border-white/10 p-6">
       <h2 className="text-sm font-semibold uppercase tracking-widest">Tus datos</h2>
 
-      <p className="mt-3 text-sm text-zinc-600">
+      <p className="mt-3 text-sm text-white/60">
         Descarga una copia de tus datos personales y tus pedidos en un archivo.
       </p>
-      {errorDescarga && <p className="mt-2 text-sm text-red-600">{errorDescarga}</p>}
+      {errorDescarga && <p className="mt-2 text-sm text-red-400">{errorDescarga}</p>}
       <button
         type="button"
         onClick={descargar}
@@ -114,23 +114,23 @@ export default function TusDatos({ usuario }: { usuario: User }) {
         {descargando ? "Preparando..." : "Descargar mis datos"}
       </button>
 
-      <div className="mt-6 border-t border-black/10 pt-4">
+      <div className="mt-6 border-t border-white/10 pt-4">
         {!eliminando ? (
           <button
             type="button"
             onClick={() => setEliminando(true)}
-            className="text-sm font-medium text-red-600 underline hover:opacity-70"
+            className="text-sm font-medium text-red-400 underline hover:opacity-70"
           >
             Eliminar mi cuenta
           </button>
         ) : (
           <form onSubmit={eliminar} className="flex flex-col gap-3">
-            <p className="text-sm text-zinc-600">
+            <p className="text-sm text-white/60">
               Se borrarán tu cuenta y tus datos de perfil. Esto no se puede deshacer. Por ley, los
               datos de tus pedidos se conservan solo para respaldar las ventas y atender garantías,
               sin quedar asociados a una cuenta.
             </p>
-            {errorEliminar && <p className="text-sm text-red-600">{errorEliminar}</p>}
+            {errorEliminar && <p className="text-sm text-red-400">{errorEliminar}</p>}
             <input
               type="password"
               required
@@ -165,7 +165,7 @@ export default function TusDatos({ usuario }: { usuario: User }) {
                   setConfirmacion("");
                   setErrorEliminar(null);
                 }}
-                className="flex h-10 flex-1 items-center justify-center rounded-md border border-black/20 text-sm font-medium text-black hover:border-black/40"
+                className="flex h-10 flex-1 items-center justify-center rounded-md border border-white/20 text-sm font-medium text-white hover:border-green-500/60"
               >
                 Cancelar
               </button>

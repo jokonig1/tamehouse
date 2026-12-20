@@ -18,31 +18,31 @@ export default function Page() {
   );
 
   return (
-    <div className="min-h-[calc(100vh-5rem)] bg-white text-black">
+    <div className="min-h-[calc(100vh-5rem)] bg-black text-white">
       <div className="mx-auto w-full max-w-3xl px-6 py-16">
-        <span className="text-xs font-medium tracking-[0.3em] text-zinc-400 uppercase">
+        <span className="text-xs font-medium tracking-[0.3em] text-green-500 uppercase">
           Políticas
         </span>
         <h1 className="mt-2 text-4xl font-extrabold tracking-tight uppercase sm:text-5xl">
           Política de devoluciones
         </h1>
 
-        <div className="mt-8 flex flex-col gap-8 text-sm leading-relaxed text-zinc-700">
+        <div className="mt-8 flex flex-col gap-8 text-sm leading-relaxed text-white/75">
           <p>
             En Tamehouse queremos que estés conforme con tu compra. Como compraste por internet,
             tienes dos derechos distintos que te da la{" "}
-            <strong className="text-black">Ley N.º 19.496 de Protección de los Derechos de los
+            <strong className="text-white">Ley N.º 19.496 de Protección de los Derechos de los
             Consumidores</strong>: el derecho a retracto y la garantía legal.
           </p>
 
           <div>
-            <h2 className="text-base font-semibold text-black">
+            <h2 className="text-base font-semibold text-white">
               Derecho a retracto: 10 días para arrepentirte
             </h2>
             <p className="mt-3">
               Puedes arrepentirte de tu compra{" "}
-              <strong className="text-black">sin dar ningún motivo</strong> dentro de los{" "}
-              <strong className="text-black">10 días corridos desde que recibes el pedido</strong>
+              <strong className="text-white">sin dar ningún motivo</strong> dentro de los{" "}
+              <strong className="text-white">10 días corridos desde que recibes el pedido</strong>
               . Esto incluye, por ejemplo, que no te haya quedado bien la talla o que el producto
               no sea lo que esperabas.
             </p>
@@ -56,12 +56,12 @@ export default function Page() {
           </div>
 
           <div>
-            <h2 className="text-base font-semibold text-black">
+            <h2 className="text-base font-semibold text-white">
               Garantía legal: 6 meses si el producto tiene una falla
             </h2>
             <p className="mt-3">
               Si el producto tiene una falla o un defecto, tienes{" "}
-              <strong className="text-black">6 meses desde que lo recibiste</strong> para
+              <strong className="text-white">6 meses desde que lo recibiste</strong> para
               elegir entre:
             </p>
             <ul className="mt-3 flex flex-col gap-1.5">
@@ -82,7 +82,7 @@ export default function Page() {
           </div>
 
           <div>
-            <h2 className="text-base font-semibold text-black">¿Cómo lo solicito?</h2>
+            <h2 className="text-base font-semibold text-white">¿Cómo lo solicito?</h2>
             <p className="mt-3">
               Escríbenos a {correo} con tu número de pedido, el producto y si quieres ejercer el
               retracto o la garantía legal (en ese caso, agrega fotos de la falla). Te
@@ -91,7 +91,7 @@ export default function Page() {
           </div>
 
           <div>
-            <h2 className="text-base font-semibold text-black">¿Y si no quedo conforme?</h2>
+            <h2 className="text-base font-semibold text-white">¿Y si no quedo conforme?</h2>
             <p className="mt-3">
               Si no logramos resolver tu caso, puedes presentar un reclamo ante el{" "}
               <a

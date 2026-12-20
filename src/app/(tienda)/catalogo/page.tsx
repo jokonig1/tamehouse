@@ -17,10 +17,12 @@ export default async function Page() {
   const productos = await getProductos();
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-6 py-12">
-      <h1 className="text-2xl font-semibold tracking-tight">Tienda</h1>
-      <div className="mt-6">
-        <TiendaFiltrable productos={productos} />
+    <div className="bg-zinc-950 text-white">
+      <div className="mx-auto w-full max-w-6xl px-6 py-12">
+        <h1 className="text-3xl font-extrabold uppercase tracking-tight">Tienda</h1>
+        <div className="mt-6">
+          <TiendaFiltrable productos={productos} />
+        </div>
       </div>
     </div>
   );

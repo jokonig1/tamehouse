@@ -29,7 +29,7 @@ export default function ProductoGaleria({
         type="button"
         onClick={() => setAmpliada(true)}
         aria-label="Ver imagen en grande"
-        className="w-full max-w-md cursor-zoom-in overflow-hidden rounded-lg bg-zinc-100"
+        className="group w-full max-w-md cursor-zoom-in overflow-hidden rounded-2xl bg-zinc-900 ring-1 ring-white/10 shadow-[0_30px_80px_-30px_rgba(34,197,94,0.45)] transition-all duration-300 hover:ring-green-500/50"
       >
         <Image
           src={imagenes[seleccionada].url}
@@ -37,7 +37,7 @@ export default function ProductoGaleria({
           width={900}
           height={1200}
           sizes="(min-width: 1024px) 448px, 80vw"
-          className="aspect-auto h-auto max-h-[600px] w-full object-contain"
+          className="aspect-auto h-auto max-h-[600px] w-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"
           priority
         />
       </button>
@@ -49,8 +49,8 @@ export default function ProductoGaleria({
               key={imagen.id}
               type="button"
               onClick={() => setSeleccionada(i)}
-              className={`relative h-16 w-14 shrink-0 overflow-hidden rounded-md border transition-colors ${
-                i === seleccionada ? "border-black" : "border-black/10 hover:border-black/30"
+              className={`relative h-16 w-14 shrink-0 overflow-hidden rounded-lg border-2 transition-colors ${
+                i === seleccionada ? "border-green-500" : "border-white/10 hover:border-white/40"
               }`}
             >
               <Image src={urlMiniatura(imagen.url)} alt="" fill sizes="56px" className="object-cover" />

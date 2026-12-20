@@ -11,7 +11,11 @@ const ENLACES = [
   { href: "/mi-cuenta/pedidos", label: "Mis pedidos" },
 ];
 
-export default function MiCuentaLayout({ children }: { children: React.ReactNode }) {
+export default function MiCuentaLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const pathname = usePathname();
   const router = useRouter();
   const [usuario, setUsuario] = useState<User | null>(null);
@@ -40,17 +44,20 @@ export default function MiCuentaLayout({ children }: { children: React.ReactNode
 
   if (cargando) {
     return (
-      <div className="flex min-h-[calc(100vh-5rem)] items-center justify-center bg-white">
-        <p className="text-sm text-zinc-500">Cargando...</p>
+      <div className="flex min-h-[calc(100vh-5rem)] items-center justify-center bg-black [color-scheme:dark]">
+        <p className="text-sm text-white/50">Cargando...</p>
       </div>
     );
   }
 
   if (!usuario) {
     return (
-      <div className="flex min-h-[calc(100vh-5rem)] flex-col items-center justify-center gap-4 bg-white text-black">
-        <p className="text-zinc-500">Tenés que ingresar para ver tu cuenta.</p>
-        <Link href="/login" className="text-sm font-medium underline hover:opacity-70">
+      <div className="flex min-h-[calc(100vh-5rem)] flex-col items-center justify-center gap-4 bg-black text-white [color-scheme:dark]">
+        <p className="text-white/50">Tenés que ingresar para ver tu cuenta.</p>
+        <Link
+          href="/login"
+          className="text-sm font-medium underline hover:opacity-70"
+        >
           Ingresar
         </Link>
       </div>
@@ -58,34 +65,38 @@ export default function MiCuentaLayout({ children }: { children: React.ReactNode
   }
 
   return (
-    <div className="mx-auto flex min-h-[calc(100vh-5rem)] w-full max-w-4xl flex-col gap-10 bg-white px-6 py-16 text-black sm:flex-row">
-      <aside className="shrink-0 sm:w-48">
-        <nav className="flex gap-1 sm:flex-col">
-          {ENLACES.map((enlace) => {
-            const activo = pathname === enlace.href;
-            return (
-              <Link
-                key={enlace.href}
-                href={enlace.href}
-                className={`rounded-md px-3 py-2 text-sm font-medium transition-colors ${
-                  activo ? "bg-black text-white" : "text-zinc-600 hover:bg-black/5"
-                }`}
-              >
-                {enlace.label}
-              </Link>
-            );
-          })}
-          <button
-            type="button"
-            onClick={cerrarSesion}
-            className="rounded-md px-3 py-2 text-left text-sm font-medium text-zinc-500 hover:bg-black/5 sm:mt-4"
-          >
-            Cerrar sesión
-          </button>
-        </nav>
-      </aside>
+    <div className="min-h-[calc(100vh-5rem)] w-full bg-black text-white [color-scheme:dark]">
+      <div className="mx-auto flex w-full max-w-4xl flex-col gap-10 px-6 py-16 sm:flex-row">
+        <aside className="shrink-0 sm:w-48">
+          <nav className="flex gap-1 sm:flex-col">
+            {ENLACES.map((enlace) => {
+              const activo = pathname === enlace.href;
+              return (
+                <Link
+                  key={enlace.href}
+                  href={enlace.href}
+                  className={`rounded-md px-3 py-2 text-sm font-medium transition-colors ${
+                    activo
+                      ? "bg-green-500 text-white shadow-[0_0_30px_rgba(34,197,94,0.35)]"
+                      : "text-white/60 hover:bg-white/10"
+                  }`}
+                >
+                  {enlace.label}
+                </Link>
+              );
+            })}
+            <button
+              type="button"
+              onClick={cerrarSesion}
+              className="rounded-md px-3 py-2 text-left text-sm font-medium text-white/50 hover:bg-white/10 sm:mt-4"
+            >
+              Cerrar sesión
+            </button>
+          </nav>
+        </aside>
 
-      <div className="min-w-0 flex-1">{children}</div>
+        <div className="min-w-0 flex-1">{children}</div>
+      </div>
     </div>
   );
 }
