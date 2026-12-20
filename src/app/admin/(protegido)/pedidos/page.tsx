@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import PedidoRow from "@/components/admin/PedidoRow";
+import DescargarVentasMes from "@/components/admin/DescargarVentasMes";
 import type { EstadoGuia, EstadoPedido, PedidoListado } from "@/lib/types";
 
 type FiltroEstado = "todos" | EstadoPedido;
@@ -205,7 +206,10 @@ export default function PedidosPage() {
         <span className="text-zinc-900 dark:text-zinc-100">Pedidos</span>
       </nav>
 
-      <h1 className="mb-6 text-2xl font-semibold tracking-tight text-zinc-950 dark:text-white">Pedidos</h1>
+      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <h1 className="text-2xl font-semibold tracking-tight text-zinc-950 dark:text-white">Pedidos</h1>
+        <DescargarVentasMes />
+      </div>
 
       {pagadosSinGuia.length > 0 && (
         <div className="mb-6 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200">

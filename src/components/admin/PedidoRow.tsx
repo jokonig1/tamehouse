@@ -14,7 +14,7 @@ function formatoFecha(fechaIso: string) {
   return `${dia}/${mes}/${fecha.getFullYear()}`;
 }
 
-// La boleta se arma como HTML en una ventana nueva del mismo sitio.
+// El comprobante del pedido se arma como HTML en una ventana nueva del mismo sitio.
 // Nombre y dirección los escribe el cliente: sin escaparlos, alguien
 // podría registrarse con un "nombre" que sea código y ejecutarlo en la
 // sesión del admin al imprimir (XSS). Por eso todo texto que venga de
@@ -244,7 +244,7 @@ export default function PedidoRow({ pedido }: PedidoRowProps) {
     ventana.print();
   }
 
-  function imprimirBoleta() {
+  function imprimirComprobante() {
     const ventana = window.open("", "_blank", "width=420,height=640");
     if (!ventana) return;
 
@@ -266,7 +266,7 @@ export default function PedidoRow({ pedido }: PedidoRowProps) {
     ventana.document.write(`
       <html>
         <head>
-          <title>Boleta ${pedido.id.slice(0, 8).toUpperCase()}</title>
+          <title>Comprobante ${pedido.id.slice(0, 8).toUpperCase()}</title>
           <style>
             body { font-family: Arial, Helvetica, sans-serif; padding: 24px; color: #111; }
             h1 { font-size: 16px; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
@@ -274,6 +274,7 @@ export default function PedidoRow({ pedido }: PedidoRowProps) {
             .total { font-weight: bold; font-size: 15px; margin-top: 12px; text-align: right; }
             .direccion { margin-top: 20px; font-size: 13px; }
             .etiqueta { text-transform: uppercase; letter-spacing: 0.05em; color: #777; font-size: 11px; }
+            .nota { margin-top: 24px; font-size: 11px; color: #777; }
           </style>
         </head>
         <body>
@@ -287,6 +288,7 @@ export default function PedidoRow({ pedido }: PedidoRowProps) {
 
           <table>${filasItems}</table>
           <p class="total">Total: ${formatoPrecio.format(pedido.total)}</p>
+          <p class="nota">Comprobante interno del pedido. No es un documento tributario.</p>
         </body>
       </html>
     `);
@@ -438,11 +440,11 @@ export default function PedidoRow({ pedido }: PedidoRowProps) {
               <div className="flex gap-2">
                 <button
                   type="button"
-                  onClick={imprimirBoleta}
+                  onClick={imprimirComprobante}
                   disabled={cargandoItems}
                   className="w-fit rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-900 transition-colors hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-600 dark:bg-transparent dark:text-white dark:hover:bg-white/10"
                 >
-                  Imprimir boleta
+                  Imprimir comprobante
                 </button>
 
                 <button
