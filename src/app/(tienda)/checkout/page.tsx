@@ -4,7 +4,8 @@ import Image from "next/image";
 import { urlMiniatura } from "@/lib/miniatura";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { useCart } from "@/lib/cart";
+import { useCart, useRevisionCarrito } from "@/lib/cart";
+import AvisosCarrito from "@/components/AvisosCarrito";
 import { supabase } from "@/lib/supabase";
 import { REGIONES_CHILE } from "@/lib/shipping/comunas";
 
@@ -50,6 +51,9 @@ const inputClass =
 
 export default function Page() {
   const { items, subtotal, clearCart } = useCart();
+  // Al abrir el checkout se corrigen precios y stock con los de la base,
+  // para que el pedido no se rechace por una oferta que ya terminó.
+  const avisosCarrito = useRevisionCarrito();
 
   // Cotizar el envío y pagar requieren sesión: se avisa arriba, antes
   // de que la persona llene toda la dirección. null = todavía revisando.
@@ -359,6 +363,9 @@ export default function Page() {
   if (items.length === 0 && !pedidoPendienteId) {
     return (
       <div className="flex min-h-[calc(100vh-5rem)] flex-col items-center justify-center gap-4 bg-white text-black">
+        <div className="w-full max-w-md px-6">
+          <AvisosCarrito avisos={avisosCarrito} />
+        </div>
         <p className="text-black/60">Tu carrito está vacío.</p>
         <Link href="/" className="text-sm font-medium underline hover:opacity-70">
           Ir a la tienda
@@ -371,6 +378,7 @@ export default function Page() {
     <div className="grid min-h-[calc(100vh-5rem)] w-full bg-white text-black lg:grid-cols-2">
       <div className="border-b border-black/10 px-6 py-10 sm:px-12 lg:border-b-0 lg:border-r">
         <div className="mx-auto flex max-w-md flex-col gap-8">
+          <AvisosCarrito avisos={avisosCarrito} />
           {sesionIniciada === false && (
             <div className="rounded-md border border-black/15 bg-zinc-50 p-4 text-sm">
               <p className="font-medium">Inicia sesión para cotizar el envío y pagar.</p>

@@ -4,7 +4,8 @@ import Image from "next/image";
 import { urlMiniatura } from "@/lib/miniatura";
 import Link from "next/link";
 import { useState } from "react";
-import { useCart } from "@/lib/cart";
+import { useCart, useRevisionCarrito } from "@/lib/cart";
+import AvisosCarrito from "@/components/AvisosCarrito";
 
 const formatoPrecio = new Intl.NumberFormat("es-CL", {
   style: "currency",
@@ -13,6 +14,7 @@ const formatoPrecio = new Intl.NumberFormat("es-CL", {
 
 export default function Page() {
   const { items, removeItem, updateCantidad, subtotal } = useCart();
+  const avisosCarrito = useRevisionCarrito();
   const [avisoStockId, setAvisoStockId] = useState<string | null>(null);
 
   function sumar(id: string, cantidad: number, stockMaximo: number | null) {
@@ -27,6 +29,9 @@ export default function Page() {
   if (items.length === 0) {
     return (
       <div className="flex min-h-[calc(100vh-5rem)] flex-col items-center justify-center gap-4 bg-white text-black">
+        <div className="w-full max-w-md px-6">
+          <AvisosCarrito avisos={avisosCarrito} />
+        </div>
         <p className="text-zinc-500">Tu carrito está vacío.</p>
         <Link href="/" className="text-sm font-medium underline hover:opacity-70">
           Ir a la tienda
@@ -44,6 +49,12 @@ export default function Page() {
         <h1 className="mt-2 text-5xl font-extrabold uppercase tracking-tight sm:text-6xl">
           Carrito
         </h1>
+
+        {avisosCarrito.length > 0 && (
+          <div className="mt-8">
+            <AvisosCarrito avisos={avisosCarrito} />
+          </div>
+        )}
 
         <div className="mt-12 grid grid-cols-1 gap-12 lg:grid-cols-[1fr_360px]">
           <ul className="divide-y divide-black/10">
