@@ -127,10 +127,10 @@ export default function DescuentosPage() {
         <span className="text-zinc-900 dark:text-zinc-100">Descuentos</span>
       </nav>
 
-      <h1 className="mb-6 text-3xl font-bold tracking-tight">Descuentos</h1>
+      <h1 className="mb-6 text-2xl font-semibold tracking-tight text-zinc-950 dark:text-white">Descuentos</h1>
 
       <form onSubmit={crearCodigo} className={`${tarjetaClase} mb-6 space-y-4`}>
-        <h2 className="text-sm font-semibold uppercase tracking-widest text-zinc-900 dark:text-zinc-100">
+        <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
           Nuevo código
         </h2>
 
@@ -218,7 +218,7 @@ export default function DescuentosPage() {
           </div>
         </div>
 
-        <label className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-zinc-700 dark:text-zinc-300">
+        <label className="flex items-center gap-2 text-xs font-semibold text-zinc-700 dark:text-zinc-300">
           <input
             type="checkbox"
             checked={permiteConOferta}
@@ -234,7 +234,7 @@ export default function DescuentosPage() {
         <button
           type="submit"
           disabled={guardando}
-          className="rounded-full bg-blue-600 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-white hover:opacity-80 disabled:opacity-50"
+          className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200 disabled:opacity-50"
         >
           {guardando ? "Creando..." : "Crear código"}
         </button>
@@ -244,8 +244,8 @@ export default function DescuentosPage() {
       {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
 
       {!cargando && !error && (
-        <div className="overflow-hidden rounded-xl border border-black/8 dark:border-white/[.145]">
-          <div className="hidden grid-cols-[1fr_1fr_1fr_1fr_1fr_6rem] gap-4 bg-zinc-50 px-4 py-3 text-left text-xs font-medium uppercase tracking-widest text-zinc-600 dark:bg-zinc-900 dark:text-zinc-400 sm:grid">
+        <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-white/[.145] dark:bg-zinc-900">
+          <div className="hidden grid-cols-[1fr_1fr_1fr_1fr_1fr_6rem] gap-4 bg-zinc-50 px-4 py-3 text-left text-xs font-medium text-zinc-600 dark:bg-zinc-900 dark:text-zinc-400 sm:grid">
             <span>Código</span>
             <span>Valor</span>
             <span>Usos</span>
@@ -255,7 +255,7 @@ export default function DescuentosPage() {
           </div>
 
           {codigos.length === 0 && (
-            <p className="border-t border-black/8 p-4 text-sm text-zinc-600 dark:border-white/[.145] dark:text-zinc-400">
+            <p className="border-t border-zinc-200 p-4 text-sm text-zinc-600 dark:border-white/[.145] dark:text-zinc-400">
               No hay códigos creados todavía.
             </p>
           )}

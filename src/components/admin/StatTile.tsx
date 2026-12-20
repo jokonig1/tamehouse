@@ -26,15 +26,15 @@ export default function StatTile({
 }: StatTileProps) {
   return (
     <div
-      className={`relative overflow-hidden rounded-xl p-4 ${
+      className={`relative overflow-hidden rounded-xl p-5 ${
         destacado
-          ? "bg-zinc-900 dark:bg-black"
-          : "border border-black/8 dark:border-white/[.145]"
+          ? "bg-black text-white"
+          : "border border-zinc-200 bg-white dark:border-white/[.145] dark:bg-zinc-900"
       }`}
     >
       {icono && (
         <div
-          className={`absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-lg ${
+          className={`absolute right-5 top-5 flex h-8 w-8 items-center justify-center rounded-lg ${
             destacado ? "bg-white/10 text-white" : `${color ?? "bg-black/5 dark:bg-white/10"} text-white`
           }`}
         >
@@ -43,14 +43,14 @@ export default function StatTile({
       )}
 
       <p
-        className={`max-w-[70%] text-xs font-medium uppercase tracking-widest ${
-          destacado ? "text-zinc-400" : "text-zinc-600 dark:text-zinc-400"
+        className={`max-w-[70%] text-sm font-medium ${
+          destacado ? "text-white/60" : "text-zinc-500 dark:text-zinc-400"
         }`}
       >
         {label}
       </p>
       <p
-        className={`mt-2 text-3xl font-semibold ${
+        className={`mt-3 text-3xl font-semibold tabular-nums tracking-tight ${
           alerta
             ? "text-[#d03b3b] dark:text-[#e66767]"
             : destacado
@@ -62,7 +62,7 @@ export default function StatTile({
       </p>
       {delta && (
         <p
-          className={`mt-1 text-xs font-medium ${
+          className={`mt-1.5 text-sm font-medium ${
             delta.esBueno
               ? destacado
                 ? "text-[#0ca30c]"

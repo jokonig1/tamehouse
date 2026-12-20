@@ -127,7 +127,7 @@ export default function ShowRow({ show, onEliminar, onActualizado }: ShowRowProp
 
   if (editando) {
     return (
-      <div className="space-y-4 border-t border-black/8 bg-zinc-50 p-4 dark:border-white/[.145] dark:bg-zinc-900">
+      <div className="space-y-4 border-t border-zinc-200 bg-zinc-50 p-4 dark:border-white/[.145] dark:bg-zinc-900">
         {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
 
         <div className="grid grid-cols-1 gap-6 md:grid-cols-[8rem_1fr]">
@@ -234,7 +234,7 @@ export default function ShowRow({ show, onEliminar, onActualizado }: ShowRowProp
             type="button"
             onClick={guardar}
             disabled={guardando || subiendoImagen}
-            className="rounded-full bg-blue-600 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-white hover:opacity-80 disabled:opacity-50"
+            className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200 disabled:opacity-50"
           >
             {guardando ? "Guardando..." : "Guardar"}
           </button>
@@ -242,7 +242,7 @@ export default function ShowRow({ show, onEliminar, onActualizado }: ShowRowProp
             type="button"
             onClick={cancelar}
             disabled={guardando}
-            className="rounded-full border border-black/8 px-4 py-2 text-xs font-semibold uppercase tracking-widest hover:opacity-70 disabled:opacity-50 dark:border-white/[.145]"
+            className="rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium transition-colors hover:bg-zinc-50 dark:bg-transparent disabled:opacity-50 dark:border-white/[.145]"
           >
             Cancelar
           </button>
@@ -252,7 +252,7 @@ export default function ShowRow({ show, onEliminar, onActualizado }: ShowRowProp
   }
 
   return (
-    <div className="border-t border-black/8 px-4 py-4 text-sm dark:border-white/[.145]">
+    <div className="border-t border-zinc-200 px-4 py-4 text-sm dark:border-white/[.145]">
       {/* Tarjeta apilada (mobile) -- nunca scroll horizontal */}
       <div className="flex gap-3 sm:hidden">
         <MiniAfiche url={show.imagen_url} />
@@ -320,7 +320,7 @@ function MiniAfiche({ url }: { url: string | null | undefined }) {
       {url ? (
         <Image src={url} alt="" fill className="object-cover" />
       ) : (
-        <div className="flex h-full w-full items-center justify-center text-[9px] font-medium uppercase tracking-widest text-zinc-400 dark:text-zinc-600">
+        <div className="flex h-full w-full items-center justify-center text-[9px] font-medium text-zinc-400 dark:text-zinc-600">
           Sin foto
         </div>
       )}

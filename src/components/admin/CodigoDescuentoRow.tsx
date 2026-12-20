@@ -51,7 +51,7 @@ export default function CodigoDescuentoRow({
   const vigenciaTexto = codigo.vigente_hasta ? formatoFecha(codigo.vigente_hasta) : "Sin vencimiento";
 
   return (
-    <div className="border-t border-black/8 px-4 py-4 text-sm dark:border-white/[.145]">
+    <div className="border-t border-zinc-200 px-4 py-4 text-sm dark:border-white/[.145]">
       {/* Tarjeta apilada (mobile) -- nunca scroll horizontal */}
       <div className="flex flex-col gap-1.5 sm:hidden">
         <div className="flex items-center justify-between gap-2">
@@ -137,7 +137,7 @@ function BadgeEstado({
     <button
       type="button"
       onClick={onClick}
-      className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold uppercase tracking-widest ${
+      className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${
         codigo.activo && !vencido && !agotado
           ? "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-400"
           : "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400"

@@ -298,7 +298,7 @@ export default function PedidoRow({ pedido }: PedidoRowProps) {
   const estadoInfo = ESTADOS.find((e) => e.valor === estado) ?? ESTADOS[0];
 
   return (
-    <div className="border-t border-black/8 dark:border-white/[.145]">
+    <div className="border-t border-zinc-200 dark:border-white/[.145]">
       <div
         role="button"
         tabIndex={0}
@@ -337,7 +337,7 @@ export default function PedidoRow({ pedido }: PedidoRowProps) {
                 value={estado}
                 disabled={guardandoEstado}
                 onChange={(e) => actualizarEstado(e.target.value as EstadoPedido)}
-                className="cursor-pointer appearance-none border-none bg-transparent p-0 text-xs font-semibold uppercase tracking-widest outline-none disabled:cursor-wait"
+                className="cursor-pointer appearance-none border-none bg-transparent p-0 text-xs font-semibold outline-none disabled:cursor-wait"
               >
                 {ESTADOS.map((e) => (
                   <option key={e.valor} value={e.valor} className="text-black">
@@ -372,7 +372,7 @@ export default function PedidoRow({ pedido }: PedidoRowProps) {
               value={estado}
               disabled={guardandoEstado}
               onChange={(e) => actualizarEstado(e.target.value as EstadoPedido)}
-              className="cursor-pointer appearance-none border-none bg-transparent p-0 text-xs font-semibold uppercase tracking-widest outline-none disabled:cursor-wait"
+              className="cursor-pointer appearance-none border-none bg-transparent p-0 text-xs font-semibold outline-none disabled:cursor-wait"
             >
               {ESTADOS.map((e) => (
                 <option key={e.valor} value={e.valor} className="text-black">
@@ -386,7 +386,7 @@ export default function PedidoRow({ pedido }: PedidoRowProps) {
       </div>
 
       {expandido && (
-        <div className="border-t border-black/8 bg-zinc-50 p-4 dark:border-white/[.145] dark:bg-zinc-900">
+        <div className="border-t border-zinc-200 bg-zinc-50 p-4 dark:border-white/[.145] dark:bg-zinc-900">
           <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
             <div className="flex flex-col gap-4">
               <div>
@@ -412,7 +412,7 @@ export default function PedidoRow({ pedido }: PedidoRowProps) {
                       {items.map((item) => (
                         <tr
                           key={item.id}
-                          className="border-t border-black/8 dark:border-white/[.145]"
+                          className="border-t border-zinc-200 dark:border-white/[.145]"
                         >
                           <td className="py-2 pr-2">
                             {item.productoNombre}
@@ -440,7 +440,7 @@ export default function PedidoRow({ pedido }: PedidoRowProps) {
                   type="button"
                   onClick={imprimirBoleta}
                   disabled={cargandoItems}
-                  className="w-fit bg-black px-4 py-2 text-xs font-semibold uppercase tracking-widest text-white hover:opacity-70 disabled:opacity-50 dark:bg-white dark:text-black"
+                  className="w-fit rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-900 transition-colors hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-600 dark:bg-transparent dark:text-white dark:hover:bg-white/10"
                 >
                   Imprimir boleta
                 </button>
@@ -449,7 +449,7 @@ export default function PedidoRow({ pedido }: PedidoRowProps) {
                   type="button"
                   onClick={imprimirEtiqueta}
                   disabled={cargandoEtiqueta || !(pedido.numero_seguimiento || etiquetaUrl)}
-                  className="w-fit border border-black px-4 py-2 text-xs font-semibold uppercase tracking-widest text-black hover:bg-black/5 disabled:opacity-50 dark:border-white dark:text-white dark:hover:bg-white/10"
+                  className="w-fit rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-900 transition-colors hover:bg-zinc-50 dark:bg-transparent disabled:opacity-50 dark:border-white dark:text-white dark:hover:bg-white/10"
                 >
                   {cargandoEtiqueta ? "Cargando..." : "Imprimir etiqueta"}
                 </button>
@@ -476,7 +476,7 @@ export default function PedidoRow({ pedido }: PedidoRowProps) {
                   type="button"
                   onClick={generarGuia}
                   disabled={generandoEnvio || cargandoItems || items.length === 0}
-                  className="w-fit bg-black px-4 py-2 text-xs font-semibold uppercase tracking-widest text-white hover:opacity-70 disabled:opacity-50 dark:bg-white dark:text-black"
+                  className="w-fit rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-700 disabled:opacity-50 dark:bg-white dark:text-black"
                 >
                   {generandoEnvio
                     ? "Generando..."

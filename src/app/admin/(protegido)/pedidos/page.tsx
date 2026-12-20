@@ -205,10 +205,10 @@ export default function PedidosPage() {
         <span className="text-zinc-900 dark:text-zinc-100">Pedidos</span>
       </nav>
 
-      <h1 className="mb-6 text-3xl font-bold tracking-tight">Pedidos</h1>
+      <h1 className="mb-6 text-2xl font-semibold tracking-tight text-zinc-950 dark:text-white">Pedidos</h1>
 
       {pagadosSinGuia.length > 0 && (
-        <div className="mb-6 rounded-md border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200">
+        <div className="mb-6 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200">
           <p className="font-semibold">
             {pagadosSinGuia.length === 1
               ? "Hay 1 pedido pagado sin guía de envío."
@@ -240,37 +240,37 @@ export default function PedidosPage() {
           {
             label: "Pedidos este mes",
             valor: resumen.totalesEsteMes.toString(),
-            card: "border border-black/8 dark:border-white/[.145]",
-            etiqueta: "text-zinc-600 dark:text-zinc-400",
+            card: "border border-zinc-200 bg-white dark:border-white/[.145] dark:bg-zinc-900",
+            etiqueta: "text-zinc-500 dark:text-zinc-400",
             numero: "",
           },
           {
             label: "Pedidos nuevos",
             valor: resumen.nuevos.toString(),
-            card: "border border-black/8 dark:border-white/[.145]",
-            etiqueta: "text-zinc-600 dark:text-zinc-400",
+            card: "border border-zinc-200 bg-white dark:border-white/[.145] dark:bg-zinc-900",
+            etiqueta: "text-zinc-500 dark:text-zinc-400",
             numero: "text-yellow-700 dark:text-yellow-400",
           },
           {
             label: "Pedidos empacados",
             valor: resumen.empacados.toString(),
-            card: "border border-black/8 dark:border-white/[.145]",
-            etiqueta: "text-zinc-600 dark:text-zinc-400",
+            card: "border border-zinc-200 bg-white dark:border-white/[.145] dark:bg-zinc-900",
+            etiqueta: "text-zinc-500 dark:text-zinc-400",
             numero: "text-purple-700 dark:text-purple-400",
           },
           {
             label: "Ingresos este mes",
             valor: formatoPrecio.format(resumen.ingresosEsteMes),
-            card: "border border-black/8 dark:border-white/[.145]",
-            etiqueta: "text-zinc-600 dark:text-zinc-400",
+            card: "border border-zinc-200 bg-white dark:border-white/[.145] dark:bg-zinc-900",
+            etiqueta: "text-zinc-500 dark:text-zinc-400",
             numero: "text-green-700 dark:text-green-400",
           },
         ].map((tarjeta) => (
-          <div key={tarjeta.label} className={`rounded-xl p-4 ${tarjeta.card}`}>
-            <p className={`text-xs font-medium uppercase tracking-widest ${tarjeta.etiqueta}`}>
+          <div key={tarjeta.label} className={`rounded-xl p-5 ${tarjeta.card}`}>
+            <p className={`text-sm font-medium ${tarjeta.etiqueta}`}>
               {tarjeta.label}
             </p>
-            <p className={`mt-2 text-center text-3xl font-bold tracking-tight ${tarjeta.numero}`}>
+            <p className={`mt-3 text-3xl font-semibold tabular-nums tracking-tight ${tarjeta.numero}`}>
               {tarjeta.valor}
             </p>
           </div>
@@ -286,10 +286,10 @@ export default function PedidosPage() {
                 key={pestana.valor}
                 type="button"
                 onClick={() => setFiltroEstado(pestana.valor)}
-                className={`rounded-full border px-3 py-1.5 text-xs font-medium uppercase tracking-widest ${
+                className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ${
                   activa
-                    ? "border-blue-600 bg-blue-600 text-white"
-                    : "border-black/8 hover:opacity-70 dark:border-white/[.145]"
+                    ? "border-zinc-900 bg-zinc-900 text-white dark:border-white dark:bg-white dark:text-zinc-900"
+                    : "border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300 hover:text-zinc-900 dark:border-white/[.145] dark:bg-transparent dark:text-zinc-400"
                 }`}
               >
                 {pestana.label} {conteosPorEstado[pestana.valor]}
@@ -316,7 +316,7 @@ export default function PedidosPage() {
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
               placeholder="Buscar por cliente o ID de pedido..."
-              className="w-full rounded-full border border-zinc-300 bg-transparent py-2 pr-3 pl-9 text-sm text-zinc-900 outline-none focus:border-blue-600 dark:border-zinc-700 dark:text-zinc-100 dark:focus:border-blue-400"
+              className="w-full rounded-full rounded-lg border border-zinc-300 bg-white dark:bg-zinc-900 py-2 pr-3 pl-9 text-sm text-zinc-900 outline-none focus:border-zinc-900 focus:ring-2 focus:ring-zinc-900/10 dark:border-zinc-700 dark:text-zinc-100 dark:focus:border-white"
             />
           </div>
         </div>
@@ -326,8 +326,8 @@ export default function PedidosPage() {
       {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
 
       {!cargando && !error && (
-        <div className="overflow-hidden rounded-xl border border-black/8 dark:border-white/[.145]">
-          <div className="hidden grid-cols-[1.5rem_1fr_1fr_1fr_0.7fr_1fr_1fr] gap-6 bg-zinc-50 px-4 py-3 text-left text-xs font-medium uppercase tracking-widest text-zinc-600 dark:bg-zinc-900 dark:text-zinc-400 sm:grid">
+        <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-white/[.145] dark:bg-zinc-900">
+          <div className="hidden grid-cols-[1.5rem_1fr_1fr_1fr_0.7fr_1fr_1fr] gap-6 bg-zinc-50 px-4 py-3 text-left text-xs font-medium text-zinc-600 dark:bg-zinc-900 dark:text-zinc-400 sm:grid">
             <span></span>
             <span>Pedido</span>
             <span>Cliente</span>
@@ -338,13 +338,13 @@ export default function PedidosPage() {
           </div>
 
           {pedidos.length === 0 && (
-            <p className="border-t border-black/8 p-4 text-sm text-zinc-600 dark:border-white/[.145] dark:text-zinc-400">
+            <p className="border-t border-zinc-200 p-4 text-sm text-zinc-600 dark:border-white/[.145] dark:text-zinc-400">
               No hay pedidos todavía.
             </p>
           )}
 
           {pedidos.length > 0 && pedidosFiltrados.length === 0 && (
-            <p className="border-t border-black/8 p-4 text-sm text-zinc-600 dark:border-white/[.145] dark:text-zinc-400">
+            <p className="border-t border-zinc-200 p-4 text-sm text-zinc-600 dark:border-white/[.145] dark:text-zinc-400">
               Ningún pedido coincide con el filtro.
             </p>
           )}
@@ -354,7 +354,7 @@ export default function PedidosPage() {
           ))}
 
           {pedidosFiltrados.length > 0 && (
-            <div className="flex items-center justify-between border-t border-black/8 px-4 py-3 text-xs text-zinc-600 dark:border-white/[.145] dark:text-zinc-400">
+            <div className="flex items-center justify-between border-t border-zinc-200 px-4 py-3 text-xs text-zinc-600 dark:border-white/[.145] dark:text-zinc-400">
               <span>
                 {(paginaSegura - 1) * POR_PAGINA + 1}-
                 {Math.min(paginaSegura * POR_PAGINA, pedidosFiltrados.length)} de{" "}
@@ -365,7 +365,7 @@ export default function PedidosPage() {
                   type="button"
                   onClick={() => setPagina((p) => Math.max(1, p - 1))}
                   disabled={paginaSegura === 1}
-                  className="font-semibold uppercase tracking-widest hover:opacity-70 disabled:opacity-30"
+                  className="font-semibold hover:opacity-70 disabled:opacity-30"
                 >
                   ← Anterior
                 </button>
@@ -376,7 +376,7 @@ export default function PedidosPage() {
                   type="button"
                   onClick={() => setPagina((p) => Math.min(totalPaginas, p + 1))}
                   disabled={paginaSegura === totalPaginas}
-                  className="font-semibold uppercase tracking-widest hover:opacity-70 disabled:opacity-30"
+                  className="font-semibold hover:opacity-70 disabled:opacity-30"
                 >
                   Siguiente →
                 </button>

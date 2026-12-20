@@ -47,14 +47,14 @@ function IconoOrden({ activo, ascendente }: { activo: boolean; ascendente: boole
       <svg
         viewBox="0 0 24 24"
         fill="currentColor"
-        className={`h-2 w-2.5 ${activo && ascendente ? "text-blue-600 dark:text-blue-400" : "text-zinc-400"}`}
+        className={`h-2 w-2.5 ${activo && ascendente ? "text-zinc-900 dark:text-white" : "text-zinc-400"}`}
       >
         <path d="M12 6l6 8H6l6-8Z" />
       </svg>
       <svg
         viewBox="0 0 24 24"
         fill="currentColor"
-        className={`-mt-0.5 h-2 w-2.5 ${activo && !ascendente ? "text-blue-600 dark:text-blue-400" : "text-zinc-400"}`}
+        className={`-mt-0.5 h-2 w-2.5 ${activo && !ascendente ? "text-zinc-900 dark:text-white" : "text-zinc-400"}`}
       >
         <path d="M12 18l-6-8h12l-6 8Z" />
       </svg>
@@ -264,7 +264,7 @@ export default function ProductosPage() {
         <span className="text-zinc-900 dark:text-zinc-100">Productos</span>
       </nav>
 
-      <h1 className="mb-6 text-3xl font-bold tracking-tight">Productos</h1>
+      <h1 className="mb-6 text-2xl font-semibold tracking-tight text-zinc-950 dark:text-white">Productos</h1>
 
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-wrap items-end gap-4">
@@ -318,7 +318,7 @@ export default function ProductosPage() {
                 value={busqueda}
                 onChange={(e) => setBusqueda(e.target.value)}
                 placeholder="Buscar producto..."
-                className="w-full rounded-full border border-zinc-300 bg-transparent py-2 pr-3 pl-9 text-sm text-zinc-900 outline-none focus:border-blue-600 dark:border-zinc-700 dark:text-zinc-100 dark:focus:border-blue-400"
+                className="w-full rounded-full rounded-lg border border-zinc-300 bg-white dark:bg-zinc-900 py-2 pr-3 pl-9 text-sm text-zinc-900 outline-none focus:border-zinc-900 focus:ring-2 focus:ring-zinc-900/10 dark:border-zinc-700 dark:text-zinc-100 dark:focus:border-white"
               />
             </div>
           </div>
@@ -327,7 +327,7 @@ export default function ProductosPage() {
         <div className="flex items-center gap-3">
           <Link
             href="/admin/productos/nuevo"
-            className="flex items-center gap-2 rounded-full bg-blue-600 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-white hover:opacity-80"
+            className="flex items-center gap-2 rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
           >
             Nuevo producto
             <span aria-hidden="true" className="text-sm leading-none">
@@ -338,20 +338,20 @@ export default function ProductosPage() {
       </div>
 
       {seleccionados.size > 0 && (
-        <div className="mb-4 flex items-center justify-between border border-blue-600 bg-blue-50 px-4 py-2.5 text-sm dark:border-blue-400 dark:bg-blue-900/20">
+        <div className="mb-4 flex items-center justify-between rounded-lg border border-zinc-300 bg-zinc-100 px-4 py-2.5 text-sm dark:border-zinc-600 dark:bg-zinc-900/20">
           <span>{seleccionados.size} producto(s) seleccionado(s)</span>
           <div className="flex items-center gap-4">
             <button
               type="button"
               onClick={ocultarSeleccionados}
-              className="text-xs font-semibold uppercase tracking-widest hover:opacity-70"
+              className="text-xs font-semibold hover:opacity-70"
             >
               Ocultar de la tienda
             </button>
             <button
               type="button"
               onClick={eliminarSeleccionados}
-              className="text-xs font-semibold uppercase tracking-widest text-red-600 hover:opacity-70 dark:text-red-400"
+              className="text-xs font-semibold text-red-600 hover:opacity-70 dark:text-red-400"
             >
               Eliminar seleccionados
             </button>
@@ -363,24 +363,24 @@ export default function ProductosPage() {
       {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
 
       {!cargando && !error && (
-        <div className="overflow-hidden rounded-xl border border-black/8 dark:border-white/[.145]">
-          <div className="flex items-center gap-2 border-b border-black/8 bg-zinc-50 px-4 py-3 text-xs font-medium uppercase tracking-widest text-zinc-600 dark:border-white/[.145] dark:bg-zinc-900 dark:text-zinc-400 sm:hidden">
+        <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-white/[.145] dark:bg-zinc-900">
+          <div className="flex items-center gap-2 border-b border-zinc-200 bg-zinc-50 px-4 py-3 text-xs font-medium text-zinc-600 dark:border-white/[.145] dark:bg-zinc-900 dark:text-zinc-400 sm:hidden">
             <input
               type="checkbox"
               checked={todosEnPaginaSeleccionados}
               onChange={alternarSeleccionTodos}
-              className="accent-blue-600"
+              className="accent-zinc-900"
               aria-label="Seleccionar todos"
             />
             <span>Seleccionar todos</span>
           </div>
 
-          <div className="hidden grid-cols-[1.5rem_1.5rem_2fr_1fr_1fr_1fr_7rem_6rem] items-center gap-6 bg-zinc-50 px-4 py-3 text-left text-xs font-medium uppercase tracking-widest text-zinc-600 dark:bg-zinc-900 dark:text-zinc-400 sm:grid">
+          <div className="hidden grid-cols-[1.5rem_1.5rem_2fr_1fr_1fr_1fr_7rem_6rem] items-center gap-6 bg-zinc-50 px-4 py-3 text-left text-xs font-medium text-zinc-600 dark:bg-zinc-900 dark:text-zinc-400 sm:grid">
             <input
               type="checkbox"
               checked={todosEnPaginaSeleccionados}
               onChange={alternarSeleccionTodos}
-              className="accent-blue-600"
+              className="accent-zinc-900"
               aria-label="Seleccionar todos"
             />
             <span></span>
@@ -428,13 +428,13 @@ export default function ProductosPage() {
           </div>
 
           {productos.length === 0 && (
-            <p className="border-t border-black/8 p-4 text-sm text-zinc-600 dark:border-white/[.145] dark:text-zinc-400">
+            <p className="border-t border-zinc-200 p-4 text-sm text-zinc-600 dark:border-white/[.145] dark:text-zinc-400">
               No hay productos todavía.
             </p>
           )}
 
           {productos.length > 0 && productosFiltrados.length === 0 && (
-            <p className="border-t border-black/8 p-4 text-sm text-zinc-600 dark:border-white/[.145] dark:text-zinc-400">
+            <p className="border-t border-zinc-200 p-4 text-sm text-zinc-600 dark:border-white/[.145] dark:text-zinc-400">
               Ningún producto coincide con los filtros.
             </p>
           )}
@@ -450,7 +450,7 @@ export default function ProductosPage() {
           ))}
 
           {productosFiltrados.length > 0 && (
-            <div className="flex items-center justify-between border-t border-black/8 px-4 py-3 text-xs text-zinc-600 dark:border-white/[.145] dark:text-zinc-400">
+            <div className="flex items-center justify-between border-t border-zinc-200 px-4 py-3 text-xs text-zinc-600 dark:border-white/[.145] dark:text-zinc-400">
               <span>
                 {(paginaSegura - 1) * POR_PAGINA + 1}-
                 {Math.min(paginaSegura * POR_PAGINA, productosFiltrados.length)} de{" "}
@@ -461,7 +461,7 @@ export default function ProductosPage() {
                   type="button"
                   onClick={() => setPagina((p) => Math.max(1, p - 1))}
                   disabled={paginaSegura === 1}
-                  className="font-semibold uppercase tracking-widest hover:opacity-70 disabled:opacity-30"
+                  className="font-semibold hover:opacity-70 disabled:opacity-30"
                 >
                   ← Anterior
                 </button>
@@ -472,7 +472,7 @@ export default function ProductosPage() {
                   type="button"
                   onClick={() => setPagina((p) => Math.min(totalPaginas, p + 1))}
                   disabled={paginaSegura === totalPaginas}
-                  className="font-semibold uppercase tracking-widest hover:opacity-70 disabled:opacity-30"
+                  className="font-semibold hover:opacity-70 disabled:opacity-30"
                 >
                   Siguiente →
                 </button>
