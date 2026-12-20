@@ -71,6 +71,18 @@ export default function Page() {
   const [cargandoSucursales, setCargandoSucursales] = useState(false);
   const [errorSucursales, setErrorSucursales] = useState<string | null>(null);
 
+  // "Retiro en sucursal" solo se ofrece si hay al menos una sucursal
+  // activa cargada en sucursales_chilexpress (lectura pública por RLS).
+  // Mientras se revisa, o si la tabla está vacía, solo hay domicilio.
+  const [hayRetiro, setHayRetiro] = useState(false);
+  useEffect(() => {
+    supabase
+      .from("sucursales_chilexpress")
+      .select("id", { count: "exact", head: true })
+      .eq("activa", true)
+      .then(({ count, error }) => setHayRetiro(!error && (count ?? 0) > 0));
+  }, []);
+
   // Al elegir retiro en sucursal, se cargan las sucursales de la comuna.
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- al cambiar comuna o modalidad la sucursal elegida ya no vale
@@ -412,33 +424,38 @@ export default function Page() {
             <h2 className="text-lg font-semibold">Entrega</h2>
 
             <div className="mt-3 flex flex-col gap-3">
-              <div className="grid grid-cols-2 gap-3">
-                {(
-                  [
-                    { valor: "domicilio", titulo: "Despacho a domicilio", detalle: "Chilexpress te lo lleva a tu casa" },
-                    { valor: "sucursal", titulo: "Retiro en sucursal", detalle: "Lo retiras en una sucursal Chilexpress" },
-                  ] as const
-                ).map((op) => (
-                  <label
-                    key={op.valor}
-                    className={`flex cursor-pointer flex-col gap-0.5 rounded-md border p-3 text-sm ${
-                      modalidad === op.valor ? "border-black" : "border-black/15"
-                    }`}
-                  >
-                    <span className="flex items-center gap-2 font-medium">
-                      <input
-                        type="radio"
-                        name="modalidad"
-                        checked={modalidad === op.valor}
-                        onChange={() => setModalidad(op.valor)}
-                        className="h-4 w-4 shrink-0"
-                      />
-                      {op.titulo}
-                    </span>
-                    <span className="pl-6 text-xs text-black/50">{op.detalle}</span>
-                  </label>
-                ))}
-              </div>
+              {hayRetiro && (
+                <div className="grid grid-cols-2 gap-3">
+                  {(
+                    [
+                      { valor: "domicilio", titulo: "Despacho a domicilio", detalle: "Chilexpress te lo lleva a tu casa" },
+                      { valor: "sucursal", titulo: "Retiro en sucursal", detalle: "Lo retiras en una sucursal Chilexpress" },
+                    ] as const
+                  ).map((op) => (
+                    <label
+                      key={op.valor}
+                      className={`flex cursor-pointer flex-col gap-0.5 rounded-md border p-3 text-sm ${
+                        modalidad === op.valor ? "border-black" : "border-black/15"
+                      }`}
+                    >
+                      <span className="flex items-center gap-2 font-medium">
+                        <input
+                          type="radio"
+                          name="modalidad"
+                          checked={modalidad === op.valor}
+                          onChange={() => setModalidad(op.valor)}
+                          className="h-4 w-4 shrink-0"
+                        />
+                        {op.titulo}
+                      </span>
+                      <span className="pl-6 text-xs text-black/50">{op.detalle}</span>
+                    </label>
+                  ))}
+                </div>
+              )}
+              {!hayRetiro && (
+                <p className="text-sm text-black/60">Despacho a domicilio con Chilexpress.</p>
+              )}
 
               <div className="grid grid-cols-2 gap-3">
                 <select
