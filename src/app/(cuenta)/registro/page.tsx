@@ -149,6 +149,19 @@ export default function Page() {
           {cargando ? "Creando cuenta..." : "Crear cuenta"}
         </button>
 
+        <p className="mt-4 text-xs leading-relaxed text-zinc-500">
+          Al crear tu cuenta aceptas los{" "}
+          <Link href="/politicas/terminos" target="_blank" className="underline">
+            Términos del servicio
+          </Link>{" "}
+          y la{" "}
+          <Link href="/politicas/privacidad" target="_blank" className="underline">
+            Política de privacidad
+          </Link>
+          , y declaras ser mayor de 18 años o contar con la autorización de tu padre, madre o
+          tutor legal.
+        </p>
+
         <p className="mt-6 text-center text-sm text-zinc-500">
           ¿Ya tenés cuenta?{" "}
           <Link href="/login" className="font-medium text-black underline">
