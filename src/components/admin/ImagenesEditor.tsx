@@ -55,9 +55,9 @@ export default function ImagenesEditor({
           />
         ))}
 
-        <label className="flex aspect-[3/4] w-20 cursor-pointer flex-col items-center justify-center gap-1 border border-dashed border-zinc-400 text-zinc-500 hover:border-black hover:text-black dark:hover:border-white dark:hover:text-white">
+        <label className="flex aspect-[3/4] w-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-zinc-400 text-zinc-500 hover:border-black hover:text-black dark:hover:border-white dark:hover:text-white">
           <span className="text-lg leading-none">+</span>
-          <span className="text-center text-[10px] uppercase tracking-widest">Agregar</span>
+          <span className="text-center text-[10px]">Agregar</span>
           <input
             type="file"
             accept="image/*"

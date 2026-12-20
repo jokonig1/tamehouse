@@ -51,7 +51,7 @@ export default function HeroSlideRow({
   }
 
   return (
-    <div className="flex flex-col gap-4 border-t border-black/8 px-4 py-4 text-sm dark:border-white/[.145] sm:flex-row sm:items-center sm:gap-6">
+    <div className="flex flex-col gap-4 border-t border-zinc-200 px-4 py-4 text-sm dark:border-white/[.145] sm:flex-row sm:items-center sm:gap-6">
       <div className="flex items-center gap-4">
         <div className="relative h-16 w-28 shrink-0 overflow-hidden rounded-md bg-zinc-100 dark:bg-zinc-800">
           <Image src={slide.url} alt="" fill className="object-cover" />
@@ -68,7 +68,7 @@ export default function HeroSlideRow({
       </div>
 
       <div className="flex flex-1 items-center gap-3">
-        <span className="shrink-0 text-xs font-medium uppercase tracking-widest text-zinc-600 dark:text-zinc-400">
+        <span className="shrink-0 text-xs font-medium text-zinc-600 dark:text-zinc-400">
           Foco mobile
         </span>
         <input
@@ -79,7 +79,7 @@ export default function HeroSlideRow({
           onChange={(e) => setFocoMovilX(Number(e.target.value))}
           onMouseUp={(e) => guardarFoco(Number((e.target as HTMLInputElement).value))}
           onTouchEnd={(e) => guardarFoco(Number((e.target as HTMLInputElement).value))}
-          className="h-2 w-full max-w-xs accent-blue-600"
+          className="h-2 w-full max-w-xs accent-zinc-900"
           aria-label="Punto focal horizontal en mobile"
         />
         <span className="w-9 shrink-0 text-xs text-zinc-500 tabular-nums dark:text-zinc-400">

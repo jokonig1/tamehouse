@@ -164,14 +164,14 @@ export default function HeroPage() {
         <span className="text-zinc-900 dark:text-zinc-100">Portada</span>
       </nav>
 
-      <h1 className="mb-6 text-3xl font-bold tracking-tight">Portada</h1>
+      <h1 className="mb-6 text-2xl font-semibold tracking-tight text-zinc-950 dark:text-white">Portada</h1>
 
       <div className={`${tarjetaClase} mb-6`}>
         <HeroPreview slides={slides} titulo={titulo} subtitulo={subtitulo} />
       </div>
 
       <form onSubmit={guardarTextos} className={`${tarjetaClase} mb-6 space-y-4`}>
-        <h2 className="text-sm font-semibold uppercase tracking-widest text-zinc-900 dark:text-zinc-100">
+        <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
           Textos
         </h2>
         <p className="text-xs text-zinc-600 dark:text-zinc-400">
@@ -210,14 +210,14 @@ export default function HeroPage() {
         <button
           type="submit"
           disabled={cargandoTextos || guardandoTextos}
-          className="rounded-full bg-blue-600 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-white hover:opacity-80 disabled:opacity-50"
+          className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200 disabled:opacity-50"
         >
           {guardandoTextos ? "Guardando..." : "Guardar textos"}
         </button>
       </form>
 
       <div className={`${tarjetaClase} mb-6 space-y-4`}>
-        <h2 className="text-sm font-semibold uppercase tracking-widest text-zinc-900 dark:text-zinc-100">
+        <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
           Imágenes
         </h2>
         <p className="text-xs text-zinc-600 dark:text-zinc-400">
@@ -228,7 +228,7 @@ export default function HeroPage() {
 
         {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
 
-        <label className="inline-flex w-fit cursor-pointer items-center rounded-full bg-blue-600 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-white hover:opacity-80">
+        <label className="inline-flex w-fit cursor-pointer items-center rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200">
           {subiendo ? "Subiendo..." : "Agregar imagen"}
           <input
             type="file"
@@ -243,7 +243,7 @@ export default function HeroPage() {
       {cargando && <p className="text-sm text-zinc-600 dark:text-zinc-400">Cargando...</p>}
 
       {!cargando && (
-        <div className="overflow-hidden rounded-xl border border-black/8 dark:border-white/[.145]">
+        <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-white/[.145] dark:bg-zinc-900">
           {slides.length === 0 && (
             <p className="p-4 text-sm text-zinc-600 dark:text-zinc-400">
               No hay imágenes agregadas todavía.

@@ -54,7 +54,7 @@ export default function ProductoRow({
   }
 
   return (
-    <div className="border-t border-black/8 dark:border-white/[.145]">
+    <div className="border-t border-zinc-200 dark:border-white/[.145]">
       <div
         role="button"
         tabIndex={0}
@@ -75,7 +75,7 @@ export default function ProductoRow({
               checked={seleccionado}
               onClick={(e) => e.stopPropagation()}
               onChange={onSeleccionar}
-              className="accent-blue-600"
+              className="accent-zinc-900"
               aria-label={`Seleccionar ${producto.nombre}`}
             />
             {producto.imagenUrl ? (
@@ -113,7 +113,7 @@ export default function ProductoRow({
                 e.stopPropagation();
                 alternarActivo();
               }}
-              className={`rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase tracking-widest disabled:cursor-wait ${
+              className={`rounded-full px-2 py-0.5 text-[11px] font-semibold disabled:cursor-wait ${
                 activo
                   ? "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-400"
                   : "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400"
@@ -138,7 +138,7 @@ export default function ProductoRow({
             checked={seleccionado}
             onClick={(e) => e.stopPropagation()}
             onChange={onSeleccionar}
-            className="accent-blue-600"
+            className="accent-zinc-900"
             aria-label={`Seleccionar ${producto.nombre}`}
           />
 
@@ -176,7 +176,7 @@ export default function ProductoRow({
               e.stopPropagation();
               alternarActivo();
             }}
-            className={`w-fit rounded-full px-2.5 py-1 text-xs font-semibold uppercase tracking-widest disabled:cursor-wait ${
+            className={`w-fit rounded-full px-2.5 py-1 text-xs font-semibold disabled:cursor-wait ${
               activo
                 ? "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-400"
                 : "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400"
@@ -195,7 +195,7 @@ export default function ProductoRow({
       </div>
 
       {expandido && (
-        <div className="space-y-6 border-t border-black/8 bg-zinc-50 p-4 dark:border-white/[.145] dark:bg-zinc-900">
+        <div className="space-y-6 border-t border-zinc-200 bg-zinc-50 p-4 dark:border-white/[.145] dark:bg-zinc-900">
           <VariantesEditor
             productoId={producto.id}
             precioInicial={precio}

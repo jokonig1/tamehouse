@@ -17,16 +17,9 @@ const COLOR_COMUNAS = "bg-[#eb6834] dark:bg-[#d95926]";
 const COLOR_USUARIOS_NUEVOS = "bg-[#eda100] dark:bg-[#c98500]";
 const COLOR_ALERTA = "bg-[#d03b3b] dark:bg-[#e66767]";
 
-const BORDE_INGRESOS = "border-t-[#2a78d6] dark:border-t-[#3987e5]";
-const BORDE_PRODUCTOS = "border-t-[#1baf7a] dark:border-t-[#199e70]";
-const BORDE_TALLAS = "border-t-[#4a3aa7] dark:border-t-[#9085e9]";
-const BORDE_COMUNAS = "border-t-[#eb6834] dark:border-t-[#d95926]";
-const BORDE_USUARIOS_TOTAL = "border-t-[#4a3aa7] dark:border-t-[#9085e9]";
-const BORDE_ALERTA = "border-t-[#d03b3b] dark:border-t-[#e66767]";
 
-// Tarjetas con franja de color arriba, mismo estilo en todo el
-// dashboard para que sea consistente.
-const TARJETA = "rounded-xl border border-t-4 border-black/8 p-5 dark:border-white/[.145]";
+// Tarjetas del dashboard: mismo estilo en todo el panel.
+const TARJETA = "rounded-xl border border-zinc-200 bg-white p-5 dark:border-white/[.145] dark:bg-zinc-900";
 
 // No tiene sentido mostrar "todas" las comunas/tallas/productos --
 // solo el top que de verdad importa para decidir algo.
@@ -295,7 +288,7 @@ export default function DashboardPage() {
         <span className="text-zinc-900 dark:text-zinc-100">Dashboard</span>
       </nav>
 
-      <h1 className="mb-6 text-3xl font-bold tracking-tight">Dashboard</h1>
+      <h1 className="mb-6 text-2xl font-semibold tracking-tight text-zinc-950 dark:text-white">Dashboard</h1>
 
       {cargando && <p className="text-sm text-zinc-600 dark:text-zinc-400">Cargando...</p>}
       {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
@@ -338,8 +331,8 @@ export default function DashboardPage() {
             />
           </div>
 
-          <div className={`${TARJETA} ${BORDE_INGRESOS}`}>
-            <h2 className="mb-4 text-sm font-semibold uppercase tracking-widest text-zinc-600 dark:text-zinc-400">
+          <div className={`${TARJETA}`}>
+            <h2 className="mb-4 text-base font-semibold text-zinc-900 dark:text-zinc-100">
               Ingresos por mes
             </h2>
             <GraficoIngresosMensuales
@@ -349,8 +342,8 @@ export default function DashboardPage() {
           </div>
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            <div className={`${TARJETA} ${BORDE_PRODUCTOS}`}>
-              <h2 className="mb-4 text-sm font-semibold uppercase tracking-widest text-zinc-600 dark:text-zinc-400">
+            <div className={`${TARJETA}`}>
+              <h2 className="mb-4 text-base font-semibold text-zinc-900 dark:text-zinc-100">
                 Productos más vendidos
               </h2>
               <TopProductos
@@ -364,8 +357,8 @@ export default function DashboardPage() {
               />
             </div>
 
-            <div className={`${TARJETA} ${BORDE_TALLAS}`}>
-              <h2 className="mb-4 text-sm font-semibold uppercase tracking-widest text-zinc-600 dark:text-zinc-400">
+            <div className={`${TARJETA}`}>
+              <h2 className="mb-4 text-base font-semibold text-zinc-900 dark:text-zinc-100">
                 Tallas más vendidas
               </h2>
               <BarraRanking
@@ -377,8 +370,8 @@ export default function DashboardPage() {
           </div>
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            <div className={`${TARJETA} ${BORDE_COMUNAS}`}>
-              <h2 className="mb-4 text-sm font-semibold uppercase tracking-widest text-zinc-600 dark:text-zinc-400">
+            <div className={`${TARJETA}`}>
+              <h2 className="mb-4 text-base font-semibold text-zinc-900 dark:text-zinc-100">
                 Comunas más frecuentes
               </h2>
               <BarraRanking
@@ -388,8 +381,8 @@ export default function DashboardPage() {
               />
             </div>
 
-            <div className={`${TARJETA} ${BORDE_USUARIOS_TOTAL}`}>
-              <h2 className="mb-1 text-sm font-semibold uppercase tracking-widest text-zinc-600 dark:text-zinc-400">
+            <div className={`${TARJETA}`}>
+              <h2 className="mb-1 text-base font-semibold text-zinc-900 dark:text-zinc-100">
                 Usuarios totales registrados
               </h2>
               <p className="mt-3 text-4xl font-semibold text-zinc-900 dark:text-zinc-100">
@@ -401,8 +394,8 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <div className={`${TARJETA} ${BORDE_ALERTA}`}>
-            <h2 className="mb-4 text-sm font-semibold uppercase tracking-widest text-zinc-600 dark:text-zinc-400">
+          <div className={`${TARJETA}`}>
+            <h2 className="mb-4 text-base font-semibold text-zinc-900 dark:text-zinc-100">
               Productos con stock bajo (≤ {UMBRAL_STOCK_BAJO})
             </h2>
 
@@ -416,7 +409,7 @@ export default function DashboardPage() {
               <table className="w-full text-sm">
                 <tbody>
                   {stockBajo.map((v) => (
-                    <tr key={v.id} className="border-t border-black/8 dark:border-white/[.145]">
+                    <tr key={v.id} className="border-t border-zinc-200 dark:border-white/[.145]">
                       <td className="py-2 pr-2">{v.productos?.nombre ?? "Producto eliminado"}</td>
                       <td className="py-2 pr-2 text-zinc-600 dark:text-zinc-400">
                         Talla {v.talla ?? "-"}
