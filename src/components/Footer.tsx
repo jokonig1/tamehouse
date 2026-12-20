@@ -1,3 +1,5 @@
+import { identificacionEmpresa } from "@/lib/empresa";
+
 const NAVEGACION = [
   { href: "/", label: "Tienda" },
   { href: "/musica", label: "Música" },
@@ -102,6 +104,8 @@ export default function Footer() {
 
       <div className="border-t border-white/10 px-6 py-6 text-center text-xs text-white/50">
         © {new Date().getFullYear()} Tamehouse. Todos los derechos reservados.
+        <br />
+        Tienda operada por {identificacionEmpresa()}.
       </div>
     </footer>
   );

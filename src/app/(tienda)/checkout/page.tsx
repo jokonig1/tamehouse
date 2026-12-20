@@ -414,10 +414,6 @@ export default function Page() {
               onChange={(e) => setTelefono(e.target.value)}
               className={`${inputClass} mt-3`}
             />
-            <label className="mt-3 flex items-center gap-2 text-sm text-black/70">
-              <input type="checkbox" className="h-4 w-4" />
-              Enviarme novedades y ofertas por correo electrónico
-            </label>
           </div>
 
           <div>
@@ -548,10 +544,6 @@ export default function Page() {
                   )}
                 </>
               )}
-              <label className="flex items-center gap-2 text-sm text-black/70">
-                <input type="checkbox" className="h-4 w-4" />
-                Guardar mi información y consultar más rápidamente la próxima vez
-              </label>
             </div>
           </div>
 
@@ -643,6 +635,22 @@ export default function Page() {
               ? "Reintentar pago"
               : "Ir a pagar"}
           </button>
+          <p className="text-xs leading-relaxed text-black/50">
+            Al pagar aceptas nuestros{" "}
+            <Link href="/politicas/terminos" target="_blank" className="underline">
+              Términos del servicio
+            </Link>{" "}
+            y la{" "}
+            <Link href="/politicas/privacidad" target="_blank" className="underline">
+              Política de privacidad
+            </Link>
+            . Tienes derecho a retracto dentro de 10 días desde que recibes tu pedido y a 6 meses
+            de garantía legal (
+            <Link href="/politicas/devoluciones" target="_blank" className="underline">
+              ver política de devoluciones
+            </Link>
+            ).
+          </p>
         </div>
       </div>
 
