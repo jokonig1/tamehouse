@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
+import { vieneDeConfirmarCorreo } from "@/lib/volver";
 
 const ENLACES = [
   { href: "/mi-cuenta", label: "Mi cuenta" },
@@ -53,7 +54,11 @@ export default function MiCuentaLayout({
   if (!usuario) {
     return (
       <div className="flex min-h-[calc(100vh-5rem)] flex-col items-center justify-center gap-4 bg-black text-white [color-scheme:dark]">
-        <p className="text-white/50">Tenés que ingresar para ver tu cuenta.</p>
+        <p className="px-6 text-center text-white/60">
+          {vieneDeConfirmarCorreo()
+            ? "Tu cuenta ya está confirmada. Solo falta que ingreses."
+            : "Tienes que ingresar para ver tu cuenta."}
+        </p>
         <Link
           href="/login"
           className="text-sm font-medium underline hover:opacity-70"

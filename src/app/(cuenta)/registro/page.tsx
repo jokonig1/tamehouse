@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import EnlaceCuenta from "@/components/EnlaceCuenta";
 import { supabase } from "@/lib/supabase";
+import { volverDeLaUrl } from "@/lib/volver";
 
 const inputClass =
   "h-12 w-full rounded-md border border-white/15 bg-white/5 px-4 text-sm text-white placeholder:text-white/40 outline-none focus:border-green-500/60";
@@ -37,11 +39,14 @@ export default function Page() {
     }
 
     setCargando(true);
+    const volver = volverDeLaUrl();
 
     const { data, error: signUpError } = await supabase.auth.signUp({
       email,
       password,
       options: {
+        // A dónde lleva el link del correo de confirmación.
+        emailRedirectTo: `${window.location.origin}${volver ?? "/mi-cuenta"}`,
         data: {
           nombre: `${nombre} ${apellido}`.trim(),
           telefono: `${prefijo} ${telefono}`.trim(),
@@ -53,20 +58,46 @@ export default function Page() {
       setError(
         signUpError.message.includes("already registered")
           ? "Ese correo ya tiene una cuenta."
-          : "No pudimos crear la cuenta. Intentá de nuevo."
+          : signUpError.status === 429
+            ? "Hay muchos registros en este momento. Si ya lo intentaste, revisa tu correo (y el spam): puede que el link para confirmar tu cuenta ya te haya llegado. Si no, prueba de nuevo más tarde."
+            : "No pudimos crear la cuenta. Intentá de nuevo."
       );
       setCargando(false);
       return;
     }
 
     if (!data.session) {
-      setMensaje("Te enviamos un correo para confirmar tu cuenta.");
+      setMensaje(
+        volver
+          ? "Ábrelo en este mismo navegador y vuelves a tu compra."
+          : "Ábrelo para terminar de crear tu cuenta."
+      );
       setCargando(false);
       return;
     }
 
-    router.push("/mi-cuenta");
+    router.push(volver ?? "/mi-cuenta");
     router.refresh();
+  }
+
+  // Con la cuenta creada se reemplaza el formulario: si quedara a la
+  // vista, el cliente volvería a apretar el botón y vería un error.
+  if (mensaje) {
+    return (
+      <div className="flex min-h-[calc(100vh-5rem)] items-center justify-center bg-black px-6 py-12 text-white">
+        <div role="status" className="w-full max-w-sm">
+          <h1 className="text-3xl font-extrabold uppercase tracking-tight">Revisa tu correo</h1>
+          <p className="mt-4 text-sm leading-relaxed text-white/75">
+            Te enviamos un link a{" "}
+            <strong className="break-words font-semibold text-white">{email}</strong> para confirmar
+            tu cuenta. {mensaje}
+          </p>
+          <p className="mt-3 text-sm leading-relaxed text-white/60">
+            Puede tardar unos minutos. Si no lo ves, revisa la carpeta de spam.
+          </p>
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -78,7 +109,6 @@ export default function Page() {
         </p>
 
         {error && <p className="mt-4 text-sm text-red-400">{error}</p>}
-        {mensaje && <p className="mt-4 text-sm text-white/60">{mensaje}</p>}
 
         <div className="mt-6 flex flex-col gap-3">
           <div className="grid grid-cols-2 gap-3">
@@ -175,9 +205,9 @@ export default function Page() {
 
         <p className="mt-6 text-center text-sm text-white/50">
           ¿Ya tenés cuenta?{" "}
-          <Link href="/login" className="font-medium text-white underline">
+          <EnlaceCuenta href="/login" className="font-medium text-white underline">
             Ingresa
-          </Link>
+          </EnlaceCuenta>
         </p>
       </form>
     </div>
