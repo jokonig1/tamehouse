@@ -4,6 +4,7 @@ import Image from "next/image";
 import { urlMiniatura } from "@/lib/miniatura";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { vieneDeConfirmarCorreo } from "@/lib/volver";
 import { useCart, useRevisionCarrito } from "@/lib/cart";
 import AvisosCarrito from "@/components/AvisosCarrito";
 import { supabase } from "@/lib/supabase";
@@ -381,14 +382,18 @@ export default function Page() {
           <AvisosCarrito avisos={avisosCarrito} />
           {sesionIniciada === false && (
             <div className="rounded-md border border-black/15 bg-zinc-50 p-4 text-sm">
-              <p className="font-medium">Inicia sesión para cotizar el envío y pagar.</p>
+              <p className="font-medium">
+                {vieneDeConfirmarCorreo()
+                  ? "Tu cuenta ya está confirmada. Inicia sesión para cotizar el envío y pagar."
+                  : "Inicia sesión para cotizar el envío y pagar."}
+              </p>
               <p className="mt-1 text-black/60">
                 Tu carrito se mantiene.{" "}
-                <Link href="/login" className="font-medium text-black underline">
+                <Link href="/login?volver=/checkout" className="font-medium text-black underline">
                   Iniciar sesión
                 </Link>{" "}
                 o{" "}
-                <Link href="/registro" className="font-medium text-black underline">
+                <Link href="/registro?volver=/checkout" className="font-medium text-black underline">
                   crear una cuenta
                 </Link>
                 .
