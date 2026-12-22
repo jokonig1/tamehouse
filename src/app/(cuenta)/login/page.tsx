@@ -1,9 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import EnlaceCuenta from "@/components/EnlaceCuenta";
 import { supabase } from "@/lib/supabase";
+import { volverDeLaUrl } from "@/lib/volver";
 
 const inputClass =
   "h-12 w-full rounded-md border border-black/15 bg-white px-4 text-sm text-black placeholder:text-black/40 outline-none focus:border-black/40";
@@ -49,7 +50,8 @@ export default function Page() {
       return;
     }
 
-    router.push(resultado.rol === "admin" ? "/admin/pedidos" : "/mi-cuenta");
+    // Si venía del checkout, vuelve ahí para terminar la compra.
+    router.push(volverDeLaUrl() ?? (resultado.rol === "admin" ? "/admin/pedidos" : "/mi-cuenta"));
     router.refresh();
   }
 
@@ -169,9 +171,9 @@ export default function Page() {
 
         <p className="mt-6 text-center text-sm text-zinc-500">
           ¿No tenés cuenta?{" "}
-          <Link href="/registro" className="font-medium text-black underline">
+          <EnlaceCuenta href="/registro" className="font-medium text-black underline">
             Regístrate
-          </Link>
+          </EnlaceCuenta>
         </p>
       </form>
     </div>

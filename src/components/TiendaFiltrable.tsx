@@ -34,9 +34,15 @@ export default function TiendaFiltrable({ productos }: { productos: Producto[] }
   const [busquedaAbierta, setBusquedaAbierta] = useState(false);
   const [busqueda, setBusqueda] = useState("");
 
+  // El filtro "¡Ofertas!" solo aparece si hay algún producto con oferta
+  // vigente. Si la última oferta vence con el filtro puesto, se muestra todo.
+  const hayOfertas = lista.some((p) => p.precioOferta !== null);
+  const filtroActivo = filtro === "ofertas" && !hayOfertas ? null : filtro;
+
   const filtrados = lista.filter((p) => {
     const coincideFiltro =
-      !filtro || (filtro === "ofertas" ? p.precioOferta !== null : p.categoria === filtro);
+      !filtroActivo ||
+      (filtroActivo === "ofertas" ? p.precioOferta !== null : p.categoria === filtroActivo);
     const coincideBusqueda =
       !busqueda || p.nombre.toLowerCase().includes(busqueda.toLowerCase());
     return coincideFiltro && coincideBusqueda;
@@ -48,26 +54,28 @@ export default function TiendaFiltrable({ productos }: { productos: Producto[] }
         <button
           type="button"
           onClick={() => setFiltro(null)}
-          className={`h-10 shrink-0 rounded-full px-5 text-sm font-semibold transition-all duration-200 ${pillClass(filtro === null)}`}
+          className={`h-10 shrink-0 rounded-full px-5 text-sm font-semibold transition-all duration-200 ${pillClass(filtroActivo === null)}`}
         >
           Ver todo
         </button>
 
-        <button
-          type="button"
-          onClick={() => setFiltro("ofertas")}
-          className={`flex h-10 shrink-0 items-center gap-1.5 rounded-full px-5 text-sm font-semibold transition-all duration-200 ${pillClass(filtro === "ofertas")}`}
-        >
-          <IconoOferta />
-          ¡Ofertas!
-        </button>
+        {hayOfertas && (
+          <button
+            type="button"
+            onClick={() => setFiltro("ofertas")}
+            className={`flex h-10 shrink-0 items-center gap-1.5 rounded-full px-5 text-sm font-semibold transition-all duration-200 ${pillClass(filtroActivo === "ofertas")}`}
+          >
+            <IconoOferta />
+            ¡Ofertas!
+          </button>
+        )}
 
         {categorias.map((c) => (
           <button
             key={c}
             type="button"
             onClick={() => setFiltro(c)}
-            className={`h-10 shrink-0 rounded-full px-5 text-sm font-semibold transition-all duration-200 ${pillClass(filtro === c)}`}
+            className={`h-10 shrink-0 rounded-full px-5 text-sm font-semibold transition-all duration-200 ${pillClass(filtroActivo === c)}`}
           >
             {c}
           </button>
