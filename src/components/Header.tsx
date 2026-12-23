@@ -118,11 +118,11 @@ export default function Header() {
   return (
     <header
       className={`sticky top-0 z-20 transition-colors ${
-        transparenteVisual ? "bg-transparent" : "bg-black"
+        transparenteVisual ? "bg-transparent" : "bg-negro"
       } ${modoOscuro ? "text-black" : "text-white"}`}
     >
       <div
-        className={`grid h-20 w-full grid-cols-3 items-center px-6 transition-all sm:px-10 ${
+        className={`grid h-20 w-full grid-cols-3 items-center px-4 sm:px-10 ${
           transparenteVisual ? "pt-3" : ""
         }`}
       >
@@ -132,7 +132,7 @@ export default function Header() {
             aria-label={menuAbierto ? "Cerrar menú" : "Abrir menú"}
             aria-expanded={menuAbierto}
             onClick={() => setMenuAbierto((v) => !v)}
-            className="flex h-6 w-6 items-center justify-center lg:hidden"
+            className="-ml-2.5 flex h-11 w-11 items-center justify-center lg:hidden"
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -151,7 +151,7 @@ export default function Header() {
           </button>
 
           <nav
-            className={`hidden gap-10 text-sm font-medium uppercase tracking-widest transition-all lg:flex ${
+            className={`hidden gap-8 text-base font-semibold lg:flex ${
               transparenteVisual ? "-mt-3" : ""
             }`}
           >
@@ -205,7 +205,7 @@ export default function Header() {
         </Link>
 
         <div
-          className={`flex items-center justify-end gap-8 transition-all ${
+          className={`flex items-center justify-end gap-8 ${
             transparenteVisual ? "-mt-3" : ""
           }`}
         >
@@ -213,7 +213,7 @@ export default function Header() {
             <div className="group relative hidden lg:block">
               <Link
                 href="/mi-cuenta"
-                className="flex items-center gap-1.5 text-sm font-medium uppercase tracking-widest hover:opacity-70"
+                className="flex items-center gap-1.5 text-base font-semibold hover:opacity-70"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -229,29 +229,29 @@ export default function Header() {
                 {truncarNombre(nombre || "Mi cuenta")}
               </Link>
 
-              <div className="invisible absolute right-0 top-full pt-2 opacity-0 transition-opacity group-hover:visible group-hover:opacity-100">
-                <div className="w-44 rounded-md border border-black/10 bg-white py-2 text-black shadow-lg">
+              <div className="invisible absolute right-0 top-full pt-2 opacity-0 transition-opacity group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+                <div className="w-48 rounded-xl bg-grafito py-2 text-hueso shadow-[0_12px_32px_rgb(0_0_0/0.28)]">
                   {esAdmin && (
                     <Link
                       href="/admin/pedidos"
-                      className="block px-4 py-2 text-sm hover:bg-black/5"
+                      className="block px-4 py-2 text-sm hover:bg-white/10"
                     >
                       Panel admin
                     </Link>
                   )}
-                  <Link href="/mi-cuenta" className="block px-4 py-2 text-sm hover:bg-black/5">
+                  <Link href="/mi-cuenta" className="block px-4 py-2 text-sm hover:bg-white/10">
                     Mi cuenta
                   </Link>
                   <Link
                     href="/mi-cuenta/pedidos"
-                    className="block px-4 py-2 text-sm hover:bg-black/5"
+                    className="block px-4 py-2 text-sm hover:bg-white/10"
                   >
                     Mis pedidos
                   </Link>
                   <button
                     type="button"
                     onClick={cerrarSesion}
-                    className="block w-full px-4 py-2 text-left text-sm hover:bg-black/5"
+                    className="block w-full px-4 py-2 text-left text-sm hover:bg-white/10"
                   >
                     Cerrar sesión
                   </button>
@@ -261,7 +261,7 @@ export default function Header() {
           ) : (
             <Link
               href={conVolver("/login", pathname)}
-              className="hidden items-center text-sm font-medium uppercase tracking-widest hover:opacity-70 lg:flex"
+              className="hidden items-center text-base font-semibold hover:opacity-70 lg:flex"
             >
               Ingresa
             </Link>
@@ -311,7 +311,7 @@ export default function Header() {
               <span
                 aria-hidden="true"
                 className={`absolute -right-2.5 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[11px] font-bold leading-none ${
-                  modoOscuro ? "bg-black text-white" : "bg-white text-black"
+                  modoOscuro ? "bg-black text-white" : "bg-lobo text-negro"
                 }`}
               >
                 {enCarrito > 99 ? "99+" : enCarrito}
@@ -322,8 +322,8 @@ export default function Header() {
       </div>
 
       {menuAbierto && (
-        <div className="absolute inset-x-0 top-full border-t border-white/10 bg-black text-white lg:hidden">
-          <nav className="flex flex-col px-6 py-4 text-sm font-medium uppercase tracking-widest">
+        <div className="absolute inset-x-0 top-full border-t border-white/15 bg-negro text-hueso lg:hidden">
+          <nav className="flex flex-col px-4 py-4 text-2xl font-bold">
             {NAV_LINKS.map((link) => (
               <Link
                 key={link.href}

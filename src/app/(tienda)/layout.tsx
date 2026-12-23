@@ -7,9 +7,11 @@ export default function TiendaLayout({ children }: { children: React.ReactNode }
   return (
     <CartProvider>
       <HeroProvider>
-        <Header />
-        <main className="flex-1">{children}</main>
-        <Footer />
+        <div className="tienda flex flex-1 flex-col">
+          <Header />
+          <main className="flex-1">{children}</main>
+          <Footer />
+        </div>
       </HeroProvider>
     </CartProvider>
   );

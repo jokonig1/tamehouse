@@ -11,7 +11,6 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-  --font-handwriting: var(--font-handwriting);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -26,4 +25,316 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+/* ------------------------------------------------------------------
+   Diseño de la tienda y la cuenta (el panel no lo usa).
+   Escenario a media luz: negro y carbón, letras claras y un solo acento,
+   el celeste con que va bordado el lobo, usado poco (botón principal,
+   filtro elegido y fechas). "Aviso" es solo para errores y ofertas.
+   ------------------------------------------------------------------ */
+@theme {
+  --color-negro: #0a0a0c;
+  --color-carbon: #141417;
+  --color-grafito: #1f1f24;
+  --color-hueso: #f1efea;
+  --color-humo: #a9a9b1;
+  --color-lobo: #a8d3e8;
+  --color-aviso: #ff9a8f;
+  --ease-salida: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  .tienda {
+    background: var(--color-negro);
+    color: var(--color-hueso);
+    color-scheme: dark;
+    caret-color: var(--color-lobo);
+    font-family: var(--font-archivo), system-ui, sans-serif;
+  }
+  .tienda ::selection {
+    background: var(--color-lobo);
+    color: var(--color-negro);
+  }
+  .tienda :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
+  }
+  .tienda a {
+    text-underline-offset: 0.2em;
+  }
+}
+
+@layer components {
+  /* Títulos: la misma letra del texto, en su versión ancha y negra. */
+  .titulo {
+    font-stretch: 125%;
+    font-weight: 850;
+    letter-spacing: -0.03em;
+    line-height: 0.98;
+    text-wrap: balance;
+  }
+
+  .boton {
+    display: inline-flex;
+    min-height: 3.25rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    padding: 0.5rem 1.75rem;
+    font-size: 1rem;
+    font-weight: 700;
+    text-align: center;
+    transition:
+      transform 160ms var(--ease-salida),
+      background-color 160ms ease-out,
+      color 160ms ease-out;
+  }
+  .boton:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  .boton:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+  .boton-principal {
+    background: var(--color-lobo);
+    color: var(--color-negro);
+  }
+  .boton-claro {
+    background: var(--color-hueso);
+    color: var(--color-negro);
+  }
+  .boton-linea {
+    box-shadow: inset 0 0 0 2px currentColor;
+  }
+  @media (hover: hover) {
+    .boton-principal:hover:not(:disabled) {
+      background: var(--color-hueso);
+    }
+    .boton-claro:hover:not(:disabled) {
+      background: var(--color-lobo);
+    }
+    .boton-linea:hover:not(:disabled) {
+      background: var(--color-hueso);
+      color: var(--color-negro);
+    }
+  }
+
+  /* Un foco de escenario que cae sobre la franja desde una esquina. */
+  .luz-izq {
+    background-image: radial-gradient(90rem 40rem at 8% -8rem, rgb(168 211 232 / 0.17), transparent 70%);
+  }
+  .luz-der {
+    background-image: radial-gradient(90rem 40rem at 92% -8rem, rgb(241 239 234 / 0.13), transparent 70%);
+  }
+
+  /* Fondo de las fotos de producto. Las fotos vienen sobre blanco: al
+     multiplicarse con este degradado parecen iluminadas por un foco y no
+     encandilan sobre el negro. */
+  .foco {
+    background: radial-gradient(circle at 50% 42%, #ececec 0%, #bfc1c4 45%, #5c5e64 100%);
+  }
+
+  /* 16 px: con menos, el iPhone hace zoom al tocar el campo. */
+  .campo {
+    height: 3.25rem;
+    width: 100%;
+    border-radius: 0.75rem;
+    border: 1px solid #6b6b75;
+    background: var(--color-negro);
+    padding-inline: 1rem;
+    font-size: 1rem;
+    color: var(--color-hueso);
+    outline: none;
+    transition: border-color 160ms ease-out;
+  }
+  .campo::placeholder {
+    color: var(--color-humo);
+    opacity: 1;
+  }
+  .campo:focus {
+    border-color: var(--color-lobo);
+    box-shadow: inset 0 0 0 1px var(--color-lobo);
+  }
+  .campo:disabled {
+    opacity: 0.55;
+  }
+
+  .letra {
+    display: inline-block;
+  }
+
+  /* Shows: haz de luz que cae desde arriba y se mece. */
+  .haz {
+    position: absolute;
+    top: -12%;
+    width: 34rem;
+    margin-left: -5rem;
+    height: 135%;
+    transform-origin: 50% 0;
+    background: url("/images/haz.webp") center / 100% 100% no-repeat;
+    rotate: 6deg;
+  }
+  .afiche {
+    transform: rotateX(var(--giro-x, 3deg)) rotateY(var(--giro-y, -7deg));
+    transition: transform 350ms var(--ease-salida);
+  }
+  .afiche-brillo {
+    background: radial-gradient(
+      circle at var(--brillo-x, 25%) var(--brillo-y, 5%),
+      rgb(255 255 255 / 0.22),
+      transparent 55%
+    );
+  }
+
+  /* Entrada de la portada: el título sube desde el borde, una sola vez. */
+  .entrada-portada {
+    animation: entrada-portada 900ms var(--ease-salida) both;
+  }
+  .entrada-portada-2 {
+    animation: entrada-portada 900ms 120ms var(--ease-salida) both;
+  }
+}
+
+/* Al bajar, las tarjetas suben hasta su lugar. Va atado al scroll y
+   sin JavaScript: donde el navegador no lo soporta, todo se ve quieto. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .sube {
+      animation: subir var(--ease-salida) both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+    .sube:nth-child(3n + 2) {
+      animation-range: entry 8% entry 85%;
+    }
+    .sube:nth-child(3n) {
+      animation-range: entry 16% entry 100%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .marquesina {
+    animation: marquesina 60s linear infinite;
+  }
+  .marquesina:hover {
+    animation-play-state: paused;
+  }
+  .haz {
+    animation: mecer 8s ease-in-out infinite alternate;
+  }
+  /* Cada foco a su ritmo, para que no se muevan todos juntos. */
+  .haz:nth-child(2) {
+    animation-duration: 11s;
+    animation-delay: -5s;
+  }
+  .haz:nth-child(3) {
+    animation-duration: 9s;
+    animation-delay: -8s;
+  }
+  .deriva {
+    animation: deriva 24s ease-in-out infinite alternate;
+  }
+  .flota {
+    animation: flotar 6s ease-in-out infinite alternate;
+  }
+  .cifra {
+    animation: cifra 350ms var(--ease-salida);
+  }
+  /* Títulos con letras que suben una tras otra (TituloAnimado). */
+  .letras[data-letras="espera"] .letra {
+    opacity: 0;
+  }
+  .letras[data-letras="entran"] .letra {
+    animation: letra 750ms var(--ease-salida) both;
+  }
+}
+
+@keyframes mecer {
+  from {
+    rotate: -16deg;
+  }
+  to {
+    rotate: 18deg;
+  }
+}
+
+@keyframes deriva {
+  from {
+    transform: scale(1.04);
+  }
+  to {
+    transform: scale(1.16) translate(-1.5%, 1.5%);
+  }
+}
+
+@keyframes flotar {
+  from {
+    transform: translateY(-0.5rem);
+  }
+  to {
+    transform: translateY(0.5rem);
+  }
+}
+
+@keyframes cifra {
+  from {
+    opacity: 0;
+    transform: translateY(45%);
+  }
+}
+
+@keyframes letra {
+  from {
+    opacity: 0;
+    transform: translateY(80%) rotate(6deg);
+  }
+  40% {
+    opacity: 1;
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes subir {
+  from {
+    transform: translateY(5rem) scale(0.94);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes entrada-portada {
+  from {
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(35%);
+  }
+  to {
+    clip-path: inset(-20% -5% -20% -5%);
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tienda *,
+  .tienda *::before,
+  .tienda *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* El texto de la banda va duplicado: al moverse la mitad queda igual que al
+   comienzo y el salto no se nota. */
+@keyframes marquesina {
+  to {
+    transform: translateX(-50%);
+  }
 }

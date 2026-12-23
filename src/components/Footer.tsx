@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { identificacionEmpresa } from "@/lib/empresa";
 
@@ -36,56 +37,66 @@ const REDES: { nombre: "instagram"; href: string }[] = [
   { nombre: "instagram", href: "https://www.instagram.com/tamehouse_/" },
 ];
 
+const TITULO_COLUMNA = "text-base font-bold text-hueso";
+const ENLACE =
+  "inline-flex min-h-11 items-center transition-colors duration-150 hover:text-lobo lg:min-h-10";
+const ICONO =
+  "flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-hueso text-negro transition-colors duration-150";
+
 export default function Footer() {
   return (
-    <footer className="mt-auto bg-black text-white/80">
-      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-12 px-6 py-16 sm:grid-cols-4">
-        <div className="col-span-2 sm:col-span-1">
-          <p className="text-lg font-bold tracking-[0.2em] text-white uppercase">Tamehouse</p>
+    // En computador llega hasta el menú, para que al final de la página no
+    // quede asomada la barra de filtros a medio esconder.
+    <footer className="relative mt-auto flex flex-col justify-between overflow-hidden bg-black text-white/80 lg:min-h-[min(calc(100svh-5rem),44rem)]">
+      {/* Línea y luz de escenario en el borde de arriba. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-lobo/80 to-transparent"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-80 bg-[radial-gradient(50%_100%_at_50%_0%,rgb(168_211_232/0.18),transparent)]"
+      />
 
-          <p className="mt-8 text-sm font-semibold text-white">Contacto</p>
-          <a
-            href="mailto:Ventastamehouse@gmail.com"
-            className="mt-3 flex w-fit items-center gap-3 text-sm hover:text-white"
-          >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-black">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} className="h-4 w-4">
-                <rect x="3" y="5" width="18" height="14" rx="2" />
-                <path strokeLinecap="round" strokeLinejoin="round" d="m3.5 6 8.5 7 8.5-7" />
-              </svg>
-            </span>
-            Ventastamehouse@gmail.com
-          </a>
+      <div className="relative mx-auto grid w-full max-w-[90rem] grid-cols-2 gap-x-6 gap-y-10 px-4 pb-14 pt-14 sm:px-10 lg:pt-20 lg:grid-cols-[1.2fr_1fr_1fr_1.2fr]">
+        <div className="col-span-2 lg:col-span-1">
+          <Image
+            src="/images/logooficial.webp"
+            alt="Tame House"
+            width={244}
+            height={256}
+            className="h-32 w-auto lg:h-44"
+          />
         </div>
 
-        <div>
-          <p className="text-sm font-semibold text-white">Navegación</p>
-          <ul className="mt-4 flex flex-col gap-3 text-sm">
+        <nav aria-label="Navegación">
+          <p className={TITULO_COLUMNA}>Navegación</p>
+          <ul className="mt-2 flex flex-col">
             {NAVEGACION.map((enlace) => (
               <li key={enlace.href}>
-                <Link href={enlace.href} className="hover:text-white">
+                <Link href={enlace.href} className={ENLACE}>
                   {enlace.label}
                 </Link>
               </li>
             ))}
           </ul>
-        </div>
+        </nav>
 
-        <div>
-          <p className="text-sm font-semibold text-white">Políticas</p>
-          <ul className="mt-4 flex flex-col gap-3 text-sm">
+        <nav aria-label="Políticas">
+          <p className={TITULO_COLUMNA}>Políticas</p>
+          <ul className="mt-2 flex flex-col">
             {POLITICAS.map((enlace) => (
               <li key={enlace.label}>
-                <Link href={enlace.href} className="hover:text-white">
+                <Link href={enlace.href} className={ENLACE}>
                   {enlace.label}
                 </Link>
               </li>
             ))}
           </ul>
-        </div>
+        </nav>
 
-        <div>
-          <p className="text-sm font-semibold text-white">Nuestras redes</p>
+        <div className="col-span-2 lg:col-span-1">
+          <p className={TITULO_COLUMNA}>Nuestras redes</p>
           <div className="mt-4 flex gap-3">
             {REDES.map((red) => (
               <a
@@ -93,20 +104,50 @@ export default function Footer() {
                 href={red.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={red.nombre}
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-black transition-opacity hover:opacity-80"
+                aria-label="Instagram de Tame House"
+                className={`${ICONO} hover:bg-lobo`}
               >
                 <IconoRedSocial nombre={red.nombre} />
               </a>
             ))}
           </div>
+          <p className={`mt-8 ${TITULO_COLUMNA}`}>Contacto</p>
+          <a
+            href="mailto:Ventastamehouse@gmail.com"
+            className="group mt-3 flex w-fit items-center gap-3 transition-colors duration-150 hover:text-hueso"
+          >
+            <span className={`${ICONO} group-hover:bg-lobo`}>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.5}
+                aria-hidden="true"
+                className="h-5 w-5"
+              >
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <path strokeLinecap="round" strokeLinejoin="round" d="m3.5 6 8.5 7 8.5-7" />
+              </svg>
+            </span>
+            Ventastamehouse@gmail.com
+          </a>
         </div>
       </div>
 
-      <div className="border-t border-white/10 px-6 py-6 text-center text-xs text-white/50">
-        © {new Date().getFullYear()} Tamehouse. Todos los derechos reservados.
-        <br />
-        Tienda operada por {identificacionEmpresa()}.
+      <div>
+        {/* Marca grande de fondo, decorativa. */}
+        <p
+          aria-hidden="true"
+          className="titulo pointer-events-none relative select-none whitespace-nowrap text-center text-[11vw] uppercase leading-[0.76]! text-transparent [-webkit-text-stroke:1px_rgb(168_211_232/0.28)]"
+        >
+          Tamehouse
+        </p>
+
+        <div className="relative border-t border-white/15 px-4 py-6 text-center text-sm leading-relaxed text-white/65">
+          © {new Date().getFullYear()} Tamehouse. Todos los derechos reservados.
+          <br />
+          Tienda operada por {identificacionEmpresa()}.
+        </div>
       </div>
     </footer>
   );

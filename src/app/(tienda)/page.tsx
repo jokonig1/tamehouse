@@ -1,6 +1,6 @@
+import Marquesina from "@/components/Marquesina";
 import HeroCarrusel from "@/components/HeroCarrusel";
 import TiendaFiltrable from "@/components/TiendaFiltrable";
-import RevealOnScroll from "@/components/RevealOnScroll";
 import { getConfiguracionHero } from "@/lib/heroConfig";
 import { getHeroSlides } from "@/lib/heroSlides";
 import { getProductos } from "@/lib/productos";
@@ -18,33 +18,45 @@ export default async function Home() {
     getConfiguracionHero(),
   ]);
 
+  const categorias = Array.from(
+    new Set(productos.map((p) => p.categoria).filter((c): c is string => !!c))
+  );
+  const titulo = heroConfig.titulo?.trim();
+
   return (
     <div className="flex flex-col">
-      <section className="relative -mt-20 flex h-[68vh] w-full flex-col items-center justify-end overflow-hidden bg-zinc-950 sm:h-auto sm:min-h-screen sm:items-stretch">
+      <section className="relative -mt-20 flex h-[72svh] min-h-[28rem] w-full flex-col justify-end overflow-hidden bg-negro text-hueso sm:h-svh">
         <HeroCarrusel slides={heroSlides} />
-        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/25 via-45% to-black/30" />
 
-        <div className="relative mx-auto flex w-full max-w-6xl flex-col items-center gap-3 px-6 pb-4 text-center sm:items-start sm:gap-6 sm:pb-12 sm:text-left">
+        <div className="relative w-full px-4 pb-10 sm:px-10 sm:pb-9">
           {heroConfig.subtitulo && (
-            <span className="text-xs font-medium uppercase tracking-[0.3em] text-white/70">
+            <p className="entrada-portada-2 mb-4 font-[Arial,Helvetica,sans-serif] text-xs font-medium uppercase tracking-[0.3em] text-white/70 sm:mb-6">
               {heroConfig.subtitulo}
-            </span>
+            </p>
           )}
-          {heroConfig.titulo && (
-            <h1 className="whitespace-nowrap text-[clamp(2rem,10vw,3.5rem)] font-extrabold uppercase leading-[0.85] tracking-tight text-white sm:text-[clamp(3rem,12vw,9rem)]">
-              {heroConfig.titulo}
+          {titulo && (
+            // El tamaño se calcula según el largo del texto que se pone en
+            // el panel, para que siempre llene el ancho sin cortarse.
+            <h1
+              className="titulo entrada-portada whitespace-nowrap uppercase leading-[0.8]!"
+              style={{ fontSize: `min(${Math.min(24, 104 / titulo.length)}vw, 24svh, 10rem)` }}
+            >
+              {titulo}
             </h1>
           )}
         </div>
       </section>
 
-      <div id="fin-hero" className="h-px w-full" />
+      <div id="fin-hero" className="h-px w-full bg-black" />
 
-      <section id="tienda" className="mx-auto w-full max-w-6xl scroll-mt-20 px-6 pb-12 pt-6 sm:pt-12">
-        <RevealOnScroll>
+      <Marquesina categorias={categorias} />
+
+      <div className="bg-negro pt-8 sm:pt-14">
+        <section id="tienda" aria-label="Tienda" className="scroll-mt-20">
           <TiendaFiltrable productos={productos} />
-        </RevealOnScroll>
-      </section>
+        </section>
+      </div>
     </div>
   );
 }

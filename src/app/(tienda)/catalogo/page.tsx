@@ -4,7 +4,7 @@ import { getProductos } from "@/lib/productos";
 
 export const metadata: Metadata = {
   title: "Catálogo",
-  description: "Poleras, vinilos y más merch oficial de Tamehouse.",
+  description: "Merch oficial de Tamehouse.",
 };
 
 // Sin esto Next genera la página una sola vez al publicar y Netlify
@@ -16,12 +16,5 @@ export const revalidate = 60;
 export default async function Page() {
   const productos = await getProductos();
 
-  return (
-    <div className="mx-auto w-full max-w-6xl px-6 py-12">
-      <h1 className="text-2xl font-semibold tracking-tight">Tienda</h1>
-      <div className="mt-6">
-        <TiendaFiltrable productos={productos} />
-      </div>
-    </div>
-  );
+  return <TiendaFiltrable productos={productos} nivelTitulo="h1" />;
 }

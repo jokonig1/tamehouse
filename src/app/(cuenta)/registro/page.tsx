@@ -8,7 +8,7 @@ import { supabase } from "@/lib/supabase";
 import { volverDeLaUrl } from "@/lib/volver";
 
 const inputClass =
-  "h-12 w-full rounded-md border border-black/15 bg-white px-4 text-sm text-black placeholder:text-black/40 outline-none focus:border-black/40";
+  "campo";
 
 export default function Page() {
   const router = useRouter();
@@ -60,7 +60,7 @@ export default function Page() {
           ? "Ese correo ya tiene una cuenta."
           : signUpError.status === 429
             ? "Hay muchos registros en este momento. Si ya lo intentaste, revisa tu correo (y el spam): puede que el link para confirmar tu cuenta ya te haya llegado. Si no, prueba de nuevo más tarde."
-            : "No pudimos crear la cuenta. Intentá de nuevo."
+            : "No pudimos crear la cuenta. Intenta de nuevo."
       );
       setCargando(false);
       return;
@@ -84,15 +84,15 @@ export default function Page() {
   // vista, el cliente volvería a apretar el botón y vería un error.
   if (mensaje) {
     return (
-      <div className="flex min-h-[calc(100vh-5rem)] items-center justify-center bg-white px-6 py-12 text-black">
-        <div role="status" className="w-full max-w-sm">
-          <h1 className="text-3xl font-extrabold uppercase tracking-tight">Revisa tu correo</h1>
-          <p className="mt-4 text-sm leading-relaxed text-zinc-600">
+      <div className="flex min-h-[calc(100vh-5rem)] items-center justify-center luz-izq bg-negro px-4 py-12 text-hueso">
+        <div role="status" className="w-full max-w-md rounded-[2rem] bg-carbon p-6 sm:p-10">
+          <h1 className="titulo text-4xl">Revisa tu correo</h1>
+          <p className="mt-4 text-sm leading-relaxed text-humo">
             Te enviamos un link a{" "}
-            <strong className="break-words font-semibold text-black">{email}</strong> para confirmar
+            <strong className="break-words font-semibold text-hueso">{email}</strong> para confirmar
             tu cuenta. {mensaje}
           </p>
-          <p className="mt-3 text-sm leading-relaxed text-zinc-500">
+          <p className="mt-3 text-sm leading-relaxed text-humo">
             Puede tardar unos minutos. Si no lo ves, revisa la carpeta de spam.
           </p>
         </div>
@@ -101,20 +101,21 @@ export default function Page() {
   }
 
   return (
-    <div className="flex min-h-[calc(100vh-5rem)] items-center justify-center bg-white px-6 py-12 text-black">
-      <form onSubmit={manejarSubmit} className="w-full max-w-sm">
-        <h1 className="text-3xl font-extrabold uppercase tracking-tight">Crear cuenta</h1>
-        <p className="mt-2 text-sm text-zinc-500">
-          Registrate para hacer seguimiento de tus pedidos.
+    <div className="flex min-h-[calc(100vh-5rem)] items-center justify-center luz-izq bg-negro px-4 py-12 text-hueso">
+      <form onSubmit={manejarSubmit} className="w-full max-w-md rounded-[2rem] bg-carbon p-6 sm:p-10">
+        <h1 className="titulo text-4xl">Crear cuenta</h1>
+        <p className="mt-2 text-sm text-humo">
+          Regístrate para hacer seguimiento de tus pedidos.
         </p>
 
-        {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
+        {error && <p className="mt-4 text-sm text-aviso">{error}</p>}
 
         <div className="mt-6 flex flex-col gap-3">
           <div className="grid grid-cols-2 gap-3">
             <input
               type="text"
               required
+              aria-label="Nombre"
               placeholder="Nombre"
               maxLength={60}
               value={nombre}
@@ -124,6 +125,7 @@ export default function Page() {
             <input
               type="text"
               required
+              aria-label="Apellido"
               placeholder="Apellido"
               maxLength={60}
               value={apellido}
@@ -131,29 +133,31 @@ export default function Page() {
               className={inputClass}
             />
           </div>
-          <div className="flex h-12 w-full items-center overflow-hidden rounded-md border border-black/15 bg-white focus-within:border-black/40">
+          <div className="flex h-13 w-full items-center overflow-hidden rounded-xl border border-[#6b6b75] bg-negro focus-within:border-lobo focus-within:shadow-[inset_0_0_0_1px_var(--color-lobo)]">
             <input
               type="tel"
               required
               aria-label="Código de país"
               value={prefijo}
               onChange={(e) => setPrefijo(e.target.value)}
-              className="h-full w-16 shrink-0 border-0 bg-transparent px-3 text-center text-sm text-zinc-400 outline-none"
+              className="h-full w-16 shrink-0 border-0 bg-transparent px-3 text-center text-base text-humo outline-none"
             />
-            <span className="h-5 w-px shrink-0 bg-black/10" />
+            <span className="h-5 w-px shrink-0 bg-white/10" />
             <input
               type="tel"
               required
+              aria-label="Teléfono"
               placeholder="Teléfono"
               maxLength={20}
               value={telefono}
               onChange={(e) => setTelefono(e.target.value)}
-              className="h-full flex-1 border-0 bg-transparent px-3 text-sm text-black placeholder:text-black/40 outline-none"
+              className="h-full flex-1 border-0 bg-transparent px-3 text-base text-hueso placeholder:text-humo outline-none"
             />
           </div>
           <input
             type="email"
             required
+            aria-label="Correo electrónico"
             placeholder="Correo electrónico"
             maxLength={254}
             value={email}
@@ -164,6 +168,7 @@ export default function Page() {
             type="password"
             required
             minLength={10}
+            aria-label="Contraseña (mín. 10 caracteres)"
             placeholder="Contraseña (mín. 10 caracteres)"
             maxLength={72}
             value={password}
@@ -174,6 +179,7 @@ export default function Page() {
             type="password"
             required
             minLength={10}
+            aria-label="Confirmar contraseña"
             placeholder="Confirmar contraseña"
             maxLength={72}
             value={passwordConfirm}
@@ -185,12 +191,12 @@ export default function Page() {
         <button
           type="submit"
           disabled={cargando}
-          className="mt-6 flex h-12 w-full items-center justify-center rounded-md bg-black text-sm font-semibold uppercase tracking-widest text-white transition-colors hover:bg-black/80 disabled:opacity-50"
+          className="boton boton-principal mt-6 w-full"
         >
           {cargando ? "Creando cuenta..." : "Crear cuenta"}
         </button>
 
-        <p className="mt-4 text-xs leading-relaxed text-zinc-500">
+        <p className="mt-4 text-sm leading-relaxed text-humo">
           Al crear tu cuenta aceptas los{" "}
           <Link href="/politicas/terminos" target="_blank" className="underline">
             Términos del servicio
@@ -203,9 +209,9 @@ export default function Page() {
           tutor legal.
         </p>
 
-        <p className="mt-6 text-center text-sm text-zinc-500">
-          ¿Ya tenés cuenta?{" "}
-          <EnlaceCuenta href="/login" className="font-medium text-black underline">
+        <p className="mt-6 text-center text-sm text-humo">
+          ¿Ya tienes cuenta?{" "}
+          <EnlaceCuenta href="/login" className="font-medium text-hueso underline">
             Ingresa
           </EnlaceCuenta>
         </p>

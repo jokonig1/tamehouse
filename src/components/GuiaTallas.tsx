@@ -23,8 +23,8 @@ export default function GuiaTallas({
   const columnas = Array.from(new Set(filas.flatMap((f) => f.medidas.map((m) => m.etiqueta))));
 
   return (
-    <details className="group mt-4 max-w-md rounded-md border border-black/15">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-md px-4 py-3 text-sm font-semibold text-black transition-opacity hover:opacity-70 [&::-webkit-details-marker]:hidden">
+    <details className="group mt-4 rounded-xl bg-grafito">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 min-h-13 rounded-xl px-5 py-3 text-base font-bold hover:underline [&::-webkit-details-marker]:hidden">
         Guía de tallas
         <svg
           viewBox="0 0 24 24"
@@ -38,10 +38,10 @@ export default function GuiaTallas({
         </svg>
       </summary>
 
-      <div className="px-4 pb-4">
-        <table className="w-full text-center text-sm text-black">
+      <div className="px-5 pb-5">
+        <table className="w-full text-center text-base">
           <thead>
-            <tr className="border-b border-black/15 text-xs uppercase tracking-wide text-black/60">
+            <tr className="border-b border-white/25">
               <th scope="col" className="py-2 font-semibold">
                 Talla
               </th>
@@ -56,8 +56,8 @@ export default function GuiaTallas({
             {filas.map((f) => (
               <tr
                 key={f.talla}
-                className={`border-b border-black/10 last:border-b-0 ${
-                  f.talla === tallaElegida ? "bg-black/5" : ""
+                className={`border-b border-white/15 last:border-b-0 ${
+                  f.talla === tallaElegida ? "bg-white/10" : ""
                 }`}
               >
                 <th scope="row" className="py-2.5 font-bold">
@@ -72,7 +72,7 @@ export default function GuiaTallas({
             ))}
           </tbody>
         </table>
-        <p className="mt-3 text-xs leading-relaxed text-black/60">
+        <p className="mt-3 text-sm leading-relaxed text-humo">
           Son medidas de la prenda extendida, no de tu cuerpo. Compáralas con una que ya te quede
           bien.
         </p>

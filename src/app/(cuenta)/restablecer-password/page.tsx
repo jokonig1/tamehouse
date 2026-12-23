@@ -5,7 +5,7 @@ import { useState, type FormEvent } from "react";
 import { supabase } from "@/lib/supabase";
 
 const inputClass =
-  "h-12 w-full rounded-md border border-black/15 bg-white px-4 text-sm text-black placeholder:text-black/40 outline-none focus:border-black/40";
+  "campo";
 
 export default function Page() {
   const router = useRouter();
@@ -41,18 +41,19 @@ export default function Page() {
   }
 
   return (
-    <div className="flex min-h-[calc(100vh-5rem)] items-center justify-center bg-white px-6 text-black">
-      <form onSubmit={manejarSubmit} className="w-full max-w-sm">
-        <h1 className="text-3xl font-extrabold uppercase tracking-tight">Nueva contraseña</h1>
-        <p className="mt-2 text-sm text-zinc-500">Elegí una nueva contraseña para tu cuenta.</p>
+    <div className="flex min-h-[calc(100vh-5rem)] items-center justify-center luz-izq bg-negro px-4 py-12 text-hueso">
+      <form onSubmit={manejarSubmit} className="w-full max-w-md rounded-[2rem] bg-carbon p-6 sm:p-10">
+        <h1 className="titulo text-4xl">Nueva contraseña</h1>
+        <p className="mt-2 text-sm text-humo">Elige una nueva contraseña para tu cuenta.</p>
 
-        {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
+        {error && <p className="mt-4 text-sm text-aviso">{error}</p>}
 
         <div className="mt-6 flex flex-col gap-3">
           <input
             type="password"
             required
             minLength={10}
+            aria-label="Nueva contraseña (mín. 10 caracteres)"
             placeholder="Nueva contraseña (mín. 10 caracteres)"
             maxLength={72}
             value={password}
@@ -63,6 +64,7 @@ export default function Page() {
             type="password"
             required
             minLength={10}
+            aria-label="Confirmar contraseña"
             placeholder="Confirmar contraseña"
             maxLength={72}
             value={passwordConfirm}
@@ -74,7 +76,7 @@ export default function Page() {
         <button
           type="submit"
           disabled={cargando}
-          className="mt-6 flex h-12 w-full items-center justify-center rounded-md bg-black text-sm font-semibold uppercase tracking-widest text-white transition-colors hover:bg-black/80 disabled:opacity-50"
+          className="boton boton-principal mt-6 w-full"
         >
           {cargando ? "Guardando..." : "Guardar contraseña"}
         </button>

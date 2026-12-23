@@ -1,129 +1,68 @@
 import Image from "next/image";
-import type { Show } from "@/lib/shows";
+import FondoDifuso from "@/components/FondoDifuso";
+import { lugarShow, partesFecha, type Show } from "@/lib/shows";
 
-function partesFecha(fecha: string) {
-  const partes = new Intl.DateTimeFormat("es-CL", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  }).formatToParts(new Date(fecha));
-
-  const dia = partes.find((p) => p.type === "day")?.value ?? "";
-  const mes = (partes.find((p) => p.type === "month")?.value ?? "").replace(".", "");
-  const anio = partes.find((p) => p.type === "year")?.value ?? "";
-
-  return { dia, mes: mes.toUpperCase(), anio };
-}
-
-export default function ShowCard({ show }: { show: Show }) {
+// Franja de lado a lado con el afiche desenfocado de fondo. En los shows
+// pasados el afiche está en blanco y negro, y vuelve a color con el mouse.
+export default function ShowCard({ show, pasado = false }: { show: Show; pasado?: boolean }) {
   const { dia, mes, anio } = partesFecha(show.fecha);
-  const diaConCero = dia.padStart(2, "0");
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-zinc-950">
-      <span
-        aria-hidden
-        className="pointer-events-none absolute -right-4 top-1/2 hidden -translate-y-1/2 select-none text-[13rem] leading-none font-black text-white/10 sm:block"
-      >
-        {diaConCero}
-      </span>
+    <li className="group sube relative isolate overflow-hidden rounded-[1.75rem] bg-carbon ring-1 ring-white/10">
+      {show.imagen_url && (
+        <FondoDifuso url={show.imagen_url} gris={pasado} className="-z-10 opacity-30" />
+      )}
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-5 gap-y-6 p-5 sm:px-10 sm:py-8 lg:grid-cols-[13rem_minmax(0,1fr)_auto_auto] lg:gap-x-10">
+        <p className="flex items-end gap-3 lg:block">
+          <span className="titulo block text-7xl leading-[0.8]! tabular-nums text-lobo transition-transform duration-500 ease-out group-hover:-translate-y-1 lg:text-8xl">
+            {dia}
+          </span>
+          <span className="block text-lg font-bold lg:mt-4">
+            {mes} {anio}
+          </span>
+        </p>
 
-      <div className="relative grid grid-cols-1 gap-8 p-6 sm:grid-cols-[220px_1fr] sm:p-10">
-        <div className="relative mx-auto aspect-[3/4] w-full max-w-[220px] overflow-hidden rounded-lg bg-zinc-800 shadow-xl">
-          {show.imagen_url ? (
+        {show.imagen_url && (
+          <div className="relative aspect-[4/5] w-24 rotate-2 overflow-hidden rounded-xl shadow-2xl ring-1 ring-white/15 transition-transform duration-500 ease-out will-change-transform group-hover:-rotate-2 group-hover:scale-105 sm:w-36 lg:order-3">
             <Image
               src={show.imagen_url}
               alt={`Afiche ${show.titulo}`}
               fill
-              sizes="220px"
-              className="object-cover"
+              sizes="(min-width: 640px) 9rem, 6rem"
+              className={`object-cover ${pasado ? "grayscale" : ""}`}
             />
-          ) : (
-            <div className="flex h-full w-full flex-col items-center justify-center gap-4 border border-white/10 p-6 text-center">
-              <p className="text-2xl leading-none font-extrabold tracking-tight text-white uppercase">
-                {show.titulo}
-              </p>
-              <div className="h-px w-10 bg-white/20" />
-              <p className="text-sm font-medium tracking-widest text-white/60 uppercase">
-                {show.ciudad}
-              </p>
-            </div>
-          )}
-        </div>
-
-        <div className="flex flex-col justify-center">
-          <span className="text-xs font-semibold tracking-[0.3em] text-white/50 uppercase">
-            Tour Aerstame
-          </span>
-          <h2 className="mt-1 text-4xl leading-none font-extrabold tracking-tight text-white uppercase sm:text-6xl">
-            {show.titulo}
-          </h2>
-
-          <div className="mt-5 flex items-center gap-2 text-sm text-white/70">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={1.5}
-              className="h-4 w-4 shrink-0"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M12 21s7-6.1 7-11.5A7 7 0 0 0 5 9.5C5 14.9 12 21 12 21Z"
+            {pasado && (
+              <Image
+                src={show.imagen_url}
+                alt=""
+                fill
+                sizes="(min-width: 640px) 9rem, 6rem"
+                className="object-cover opacity-0 transition-opacity duration-500 ease-out will-change-[opacity] group-hover:opacity-100"
               />
-              <circle cx="12" cy="9.5" r="2.5" />
-            </svg>
-            {show.lugar && <span className="font-semibold text-white">{show.lugar}</span>}
-            <span>
-              {show.lugar ? "·" : ""} {show.ciudad}
-            </span>
-          </div>
-
-          <div className="mt-5 flex items-end gap-4">
-            <div className="flex items-end gap-3">
-              <span className="text-6xl leading-none font-black text-white">{dia}</span>
-              <div className="flex flex-col pb-1 text-sm leading-tight font-bold uppercase">
-                <span className="text-white">{mes}</span>
-                <span className="text-white/50">{anio}</span>
-              </div>
-            </div>
-
-            {show.hora && (
-              <>
-                <div className="h-10 w-px bg-white/15" />
-                <div className="flex flex-col pb-1 text-sm leading-tight font-bold uppercase">
-                  <span className="text-white">{show.hora}</span>
-                  <span className="text-white/50">Hrs</span>
-                </div>
-              </>
             )}
           </div>
+        )}
 
-          {show.link_entradas && (
-            <a
-              href={show.link_entradas}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-6 inline-flex w-fit items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold tracking-wide text-black uppercase transition-opacity hover:opacity-90"
-            >
-              Comprar entradas
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={2}
-                className="h-4 w-4"
-              >
-                <path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14M13 6l6 6-6 6" />
-              </svg>
-            </a>
-          )}
+        <div className="col-span-2 lg:col-span-1">
+          {pasado && <p className="mb-2 text-base text-white/75">Ya pasó</p>}
+          <h3 className="titulo text-3xl break-words sm:text-5xl">{show.titulo}</h3>
+          <p className="mt-3 text-base sm:text-lg">
+            {lugarShow(show)}
+            {show.hora && `, ${show.hora.slice(0, 5)} hrs`}
+          </p>
         </div>
+
+        {!pasado && show.link_entradas && (
+          <a
+            href={show.link_entradas}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="boton boton-principal col-span-2 lg:order-4 lg:col-span-1 lg:col-start-4"
+          >
+            Comprar entradas
+          </a>
+        )}
       </div>
-    </div>
+    </li>
   );
 }

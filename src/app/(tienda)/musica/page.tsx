@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import EmbedBox from "@/components/EmbedBox";
+import ProductGrid from "@/components/ProductGrid";
+import TituloAnimado from "@/components/TituloAnimado";
 import { getConfiguracionMusica } from "@/lib/musica";
+import { getProductos } from "@/lib/productos";
 
 export const metadata: Metadata = {
   title: "Música",
@@ -14,27 +17,45 @@ export const metadata: Metadata = {
 export const revalidate = 60;
 
 export default async function Page() {
-  const configuracion = await getConfiguracionMusica();
+  const [configuracion, productos] = await Promise.all([getConfiguracionMusica(), getProductos()]);
   const spotifyUrl = configuracion.spotify_url;
   const videoUrl = configuracion.youtube_url;
   const videoUrl2 = configuracion.youtube_url_2 ?? null;
 
+  // Se reconoce por palabras y no por el nombre exacto, para que también
+  // entren categorías futuras como "Vinilos de colección" o "Cassettes".
+  const discos = productos.filter((p) => /vinilo|disco|\bcds?\b|cassette|casete/i.test(p.categoria ?? ""));
+
   return (
-    <div className="min-h-[calc(100vh-5rem)] bg-black text-white">
-      <div className="mx-auto w-full max-w-6xl px-6 py-6">
-        <h1 className="text-3xl font-extrabold uppercase tracking-tight sm:hidden">
-          Música
-        </h1>
-
-        <div className="mt-5 sm:mt-0">
-          <EmbedBox url={spotifyUrl} tipo="spotify" titulo="Reproductor de Spotify" />
-
-          <div className="-mt-10 grid grid-cols-2 gap-4">
+    <div>
+      <section className="bg-negro text-hueso">
+        <div className="mx-auto w-full max-w-[90rem] px-4 pb-16 pt-10 sm:px-10 lg:pt-8">
+          <TituloAnimado
+            texto="Música"
+            nivel="h1"
+            className="text-[17vw] leading-[0.9]! sm:text-7xl 2xl:text-8xl"
+          />
+          <div className="mt-8 sm:mt-12">
+            <EmbedBox url={spotifyUrl} tipo="spotify" titulo="Reproductor de Spotify" />
+          </div>
+          <div className="mt-4 grid gap-4 sm:mt-6 sm:grid-cols-2 sm:gap-6">
             <EmbedBox url={videoUrl} tipo="video" titulo="Video oficial" />
             <EmbedBox url={videoUrl2} tipo="video" titulo="Video oficial" />
           </div>
         </div>
-      </div>
+      </section>
+
+      {discos.length > 0 && (
+        <section className="luz-der overflow-x-clip bg-carbon">
+          <div className="mx-auto w-full max-w-[120rem] px-4 py-14 sm:px-10">
+            <TituloAnimado texto="¡Escúchalo en tu casa!" className="text-5xl 2xl:text-7xl" />
+            <p className="mb-8 mt-4 text-lg text-white/80">
+              Llévate la música de Aerstame en formato físico.
+            </p>
+            <ProductGrid productos={discos} />
+          </div>
+        </section>
+      )}
     </div>
   );
 }

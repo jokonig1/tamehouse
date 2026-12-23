@@ -47,8 +47,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
 
   if (!producto) {
     return (
-      <div className="flex min-h-[calc(100vh-5rem)] items-center justify-center bg-white text-black">
-        <p className="text-zinc-500">Producto no encontrado.</p>
+      <div className="flex min-h-[calc(100vh-5rem)] items-center justify-center bg-negro text-hueso">
+        <p className="text-lg">Producto no encontrado.</p>
       </div>
     );
   }
@@ -58,24 +58,24 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     cargarImagenes(producto.id),
   ]);
 
-  return (
-    <div className="min-h-[calc(100vh-5rem)] w-full bg-white text-black">
-      <div className="px-6 pt-6 sm:px-12">
-        <VolverAtras />
-      </div>
 
-      <div className="grid w-full lg:grid-cols-2">
-        <div className="flex items-center justify-center">
+  return (
+    <div className="luz-izq grid w-full bg-carbon text-hueso lg:min-h-[calc(100vh-5rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div>
+        <div className="lg:sticky lg:top-20">
+          <div className="absolute z-10 px-4 pt-3 sm:px-10 sm:pt-6">
+            <VolverAtras />
+          </div>
           <ProductoGaleria imagenes={imagenes} nombre={producto.nombre} />
         </div>
+      </div>
 
-        <div className="flex items-start px-6 py-10 sm:px-12">
-          <ProductoDetalle
-            producto={producto}
-            variantes={variantes}
-            imagenUrl={imagenes[0]?.url ?? null}
-          />
-        </div>
+      <div className="px-4 py-10 sm:px-10 lg:px-14 lg:pb-8 lg:pt-20">
+        <ProductoDetalle
+          producto={producto}
+          variantes={variantes}
+          imagenUrl={imagenes[0]?.url ?? null}
+        />
       </div>
     </div>
   );

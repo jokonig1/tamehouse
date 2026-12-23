@@ -7,7 +7,7 @@ import { supabase } from "@/lib/supabase";
 import { volverDeLaUrl } from "@/lib/volver";
 
 const inputClass =
-  "h-12 w-full rounded-md border border-black/15 bg-white px-4 text-sm text-black placeholder:text-black/40 outline-none focus:border-black/40";
+  "campo";
 
 export default function Page() {
   const router = useRouter();
@@ -67,7 +67,7 @@ export default function Page() {
     );
 
     if (recuperarError) {
-      setErrorRecuperar("No pudimos enviar el correo. Intentá de nuevo.");
+      setErrorRecuperar("No pudimos enviar el correo. Intenta de nuevo.");
       setEnviandoRecuperar(false);
       return;
     }
@@ -78,24 +78,25 @@ export default function Page() {
 
   if (modoRecuperar) {
     return (
-      <div className="flex min-h-[calc(100vh-5rem)] items-center justify-center bg-white px-6 text-black">
-        <form onSubmit={manejarRecuperar} className="w-full max-w-sm">
-          <h1 className="text-3xl font-extrabold uppercase tracking-tight">
+      <div className="flex min-h-[calc(100vh-5rem)] items-center justify-center luz-izq bg-negro px-4 py-12 text-hueso">
+        <form onSubmit={manejarRecuperar} className="w-full max-w-md rounded-[2rem] bg-carbon p-6 sm:p-10">
+          <h1 className="titulo text-4xl">
             Recuperar contraseña
           </h1>
-          <p className="mt-2 text-sm text-zinc-500">
-            Ingresá tu correo y te mandamos instrucciones para restablecerla.
+          <p className="mt-2 text-sm text-humo">
+            Ingresa tu correo y te mandamos instrucciones para restablecerla.
           </p>
 
-          {errorRecuperar && <p className="mt-4 text-sm text-red-600">{errorRecuperar}</p>}
+          {errorRecuperar && <p className="mt-4 text-sm text-aviso">{errorRecuperar}</p>}
           {mensajeRecuperar && (
-            <p className="mt-4 text-sm text-zinc-600">{mensajeRecuperar}</p>
+            <p className="mt-4 text-sm text-humo">{mensajeRecuperar}</p>
           )}
 
           <div className="mt-6">
             <input
               type="email"
               required
+              aria-label="Correo electrónico"
               placeholder="Correo electrónico"
               maxLength={254}
               value={emailRecuperar}
@@ -107,7 +108,7 @@ export default function Page() {
           <button
             type="submit"
             disabled={enviandoRecuperar}
-            className="mt-6 flex h-12 w-full items-center justify-center rounded-md bg-black text-sm font-semibold uppercase tracking-widest text-white transition-colors hover:bg-black/80 disabled:opacity-50"
+            className="boton boton-principal mt-6 w-full"
           >
             {enviandoRecuperar ? "Enviando..." : "Enviar instrucciones"}
           </button>
@@ -115,7 +116,7 @@ export default function Page() {
           <button
             type="button"
             onClick={() => setModoRecuperar(false)}
-            className="mt-6 block w-full text-center text-sm font-medium text-zinc-500 hover:text-black"
+            className="mt-6 block w-full text-center text-sm font-medium text-humo hover:text-hueso"
           >
             ‹ Volver a ingresar
           </button>
@@ -125,17 +126,18 @@ export default function Page() {
   }
 
   return (
-    <div className="flex min-h-[calc(100vh-5rem)] items-center justify-center bg-white px-6 text-black">
-      <form onSubmit={manejarSubmit} className="w-full max-w-sm">
-        <h1 className="text-3xl font-extrabold uppercase tracking-tight">Ingresa</h1>
-        <p className="mt-2 text-sm text-zinc-500">Accedé a tu cuenta para ver tus pedidos.</p>
+    <div className="flex min-h-[calc(100vh-5rem)] items-center justify-center luz-izq bg-negro px-4 py-12 text-hueso">
+      <form onSubmit={manejarSubmit} className="w-full max-w-md rounded-[2rem] bg-carbon p-6 sm:p-10">
+        <h1 className="titulo text-4xl">Ingresa</h1>
+        <p className="mt-2 text-sm text-humo">Accede a tu cuenta para ver tus pedidos.</p>
 
-        {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
+        {error && <p className="mt-4 text-sm text-aviso">{error}</p>}
 
         <div className="mt-6 flex flex-col gap-3">
           <input
             type="email"
             required
+            aria-label="Correo electrónico"
             placeholder="Correo electrónico"
             maxLength={254}
             value={email}
@@ -145,6 +147,7 @@ export default function Page() {
           <input
             type="password"
             required
+            aria-label="Contraseña"
             placeholder="Contraseña"
             maxLength={72}
             value={password}
@@ -156,7 +159,7 @@ export default function Page() {
         <button
           type="button"
           onClick={() => setModoRecuperar(true)}
-          className="mt-3 text-sm font-medium text-zinc-500 hover:text-black"
+          className="mt-3 text-sm font-medium text-humo hover:text-hueso"
         >
           ¿Olvidaste tu contraseña?
         </button>
@@ -164,14 +167,14 @@ export default function Page() {
         <button
           type="submit"
           disabled={cargando}
-          className="mt-6 flex h-12 w-full items-center justify-center rounded-md bg-black text-sm font-semibold uppercase tracking-widest text-white transition-colors hover:bg-black/80 disabled:opacity-50"
+          className="boton boton-principal mt-6 w-full"
         >
           {cargando ? "Ingresando..." : "Ingresar"}
         </button>
 
-        <p className="mt-6 text-center text-sm text-zinc-500">
-          ¿No tenés cuenta?{" "}
-          <EnlaceCuenta href="/registro" className="font-medium text-black underline">
+        <p className="mt-6 text-center text-sm text-humo">
+          ¿No tienes cuenta?{" "}
+          <EnlaceCuenta href="/registro" className="font-medium text-hueso underline">
             Regístrate
           </EnlaceCuenta>
         </p>
