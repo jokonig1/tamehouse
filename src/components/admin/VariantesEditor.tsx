@@ -266,7 +266,7 @@ export default function VariantesEditor({
       <div className="grid grid-cols-1 gap-6 md:grid-cols-[2fr_1fr]">
         {modoSimple ? (
           <div>
-            <h3 className="mb-2 text-xs font-medium uppercase tracking-widest text-zinc-600 dark:text-zinc-400">
+            <h3 className="mb-2 text-xs font-medium text-zinc-600 dark:text-zinc-400">
               Stock
             </h3>
             <input
@@ -274,12 +274,12 @@ export default function VariantesEditor({
               min={0}
               value={filas[0].stock}
               onChange={(e) => actualizarFila(0, { stock: e.target.value })}
-              className="w-24 border border-zinc-300 bg-transparent px-3 py-2 text-sm outline-none focus:border-black dark:border-zinc-700 dark:focus:border-white"
+              className="w-24 rounded-lg border border-zinc-300 bg-white dark:bg-zinc-900 px-3 py-2 text-sm outline-none transition-shadow focus:border-zinc-900 focus:ring-2 focus:ring-zinc-900/10 dark:border-zinc-700 dark:focus:border-white"
             />
             <button
               type="button"
               onClick={() => setModoAvanzado(true)}
-              className="mt-3 block text-xs font-medium uppercase tracking-widest hover:opacity-70"
+              className="mt-3 block text-xs font-medium hover:opacity-70"
             >
               + Vender por talla
             </button>
@@ -294,23 +294,23 @@ export default function VariantesEditor({
         )}
 
         <div>
-          <h3 className="mb-2 text-xs font-medium uppercase tracking-widest text-zinc-600 dark:text-zinc-400">
+          <h3 className="mb-2 text-xs font-medium text-zinc-600 dark:text-zinc-400">
             Precio original
           </h3>
           <PrecioInput
             value={precio}
             onChange={setPrecio}
-            className="w-32 border border-zinc-300 bg-transparent px-3 py-2 text-sm outline-none focus:border-black dark:border-zinc-700 dark:focus:border-white"
+            className="w-32 rounded-lg border border-zinc-300 bg-white dark:bg-zinc-900 px-3 py-2 text-sm outline-none transition-shadow focus:border-zinc-900 focus:ring-2 focus:ring-zinc-900/10 dark:border-zinc-700 dark:focus:border-white"
           />
 
-          <h3 className="mt-4 mb-2 text-xs font-medium uppercase tracking-widest text-zinc-600 dark:text-zinc-400">
+          <h3 className="mt-4 mb-2 text-xs font-medium text-zinc-600 dark:text-zinc-400">
             Oferta (opcional)
           </h3>
           <div className="flex items-center gap-2">
             <select
               value={tipoOferta}
               onChange={(e) => setTipoOferta(e.target.value as TipoOferta)}
-              className="border border-zinc-300 bg-transparent px-2 py-2 text-sm outline-none focus:border-black dark:border-zinc-700 dark:focus:border-white"
+              className="rounded-lg border border-zinc-300 bg-white dark:bg-zinc-900 px-2 py-2 text-sm outline-none transition-shadow focus:border-zinc-900 focus:ring-2 focus:ring-zinc-900/10 dark:border-zinc-700 dark:focus:border-white"
             >
               <option value="porcentaje">% dcto.</option>
               <option value="monto_fijo">$ dcto.</option>
@@ -320,7 +320,7 @@ export default function VariantesEditor({
               onChange={setValorOferta}
               prefijo={tipoOferta === "monto_fijo" ? "$" : null}
               sufijo={tipoOferta === "porcentaje" ? "%" : undefined}
-              className="w-28 border border-zinc-300 bg-transparent px-3 py-2 text-sm outline-none focus:border-black dark:border-zinc-700 dark:focus:border-white"
+              className="w-28 rounded-lg border border-zinc-300 bg-white dark:bg-zinc-900 px-3 py-2 text-sm outline-none transition-shadow focus:border-zinc-900 focus:ring-2 focus:ring-zinc-900/10 dark:border-zinc-700 dark:focus:border-white"
             />
             {valorOferta && (
               <button
@@ -344,14 +344,14 @@ export default function VariantesEditor({
                 </p>
               )}
 
-              <label className="mt-2 block text-xs font-medium uppercase tracking-widest text-zinc-600 dark:text-zinc-400">
+              <label className="mt-2 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
                 Vence (opcional)
               </label>
               <input
                 type="date"
                 value={ofertaHasta}
                 onChange={(e) => setOfertaHasta(e.target.value)}
-                className="mt-1 border border-zinc-300 bg-transparent px-3 py-2 text-sm outline-none focus:border-black dark:border-zinc-700 dark:focus:border-white"
+                className="mt-1 rounded-lg border border-zinc-300 bg-white dark:bg-zinc-900 px-3 py-2 text-sm outline-none transition-shadow focus:border-zinc-900 focus:ring-2 focus:ring-zinc-900/10 dark:border-zinc-700 dark:focus:border-white"
               />
             </>
           )}
@@ -362,14 +362,14 @@ export default function VariantesEditor({
         <button
           onClick={guardarCambios}
           disabled={guardando}
-          className="bg-black px-4 py-2 text-xs font-semibold uppercase tracking-widest text-white hover:opacity-70 disabled:opacity-50 dark:bg-white dark:text-black"
+          className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-700 disabled:opacity-50 dark:bg-white dark:text-black"
         >
           {guardando ? "Guardando..." : "Guardar cambios"}
         </button>
         <button
           onClick={cancelar}
           disabled={guardando}
-          className="border border-black/8 px-4 py-2 text-xs font-semibold uppercase tracking-widest hover:opacity-70 disabled:opacity-50 dark:border-white/[.145]"
+          className="rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium transition-colors hover:bg-zinc-50 dark:bg-transparent disabled:opacity-50 dark:border-white/[.145]"
         >
           Cancelar
         </button>

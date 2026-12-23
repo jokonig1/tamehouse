@@ -4,7 +4,9 @@ import Image from "next/image";
 import { urlMiniatura } from "@/lib/miniatura";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { useCart } from "@/lib/cart";
+import { vieneDeConfirmarCorreo } from "@/lib/volver";
+import { useCart, useRevisionCarrito } from "@/lib/cart";
+import AvisosCarrito from "@/components/AvisosCarrito";
 import { supabase } from "@/lib/supabase";
 import { REGIONES_CHILE } from "@/lib/shipping/comunas";
 
@@ -50,6 +52,16 @@ const inputClass =
 
 export default function Page() {
   const { items, subtotal, clearCart } = useCart();
+  // Al abrir el checkout se corrigen precios y stock con los de la base,
+  // para que el pedido no se rechace por una oferta que ya terminó.
+  const avisosCarrito = useRevisionCarrito();
+
+  // Cotizar el envío y pagar requieren sesión: se avisa arriba, antes
+  // de que la persona llene toda la dirección. null = todavía revisando.
+  const [sesionIniciada, setSesionIniciada] = useState<boolean | null>(null);
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => setSesionIniciada(!!data.user));
+  }, []);
 
   const [region, setRegion] = useState("");
   const [comuna, setComuna] = useState("");
@@ -63,6 +75,18 @@ export default function Page() {
   const [sucursalCodigo, setSucursalCodigo] = useState("");
   const [cargandoSucursales, setCargandoSucursales] = useState(false);
   const [errorSucursales, setErrorSucursales] = useState<string | null>(null);
+
+  // "Retiro en sucursal" solo se ofrece si hay al menos una sucursal
+  // activa cargada en sucursales_chilexpress (lectura pública por RLS).
+  // Mientras se revisa, o si la tabla está vacía, solo hay domicilio.
+  const [hayRetiro, setHayRetiro] = useState(false);
+  useEffect(() => {
+    supabase
+      .from("sucursales_chilexpress")
+      .select("id", { count: "exact", head: true })
+      .eq("activa", true)
+      .then(({ count, error }) => setHayRetiro(!error && (count ?? 0) > 0));
+  }, []);
 
   // Al elegir retiro en sucursal, se cargan las sucursales de la comuna.
   useEffect(() => {
@@ -180,6 +204,10 @@ export default function Page() {
   async function aplicarCodigo() {
     setErrorCodigo(null);
     if (!codigoInput.trim()) return;
+    if (!sesionIniciada) {
+      setErrorCodigo("Inicia sesión para usar un código de descuento.");
+      return;
+    }
 
     setAplicandoCodigo(true);
     const { data, error } = await supabase.rpc("validar_codigo_descuento", {
@@ -308,12 +336,21 @@ export default function Page() {
       clearCart();
     }
 
-    const respuesta = await fetch("/api/getnet", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ pedidoId }),
-    });
-    const datos = await respuesta.json();
+    let respuesta: Response;
+    let datos: { error?: string; processUrl?: string };
+    try {
+      respuesta = await fetch("/api/getnet", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pedidoId }),
+      });
+      datos = await respuesta.json();
+    } catch {
+      // El pedido ya quedó creado: el botón pasa a "Reintentar pago".
+      setCreandoPedido(false);
+      setErrorPedido("No se pudo conectar con Getnet. Intenta de nuevo en unos minutos.");
+      return;
+    }
     setCreandoPedido(false);
 
     if (!respuesta.ok || !datos.processUrl) {
@@ -327,6 +364,9 @@ export default function Page() {
   if (items.length === 0 && !pedidoPendienteId) {
     return (
       <div className="flex min-h-[calc(100vh-5rem)] flex-col items-center justify-center gap-4 bg-white text-black">
+        <div className="w-full max-w-md px-6">
+          <AvisosCarrito avisos={avisosCarrito} />
+        </div>
         <p className="text-black/60">Tu carrito está vacío.</p>
         <Link href="/" className="text-sm font-medium underline hover:opacity-70">
           Ir a la tienda
@@ -339,17 +379,41 @@ export default function Page() {
     <div className="grid min-h-[calc(100vh-5rem)] w-full bg-white text-black lg:grid-cols-2">
       <div className="border-b border-black/10 px-6 py-10 sm:px-12 lg:border-b-0 lg:border-r">
         <div className="mx-auto flex max-w-md flex-col gap-8">
+          <AvisosCarrito avisos={avisosCarrito} />
+          {sesionIniciada === false && (
+            <div className="rounded-md border border-black/15 bg-zinc-50 p-4 text-sm">
+              <p className="font-medium">
+                {vieneDeConfirmarCorreo()
+                  ? "Tu cuenta ya está confirmada. Inicia sesión para cotizar el envío y pagar."
+                  : "Inicia sesión para cotizar el envío y pagar."}
+              </p>
+              <p className="mt-1 text-black/60">
+                Tu carrito se mantiene.{" "}
+                <Link href="/login?volver=/checkout" className="font-medium text-black underline">
+                  Iniciar sesión
+                </Link>{" "}
+                o{" "}
+                <Link href="/registro?volver=/checkout" className="font-medium text-black underline">
+                  crear una cuenta
+                </Link>
+                .
+              </p>
+            </div>
+          )}
+
           <div>
             <h2 className="text-lg font-semibold">Contacto</h2>
             <div className="mt-3 grid grid-cols-2 gap-3">
               <input
                 placeholder="Nombre"
+                maxLength={60}
                 value={nombre}
                 onChange={(e) => setNombre(e.target.value)}
                 className={inputClass}
               />
               <input
                 placeholder="Apellidos"
+                maxLength={60}
                 value={apellidos}
                 onChange={(e) => setApellidos(e.target.value)}
                 className={inputClass}
@@ -358,6 +422,7 @@ export default function Page() {
             <input
               type="email"
               placeholder="Correo electrónico"
+              maxLength={254}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className={`${inputClass} mt-3`}
@@ -365,47 +430,49 @@ export default function Page() {
             <input
               type="tel"
               placeholder="Teléfono"
+              maxLength={20}
               value={telefono}
               onChange={(e) => setTelefono(e.target.value)}
               className={`${inputClass} mt-3`}
             />
-            <label className="mt-3 flex items-center gap-2 text-sm text-black/70">
-              <input type="checkbox" className="h-4 w-4" />
-              Enviarme novedades y ofertas por correo electrónico
-            </label>
           </div>
 
           <div>
             <h2 className="text-lg font-semibold">Entrega</h2>
 
             <div className="mt-3 flex flex-col gap-3">
-              <div className="grid grid-cols-2 gap-3">
-                {(
-                  [
-                    { valor: "domicilio", titulo: "Despacho a domicilio", detalle: "Chilexpress te lo lleva a tu casa" },
-                    { valor: "sucursal", titulo: "Retiro en sucursal", detalle: "Lo retiras en una sucursal Chilexpress" },
-                  ] as const
-                ).map((op) => (
-                  <label
-                    key={op.valor}
-                    className={`flex cursor-pointer flex-col gap-0.5 rounded-md border p-3 text-sm ${
-                      modalidad === op.valor ? "border-black" : "border-black/15"
-                    }`}
-                  >
-                    <span className="flex items-center gap-2 font-medium">
-                      <input
-                        type="radio"
-                        name="modalidad"
-                        checked={modalidad === op.valor}
-                        onChange={() => setModalidad(op.valor)}
-                        className="h-4 w-4 shrink-0"
-                      />
-                      {op.titulo}
-                    </span>
-                    <span className="pl-6 text-xs text-black/50">{op.detalle}</span>
-                  </label>
-                ))}
-              </div>
+              {hayRetiro && (
+                <div className="grid grid-cols-2 gap-3">
+                  {(
+                    [
+                      { valor: "domicilio", titulo: "Despacho a domicilio", detalle: "Chilexpress te lo lleva a tu casa" },
+                      { valor: "sucursal", titulo: "Retiro en sucursal", detalle: "Lo retiras en una sucursal Chilexpress" },
+                    ] as const
+                  ).map((op) => (
+                    <label
+                      key={op.valor}
+                      className={`flex cursor-pointer flex-col gap-0.5 rounded-md border p-3 text-sm ${
+                        modalidad === op.valor ? "border-black" : "border-black/15"
+                      }`}
+                    >
+                      <span className="flex items-center gap-2 font-medium">
+                        <input
+                          type="radio"
+                          name="modalidad"
+                          checked={modalidad === op.valor}
+                          onChange={() => setModalidad(op.valor)}
+                          className="h-4 w-4 shrink-0"
+                        />
+                        {op.titulo}
+                      </span>
+                      <span className="pl-6 text-xs text-black/50">{op.detalle}</span>
+                    </label>
+                  ))}
+                </div>
+              )}
+              {!hayRetiro && (
+                <p className="text-sm text-black/60">Despacho a domicilio con Chilexpress.</p>
+              )}
 
               <div className="grid grid-cols-2 gap-3">
                 <select
@@ -446,12 +513,14 @@ export default function Page() {
                   <div className="grid grid-cols-[1fr_120px] gap-3">
                     <input
                       placeholder="Calle"
+                      maxLength={100}
                       value={calleEnvio}
                       onChange={(e) => setCalleEnvio(e.target.value)}
                       className={inputClass}
                     />
                     <input
                       placeholder="Número"
+                      maxLength={10}
                       value={numeroEnvio}
                       onChange={(e) => setNumeroEnvio(e.target.value)}
                       className={inputClass}
@@ -460,6 +529,7 @@ export default function Page() {
 
                   <input
                     placeholder="Casa, departamento, etc. (opcional)"
+                    maxLength={50}
                     value={depto}
                     onChange={(e) => setDepto(e.target.value)}
                     className={inputClass}
@@ -498,10 +568,6 @@ export default function Page() {
                   )}
                 </>
               )}
-              <label className="flex items-center gap-2 text-sm text-black/70">
-                <input type="checkbox" className="h-4 w-4" />
-                Guardar mi información y consultar más rápidamente la próxima vez
-              </label>
             </div>
           </div>
 
@@ -593,6 +659,22 @@ export default function Page() {
               ? "Reintentar pago"
               : "Ir a pagar"}
           </button>
+          <p className="text-xs leading-relaxed text-black/50">
+            Al pagar aceptas nuestros{" "}
+            <Link href="/politicas/terminos" target="_blank" className="underline">
+              Términos del servicio
+            </Link>{" "}
+            y la{" "}
+            <Link href="/politicas/privacidad" target="_blank" className="underline">
+              Política de privacidad
+            </Link>
+            . Tienes derecho a retracto dentro de 10 días desde que recibes tu pedido y a 6 meses
+            de garantía legal (
+            <Link href="/politicas/devoluciones" target="_blank" className="underline">
+              ver política de devoluciones
+            </Link>
+            ).
+          </p>
         </div>
       </div>
 
@@ -649,6 +731,7 @@ export default function Page() {
             <div className="flex gap-3">
               <input
                 placeholder="Código de descuento"
+                maxLength={30}
                 value={codigoInput}
                 onChange={(e) => setCodigoInput(e.target.value)}
                 className={`${inputClass} bg-white`}

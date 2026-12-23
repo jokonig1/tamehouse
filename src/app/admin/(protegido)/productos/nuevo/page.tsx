@@ -168,18 +168,18 @@ export default function NuevoProductoPage() {
 
       <Link
         href="/admin/productos"
-        className="mb-2 inline-block text-xs font-medium uppercase tracking-widest hover:opacity-70"
+        className="mb-2 inline-block text-xs font-medium hover:opacity-70"
       >
         ← Volver
       </Link>
 
-      <h1 className="mb-6 text-3xl font-bold tracking-tight">Nuevo producto</h1>
+      <h1 className="mb-6 text-2xl font-semibold tracking-tight text-zinc-950 dark:text-white">Nuevo producto</h1>
 
       {error && <p className="mb-4 text-sm text-red-600 dark:text-red-400">{error}</p>}
 
       <form onSubmit={manejarSubmit} className="grid grid-cols-1 gap-6 lg:grid-cols-[2fr_1fr]">
         <div className={`${tarjetaClase} space-y-6`}>
-          <h2 className="text-sm font-semibold uppercase tracking-widest text-zinc-900 dark:text-zinc-100">
+          <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
             Información del producto
           </h2>
 
@@ -235,7 +235,7 @@ export default function NuevoProductoPage() {
                 }`}
               />
             </button>
-            <span className="text-xs font-semibold uppercase tracking-widest text-zinc-700 dark:text-zinc-300">
+            <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
               {activo ? "Visible en la tienda" : "Oculto de la tienda"}
             </span>
           </div>
@@ -247,9 +247,9 @@ export default function NuevoProductoPage() {
               <button
                 type="button"
                 onClick={() => setModoStock("unico")}
-                className={`rounded-full px-3 py-1.5 text-xs font-semibold uppercase tracking-widest ${
+                className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
                   modoStock === "unico"
-                    ? "bg-blue-600 text-white"
+                    ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900"
                     : "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400"
                 }`}
               >
@@ -258,9 +258,9 @@ export default function NuevoProductoPage() {
               <button
                 type="button"
                 onClick={() => setModoStock("talla")}
-                className={`rounded-full px-3 py-1.5 text-xs font-semibold uppercase tracking-widest ${
+                className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
                   modoStock === "talla"
-                    ? "bg-blue-600 text-white"
+                    ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900"
                     : "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400"
                 }`}
               >
@@ -293,7 +293,7 @@ export default function NuevoProductoPage() {
         </div>
 
         <div className={`${tarjetaClase} h-fit space-y-4`}>
-          <h2 className="text-sm font-semibold uppercase tracking-widest text-zinc-900 dark:text-zinc-100">
+          <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
             Imágenes
           </h2>
 
@@ -310,7 +310,7 @@ export default function NuevoProductoPage() {
           <button
             type="submit"
             disabled={guardando}
-            className="w-full rounded-full bg-blue-600 px-4 py-2.5 text-xs font-semibold uppercase tracking-widest text-white hover:opacity-80 disabled:opacity-50"
+            className="w-full rounded-lg bg-zinc-900 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200 disabled:opacity-50"
           >
             {guardando ? "Creando..." : "Crear producto"}
           </button>

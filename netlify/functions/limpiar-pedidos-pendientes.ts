@@ -70,6 +70,17 @@ const handler = async () => {
   }
 
   console.log(`limpiar-pedidos-pendientes: revisados ${pedidos?.length ?? 0}, procesados ${procesados}.`);
+
+  // Borra datos que ya no se necesitan (cotizaciones vencidas, intentos
+  // de login y de códigos viejos, auditoría de más de un año). Ver
+  // limpiar_datos_vencidos() en schema.sql. Si falla, solo se registra:
+  // no afecta la revisión de pedidos de arriba.
+  const { data: borrados, error: errorLimpieza } = await supabase.rpc("limpiar_datos_vencidos");
+  if (errorLimpieza) {
+    console.error("limpiar-pedidos-pendientes: falló la limpieza de datos vencidos:", errorLimpieza.message);
+  } else {
+    console.log("limpiar-pedidos-pendientes: datos vencidos borrados:", JSON.stringify(borrados));
+  }
   return new Response("ok");
 };
 

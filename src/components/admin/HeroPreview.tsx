@@ -87,16 +87,16 @@ export default function HeroPreview({ slides, titulo, subtitulo }: HeroPreviewPr
   return (
     <div>
       <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h2 className="text-sm font-semibold uppercase tracking-widest text-zinc-900 dark:text-zinc-100">
+        <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
           Previsualización
         </h2>
-        <div className="inline-flex w-fit rounded-full border border-black/8 p-1 dark:border-white/[.145]">
+        <div className="inline-flex w-fit rounded-full border border-zinc-200 p-1 dark:border-white/[.145]">
           <button
             type="button"
             onClick={() => setModo("mobile")}
-            className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold uppercase tracking-widest transition-colors ${
+            className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
               esMobile
-                ? "bg-black text-white dark:bg-white dark:text-black"
+                ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900"
                 : "text-zinc-600 hover:opacity-70 dark:text-zinc-400"
             }`}
           >
@@ -106,9 +106,9 @@ export default function HeroPreview({ slides, titulo, subtitulo }: HeroPreviewPr
           <button
             type="button"
             onClick={() => setModo("desktop")}
-            className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold uppercase tracking-widest transition-colors ${
+            className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
               !esMobile
-                ? "bg-black text-white dark:bg-white dark:text-black"
+                ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900"
                 : "text-zinc-600 hover:opacity-70 dark:text-zinc-400"
             }`}
           >
@@ -146,7 +146,7 @@ export default function HeroPreview({ slides, titulo, subtitulo }: HeroPreviewPr
           {esMobile ? (
             <IconoHamburguesa className="h-5 w-5" />
           ) : (
-            <nav className="flex items-center gap-[6%] text-[0.85cqw] font-medium uppercase tracking-widest">
+            <nav className="flex items-center gap-[6%] text-[0.85cqw] font-medium">
               <span>Tienda</span>
               <span>Música</span>
             </nav>
@@ -168,7 +168,7 @@ export default function HeroPreview({ slides, titulo, subtitulo }: HeroPreviewPr
               </>
             ) : (
               <>
-                <div className="flex items-center gap-[3%] text-[0.85cqw] font-medium uppercase tracking-widest">
+                <div className="flex items-center gap-[3%] text-[0.85cqw] font-medium">
                   <IconoUsuario className="h-[1.6cqw] w-[1.6cqw]" />
                   <span>Josefa</span>
                 </div>

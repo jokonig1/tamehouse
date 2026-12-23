@@ -1,9 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import EnlaceCuenta from "@/components/EnlaceCuenta";
 import { supabase } from "@/lib/supabase";
+import { volverDeLaUrl } from "@/lib/volver";
 
 const inputClass =
   "h-12 w-full rounded-md border border-black/15 bg-white px-4 text-sm text-black placeholder:text-black/40 outline-none focus:border-black/40";
@@ -26,13 +27,22 @@ export default function Page() {
     setError(null);
     setCargando(true);
 
-    const respuesta = await fetch("/api/auth/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
-    });
-
-    const resultado = await respuesta.json();
+    // Si el servidor falla (o responde algo que no es JSON), se muestra
+    // un error en vez de dejar el botón cargando para siempre.
+    let respuesta: Response;
+    let resultado: { error?: string; rol?: string };
+    try {
+      respuesta = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      resultado = await respuesta.json();
+    } catch {
+      setError("No se pudo ingresar. Intenta de nuevo en unos minutos.");
+      setCargando(false);
+      return;
+    }
 
     if (!respuesta.ok) {
       setError(resultado.error ?? "No se pudo ingresar.");
@@ -40,7 +50,8 @@ export default function Page() {
       return;
     }
 
-    router.push(resultado.rol === "admin" ? "/admin/pedidos" : "/mi-cuenta");
+    // Si venía del checkout, vuelve ahí para terminar la compra.
+    router.push(volverDeLaUrl() ?? (resultado.rol === "admin" ? "/admin/pedidos" : "/mi-cuenta"));
     router.refresh();
   }
 
@@ -86,6 +97,7 @@ export default function Page() {
               type="email"
               required
               placeholder="Correo electrónico"
+              maxLength={254}
               value={emailRecuperar}
               onChange={(e) => setEmailRecuperar(e.target.value)}
               className={inputClass}
@@ -125,6 +137,7 @@ export default function Page() {
             type="email"
             required
             placeholder="Correo electrónico"
+            maxLength={254}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             className={inputClass}
@@ -133,6 +146,7 @@ export default function Page() {
             type="password"
             required
             placeholder="Contraseña"
+            maxLength={72}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             className={inputClass}
@@ -157,9 +171,9 @@ export default function Page() {
 
         <p className="mt-6 text-center text-sm text-zinc-500">
           ¿No tenés cuenta?{" "}
-          <Link href="/registro" className="font-medium text-black underline">
+          <EnlaceCuenta href="/registro" className="font-medium text-black underline">
             Regístrate
-          </Link>
+          </EnlaceCuenta>
         </p>
       </form>
     </div>

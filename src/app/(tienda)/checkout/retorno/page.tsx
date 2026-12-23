@@ -1,7 +1,14 @@
+import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { createSupabaseServerClient } from "@/lib/supabaseServer";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { procesarConfirmacionPedido } from "@/lib/pedidos";
+import { registrarError } from "@/lib/registro";
+
+export const metadata: Metadata = {
+  title: "Estado del pago",
+};
 
 type TipoMensaje = "exito" | "error" | "pendiente";
 
@@ -45,18 +52,21 @@ function Mensaje({
   enlaceHref,
   enlaceLabel,
   tipo,
+  nota,
 }: {
   titulo: string;
   texto: string;
   enlaceHref: string;
   enlaceLabel: string;
   tipo?: TipoMensaje;
+  nota?: ReactNode;
 }) {
   return (
     <div className="flex min-h-[calc(100vh-5rem)] flex-col items-center justify-center gap-5 bg-white px-6 text-center text-black">
       {tipo && <IconoEstado tipo={tipo} />}
       <h1 className="text-2xl font-bold">{titulo}</h1>
       <p className="max-w-sm text-sm text-black/60">{texto}</p>
+      {nota && <p className="max-w-sm text-xs text-black/50">{nota}</p>}
       <Link
         href={enlaceHref}
         className="mt-2 flex h-12 items-center justify-center rounded-md bg-black px-8 text-sm font-semibold uppercase tracking-widest text-white transition-colors hover:bg-black/80"
@@ -119,7 +129,7 @@ export default async function Page({
       // Se muestra el estado que tenga el pedido (seguirá pendiente) y
       // el error queda en el log del servidor; el webhook o la limpieza
       // automática lo vuelven a intentar.
-      console.error("Error confirmando el pago al volver de Getnet:", err);
+      registrarError("Error confirmando el pago al volver de Getnet", err);
     }
   }
 
@@ -137,6 +147,16 @@ export default async function Page({
         tipo="exito"
         titulo="¡Pago confirmado!"
         texto="Tu pedido quedó pagado y ya estamos preparándolo."
+        nota={
+          <>
+            Tienes 10 días desde que recibes tu pedido para arrepentirte de la compra y 6 meses de
+            garantía legal si un producto viene con fallas. Más detalles en la{" "}
+            <Link href="/politicas/devoluciones" className="underline hover:opacity-70">
+              política de cambios y devoluciones
+            </Link>
+            .
+          </>
+        }
         enlaceHref="/mi-cuenta/pedidos"
         enlaceLabel="Ver mis pedidos"
       />

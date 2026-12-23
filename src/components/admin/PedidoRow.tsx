@@ -14,6 +14,20 @@ function formatoFecha(fechaIso: string) {
   return `${dia}/${mes}/${fecha.getFullYear()}`;
 }
 
+// El comprobante del pedido se arma como HTML en una ventana nueva del mismo sitio.
+// Nombre y dirección los escribe el cliente: sin escaparlos, alguien
+// podría registrarse con un "nombre" que sea código y ejecutarlo en la
+// sesión del admin al imprimir (XSS). Por eso todo texto que venga de
+// la base pasa por acá antes de entrar al HTML.
+function escaparHtml(texto: string): string {
+  return texto
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 const ESTADOS: {
   valor: EstadoPedido;
   label: string;
@@ -230,7 +244,7 @@ export default function PedidoRow({ pedido }: PedidoRowProps) {
     ventana.print();
   }
 
-  function imprimirBoleta() {
+  function imprimirComprobante() {
     const ventana = window.open("", "_blank", "width=420,height=640");
     if (!ventana) return;
 
@@ -239,7 +253,7 @@ export default function PedidoRow({ pedido }: PedidoRowProps) {
         const variante = [item.talla, item.color].filter(Boolean).join(" · ");
         return `<tr>
           <td style="padding:6px 0;border-bottom:1px solid #ddd;">
-            ${item.productoNombre}${variante ? `<br /><span style="color:#777;font-size:11px;">${variante}</span>` : ""}
+            ${escaparHtml(item.productoNombre)}${variante ? `<br /><span style="color:#777;font-size:11px;">${escaparHtml(variante)}</span>` : ""}
           </td>
           <td style="padding:6px 0;border-bottom:1px solid #ddd;text-align:center;">×${item.cantidad}</td>
           <td style="padding:6px 0;border-bottom:1px solid #ddd;text-align:right;">${formatoPrecio.format(
@@ -252,7 +266,7 @@ export default function PedidoRow({ pedido }: PedidoRowProps) {
     ventana.document.write(`
       <html>
         <head>
-          <title>Boleta ${pedido.id.slice(0, 8).toUpperCase()}</title>
+          <title>Comprobante ${pedido.id.slice(0, 8).toUpperCase()}</title>
           <style>
             body { font-family: Arial, Helvetica, sans-serif; padding: 24px; color: #111; }
             h1 { font-size: 16px; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
@@ -260,19 +274,21 @@ export default function PedidoRow({ pedido }: PedidoRowProps) {
             .total { font-weight: bold; font-size: 15px; margin-top: 12px; text-align: right; }
             .direccion { margin-top: 20px; font-size: 13px; }
             .etiqueta { text-transform: uppercase; letter-spacing: 0.05em; color: #777; font-size: 11px; }
+            .nota { margin-top: 24px; font-size: 11px; color: #777; }
           </style>
         </head>
         <body>
           <h1>Pedido ${pedido.id.slice(0, 8).toUpperCase()}</h1>
-          <p>${pedido.clienteNombre ?? "Invitado"}</p>
+          <p>${escaparHtml(pedido.clienteNombre ?? "Invitado")}</p>
 
           <div class="direccion">
             <p class="etiqueta">Enviar a</p>
-            <p>${pedido.direccion ?? "-"}${pedido.comuna ? `, ${pedido.comuna}` : ""}</p>
+            <p>${escaparHtml(pedido.direccion ?? "-")}${pedido.comuna ? `, ${escaparHtml(pedido.comuna)}` : ""}</p>
           </div>
 
           <table>${filasItems}</table>
           <p class="total">Total: ${formatoPrecio.format(pedido.total)}</p>
+          <p class="nota">Comprobante interno del pedido. No es un documento tributario.</p>
         </body>
       </html>
     `);
@@ -284,7 +300,7 @@ export default function PedidoRow({ pedido }: PedidoRowProps) {
   const estadoInfo = ESTADOS.find((e) => e.valor === estado) ?? ESTADOS[0];
 
   return (
-    <div className="border-t border-black/8 dark:border-white/[.145]">
+    <div className="border-t border-zinc-200 dark:border-white/[.145]">
       <div
         role="button"
         tabIndex={0}
@@ -323,7 +339,7 @@ export default function PedidoRow({ pedido }: PedidoRowProps) {
                 value={estado}
                 disabled={guardandoEstado}
                 onChange={(e) => actualizarEstado(e.target.value as EstadoPedido)}
-                className="cursor-pointer appearance-none border-none bg-transparent p-0 text-xs font-semibold uppercase tracking-widest outline-none disabled:cursor-wait"
+                className="cursor-pointer appearance-none border-none bg-transparent p-0 text-xs font-semibold outline-none disabled:cursor-wait"
               >
                 {ESTADOS.map((e) => (
                   <option key={e.valor} value={e.valor} className="text-black">
@@ -358,7 +374,7 @@ export default function PedidoRow({ pedido }: PedidoRowProps) {
               value={estado}
               disabled={guardandoEstado}
               onChange={(e) => actualizarEstado(e.target.value as EstadoPedido)}
-              className="cursor-pointer appearance-none border-none bg-transparent p-0 text-xs font-semibold uppercase tracking-widest outline-none disabled:cursor-wait"
+              className="cursor-pointer appearance-none border-none bg-transparent p-0 text-xs font-semibold outline-none disabled:cursor-wait"
             >
               {ESTADOS.map((e) => (
                 <option key={e.valor} value={e.valor} className="text-black">
@@ -372,7 +388,7 @@ export default function PedidoRow({ pedido }: PedidoRowProps) {
       </div>
 
       {expandido && (
-        <div className="border-t border-black/8 bg-zinc-50 p-4 dark:border-white/[.145] dark:bg-zinc-900">
+        <div className="border-t border-zinc-200 bg-zinc-50 p-4 dark:border-white/[.145] dark:bg-zinc-900">
           <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
             <div className="flex flex-col gap-4">
               <div>
@@ -398,7 +414,7 @@ export default function PedidoRow({ pedido }: PedidoRowProps) {
                       {items.map((item) => (
                         <tr
                           key={item.id}
-                          className="border-t border-black/8 dark:border-white/[.145]"
+                          className="border-t border-zinc-200 dark:border-white/[.145]"
                         >
                           <td className="py-2 pr-2">
                             {item.productoNombre}
@@ -424,18 +440,18 @@ export default function PedidoRow({ pedido }: PedidoRowProps) {
               <div className="flex gap-2">
                 <button
                   type="button"
-                  onClick={imprimirBoleta}
+                  onClick={imprimirComprobante}
                   disabled={cargandoItems}
-                  className="w-fit bg-black px-4 py-2 text-xs font-semibold uppercase tracking-widest text-white hover:opacity-70 disabled:opacity-50 dark:bg-white dark:text-black"
+                  className="w-fit rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-900 transition-colors hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-600 dark:bg-transparent dark:text-white dark:hover:bg-white/10"
                 >
-                  Imprimir boleta
+                  Imprimir comprobante
                 </button>
 
                 <button
                   type="button"
                   onClick={imprimirEtiqueta}
                   disabled={cargandoEtiqueta || !(pedido.numero_seguimiento || etiquetaUrl)}
-                  className="w-fit border border-black px-4 py-2 text-xs font-semibold uppercase tracking-widest text-black hover:bg-black/5 disabled:opacity-50 dark:border-white dark:text-white dark:hover:bg-white/10"
+                  className="w-fit rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-900 transition-colors hover:bg-zinc-50 dark:bg-transparent disabled:opacity-50 dark:border-white dark:text-white dark:hover:bg-white/10"
                 >
                   {cargandoEtiqueta ? "Cargando..." : "Imprimir etiqueta"}
                 </button>
@@ -462,7 +478,7 @@ export default function PedidoRow({ pedido }: PedidoRowProps) {
                   type="button"
                   onClick={generarGuia}
                   disabled={generandoEnvio || cargandoItems || items.length === 0}
-                  className="w-fit bg-black px-4 py-2 text-xs font-semibold uppercase tracking-widest text-white hover:opacity-70 disabled:opacity-50 dark:bg-white dark:text-black"
+                  className="w-fit rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-700 disabled:opacity-50 dark:bg-white dark:text-black"
                 >
                   {generandoEnvio
                     ? "Generando..."

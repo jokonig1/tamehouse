@@ -5,6 +5,12 @@ import { getConfiguracionHero } from "@/lib/heroConfig";
 import { getHeroSlides } from "@/lib/heroSlides";
 import { getProductos } from "@/lib/productos";
 
+// Sin esto Next genera la página una sola vez al publicar y Netlify
+// la guarda en caché: lo que se cambia en el panel (productos, stock, fotos de portada y textos del home)
+// no se vería hasta la siguiente publicación. Con revalidate la página
+// se regenera como máximo una vez por minuto cuando alguien la visita.
+export const revalidate = 60;
+
 export default async function Home() {
   const [productos, heroSlides, heroConfig] = await Promise.all([
     getProductos(),

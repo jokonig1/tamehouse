@@ -61,7 +61,7 @@ export default function MedidasPorTalla({ filas, onActualizarFila }: MedidasPorT
 
   return (
     <div>
-      <h3 className="mb-1 text-xs font-medium uppercase tracking-widest text-zinc-600 dark:text-zinc-400">
+      <h3 className="mb-1 text-xs font-medium text-zinc-600 dark:text-zinc-400">
         Medidas por talla (opcional)
       </h3>
       <p className="mb-3 text-xs text-zinc-500 dark:text-zinc-400">
@@ -73,13 +73,13 @@ export default function MedidasPorTalla({ filas, onActualizarFila }: MedidasPorT
         <table className="border-collapse text-sm">
           <thead>
             <tr>
-              <th className="w-28 border border-zinc-200 bg-zinc-50 p-1.5 text-left text-xs font-medium uppercase tracking-widest text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
+              <th className="w-28 border border-zinc-200 bg-zinc-50 p-1.5 text-left text-xs font-medium text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
                 Medida
               </th>
               {columnas.map(({ fila }) => (
                 <th
                   key={fila.id ?? fila.talla}
-                  className="w-24 border border-zinc-200 bg-zinc-50 p-1.5 text-center text-xs font-semibold uppercase tracking-widest text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
+                  className="w-24 border border-zinc-200 bg-zinc-50 p-1.5 text-center text-xs font-semibold text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
                 >
                   {fila.talla}
                 </th>
@@ -127,7 +127,7 @@ export default function MedidasPorTalla({ filas, onActualizarFila }: MedidasPorT
       <button
         type="button"
         onClick={agregarFila}
-        className="mt-2 text-[10px] font-medium uppercase tracking-widest text-zinc-500 hover:text-black dark:text-zinc-400 dark:hover:text-white"
+        className="mt-2 text-[10px] font-medium text-zinc-500 hover:text-black dark:text-zinc-400 dark:hover:text-white"
       >
         + agregar medida
       </button>

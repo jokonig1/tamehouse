@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
+import TusDatos from "@/components/TusDatos";
 
 type Perfil = {
   nombre: string | null;
@@ -83,8 +84,8 @@ export default function Page() {
       setErrorPassword("Las contraseñas no coinciden.");
       return;
     }
-    if (nuevaPassword.length < 6) {
-      setErrorPassword("La contraseña debe tener al menos 6 caracteres.");
+    if (nuevaPassword.length < 10) {
+      setErrorPassword("La contraseña debe tener al menos 10 caracteres.");
       return;
     }
 
@@ -134,6 +135,7 @@ export default function Page() {
             <input
               type="text"
               placeholder="Nombre"
+              maxLength={60}
               value={nombreEdit}
               onChange={(e) => setNombreEdit(e.target.value)}
               className={inputClass}
@@ -141,6 +143,7 @@ export default function Page() {
             <input
               type="tel"
               placeholder="Teléfono"
+              maxLength={20}
               value={telefonoEdit}
               onChange={(e) => setTelefonoEdit(e.target.value)}
               className={inputClass}
@@ -196,8 +199,9 @@ export default function Page() {
             <input
               type="password"
               required
-              minLength={6}
-              placeholder="Nueva contraseña"
+              minLength={10}
+              placeholder="Nueva contraseña (mín. 10 caracteres)"
+              maxLength={72}
               value={nuevaPassword}
               onChange={(e) => setNuevaPassword(e.target.value)}
               className={inputClass}
@@ -205,8 +209,9 @@ export default function Page() {
             <input
               type="password"
               required
-              minLength={6}
+              minLength={10}
               placeholder="Confirmar contraseña"
+              maxLength={72}
               value={confirmarPassword}
               onChange={(e) => setConfirmarPassword(e.target.value)}
               className={inputClass}
@@ -237,6 +242,8 @@ export default function Page() {
           <p className="mt-3 text-sm text-zinc-500">{mensajePassword ?? "••••••••"}</p>
         )}
       </div>
+
+      {usuario && <TusDatos usuario={usuario} />}
     </div>
   );
 }

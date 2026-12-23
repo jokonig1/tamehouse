@@ -6,6 +6,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { useHero } from "@/lib/hero";
+import { useCart } from "@/lib/cart";
+import { conVolver } from "@/lib/volver";
 
 const NAV_LINKS = [
   { href: "/", label: "Tienda" },
@@ -31,6 +33,8 @@ export default function Header() {
   const [esAdmin, setEsAdmin] = useState(false);
   const [menuAbierto, setMenuAbierto] = useState(false);
   const { logoOscuro } = useHero();
+  const { items } = useCart();
+  const enCarrito = items.reduce((suma, i) => suma + i.cantidad, 0);
   const transparenteVisual = transparente && !menuAbierto;
   const modoOscuro = transparenteVisual && logoOscuro;
 
@@ -256,7 +260,7 @@ export default function Header() {
             </div>
           ) : (
             <Link
-              href="/login"
+              href={conVolver("/login", pathname)}
               className="hidden items-center text-sm font-medium uppercase tracking-widest hover:opacity-70 lg:flex"
             >
               Ingresa
@@ -280,7 +284,15 @@ export default function Header() {
               <path strokeLinecap="round" d="m20 20-3.5-3.5" />
             </svg>
           </Link>
-          <Link href="/carrito" aria-label="Carrito" className="hover:opacity-70">
+          <Link
+            href="/carrito"
+            aria-label={
+              enCarrito === 0
+                ? "Carrito"
+                : `Carrito, ${enCarrito} ${enCarrito === 1 ? "producto" : "productos"}`
+            }
+            className="relative hover:opacity-70"
+          >
             <svg
               xmlns="http://www.w3.org/2000/svg"
               viewBox="0 0 24 24"
@@ -295,6 +307,16 @@ export default function Header() {
                 d="M6 7V6a6 6 0 1 1 12 0v1M3.5 7h17l-1.2 13.2a2 2 0 0 1-2 1.8H6.7a2 2 0 0 1-2-1.8L3.5 7Z"
               />
             </svg>
+            {enCarrito > 0 && (
+              <span
+                aria-hidden="true"
+                className={`absolute -right-2.5 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[11px] font-bold leading-none ${
+                  modoOscuro ? "bg-black text-white" : "bg-white text-black"
+                }`}
+              >
+                {enCarrito > 99 ? "99+" : enCarrito}
+              </span>
+            )}
           </Link>
         </div>
       </div>
@@ -334,7 +356,7 @@ export default function Header() {
                 </button>
               </>
             ) : (
-              <Link href="/login" className="py-3 last:border-b-0">
+              <Link href={conVolver("/login", pathname)} className="py-3 last:border-b-0">
                 Ingresa
               </Link>
             )}

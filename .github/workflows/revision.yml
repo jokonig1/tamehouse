@@ -1,0 +1,34 @@
+# Revisión automática en cada PR hacia dev o main, y una vez por semana:
+# vulnerabilidades conocidas en las librerías, lint y tipos.
+name: Revisión
+
+on:
+  pull_request:
+    branches: [dev, main]
+  schedule:
+    - cron: "0 12 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  revision:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Vulnerabilidades (altas o críticas)
+        run: npm audit --omit=dev --audit-level=high
+      - name: Lint
+        run: npx eslint src
+      # Next genera tipos propios (LayoutProps, rutas) que tsc necesita;
+      # en local salen al correr npm run dev o build, aquí hay que crearlos.
+      - name: Tipos de Next
+        run: npx next typegen
+      - name: Tipos
+        run: npx tsc --noEmit -p .

@@ -1,7 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import GuiaTallas from "@/components/GuiaTallas";
 import type { Producto, Variante } from "@/lib/types";
 import { useCart } from "@/lib/cart";
 
@@ -37,7 +38,11 @@ export default function ProductoDetalle({
     });
   }, [variantes]);
 
-  const [talla, setTalla] = useState(tallas[0] ?? null);
+  // Con varias tallas no se marca ninguna: el cliente tiene que elegirla,
+  // para que nadie compre una S sin darse cuenta.
+  const [talla, setTalla] = useState(tallas.length === 1 ? tallas[0] : null);
+  const [avisoTalla, setAvisoTalla] = useState(false);
+  const seccionTallas = useRef<HTMLDivElement>(null);
   const [cantidad, setCantidad] = useState(1);
   const [avisoStock, setAvisoStock] = useState(false);
 
@@ -48,6 +53,7 @@ export default function ProductoDetalle({
   const varianteActual = variantes.find((v) => (v.talla?.toUpperCase() ?? null) === talla);
   const stockDisponible = tieneVariantes ? (varianteActual?.stock ?? 0) : null;
   const disponible = tieneVariantes ? !!varianteActual && (stockDisponible ?? 0) > 0 : true;
+  const faltaTalla = tallas.length > 1 && talla === null;
   const agotado = tieneVariantes && variantes.every((v) => v.stock <= 0);
 
   const enOferta = useMemo(
@@ -78,7 +84,22 @@ export default function ProductoDetalle({
     };
   }
 
+  function pedirTalla() {
+    setAvisoTalla(true);
+    seccionTallas.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  function elegirTalla(t: string) {
+    const stock = variantes.find((v) => v.talla?.toUpperCase() === t)?.stock ?? 0;
+    setTalla(t);
+    setAvisoTalla(false);
+    setAvisoStock(false);
+    // Si la talla nueva tiene menos stock que la cantidad puesta, se ajusta.
+    setCantidad((n) => Math.max(1, Math.min(n, stock)));
+  }
+
   function sumarCantidad() {
+    if (faltaTalla) return pedirTalla();
     if (stockDisponible !== null && cantidad >= stockDisponible) {
       setAvisoStock(true);
       setTimeout(() => setAvisoStock(false), 2500);
@@ -88,11 +109,13 @@ export default function ProductoDetalle({
   }
 
   function agregarAlCarrito() {
+    if (faltaTalla) return pedirTalla();
     addItem(itemParaCarrito(), cantidad);
     router.push("/carrito");
   }
 
   function comprarAhora() {
+    if (faltaTalla) return pedirTalla();
     addItem(itemParaCarrito(), cantidad);
     router.push("/checkout");
   }
@@ -136,7 +159,7 @@ export default function ProductoDetalle({
       )}
 
       {tallas.length > 0 && (
-        <div>
+        <div ref={seccionTallas}>
           <h2 className="text-xs font-medium uppercase tracking-widest text-black">Talla</h2>
           <div className="mt-2 flex flex-wrap gap-2">
             {tallas.map((t) => {
@@ -146,10 +169,8 @@ export default function ProductoDetalle({
                   key={t}
                   type="button"
                   disabled={!disponible}
-                  onClick={() => {
-                    setTalla(t);
-                    setAvisoStock(false);
-                  }}
+                  aria-pressed={talla === t}
+                  onClick={() => elegirTalla(t)}
                   className={`flex h-10 w-10 items-center justify-center rounded-md border text-sm font-medium transition-colors ${
                     !disponible
                       ? "cursor-not-allowed border-black/10 text-black/30 line-through"
@@ -163,6 +184,10 @@ export default function ProductoDetalle({
               );
             })}
           </div>
+          <p role="alert" className="text-sm font-medium text-red-600">
+            {avisoTalla && <span className="mt-2 block">Elige una talla para continuar.</span>}
+          </p>
+          <GuiaTallas tallas={tallas} variantes={variantes} tallaElegida={talla} />
         </div>
       )}
 
@@ -193,10 +218,10 @@ export default function ProductoDetalle({
       </div>
 
       <div className="flex flex-col gap-2">
-        <button type="button" disabled={!disponible} onClick={agregarAlCarrito} className={claseBoton}>
+        <button type="button" disabled={agotado || (!faltaTalla && !disponible)} onClick={agregarAlCarrito} className={claseBoton}>
           Añadir al carrito
         </button>
-        <button type="button" disabled={!disponible} onClick={comprarAhora} className={claseBoton}>
+        <button type="button" disabled={agotado || (!faltaTalla && !disponible)} onClick={comprarAhora} className={claseBoton}>
           Comprar ahora
         </button>
       </div>

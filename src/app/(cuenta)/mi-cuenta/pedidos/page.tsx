@@ -50,8 +50,64 @@ type Pedido = {
   total: number;
   created_at: string;
   numero_seguimiento: string | null;
+  modalidad_entrega: string | null;
+  direccion: string | null;
+  comuna: string | null;
+  sucursal_destino_nombre: string | null;
+  sucursal_destino_direccion: string | null;
+  servicio_envio: string | null;
+  costo_envio: number | null;
+  descuento_aplicado: number | null;
+  tracking_url: string | null;
   pedido_items: ItemPedido[];
 };
+
+// El link de seguimiento lo guarda el servidor al generar la guía; igual
+// solo se muestra si es una dirección https, por si acaso.
+function linkSeguro(url: string | null) {
+  if (!url) return null;
+  try {
+    return new URL(url).protocol === "https:" ? url : null;
+  } catch {
+    return null;
+  }
+}
+
+function Entrega({ pedido }: { pedido: Pedido }) {
+  const enSucursal = pedido.modalidad_entrega === "sucursal";
+  const seguimiento = linkSeguro(pedido.tracking_url);
+
+  return (
+    <div className="mt-4 flex flex-col gap-1 border-t border-black/10 pt-4 text-sm">
+      <p className="font-semibold">{enSucursal ? "Retiro en sucursal Chilexpress" : "Despacho a domicilio"}</p>
+      {enSucursal ? (
+        <p className="text-zinc-600">
+          {pedido.sucursal_destino_nombre ?? "Sucursal Chilexpress"}
+          {pedido.sucursal_destino_direccion ? ` · ${pedido.sucursal_destino_direccion}` : ""}
+          <br />
+          <span className="text-xs text-zinc-500">Lleva tu carnet para retirar.</span>
+        </p>
+      ) : (
+        pedido.direccion && (
+          <p className="text-zinc-600">
+            {pedido.direccion}
+            {pedido.comuna ? `, ${pedido.comuna}` : ""}
+          </p>
+        )
+      )}
+      {seguimiento && (
+        <a
+          href={seguimiento}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-1 w-fit font-medium underline hover:opacity-70"
+        >
+          Seguir mi envío en Chilexpress
+        </a>
+      )}
+    </div>
+  );
+}
 
 export default function Page() {
   const [pedidos, setPedidos] = useState<Pedido[] | null>(null);
@@ -78,7 +134,7 @@ export default function Page() {
       const { data, error: errorConsulta } = await supabase
         .from("pedidos")
         .select(
-          "id, estado, total, created_at, numero_seguimiento, pedido_items(id, cantidad, precio_unitario, variantes(talla, productos(nombre, producto_imagenes(url, orden))))"
+          "id, estado, total, created_at, numero_seguimiento, modalidad_entrega, direccion, comuna, sucursal_destino_nombre, sucursal_destino_direccion, servicio_envio, costo_envio, descuento_aplicado, tracking_url, pedido_items(id, cantidad, precio_unitario, variantes(talla, productos(nombre, producto_imagenes(url, orden))))"
         )
         .eq("cliente_id", usuario.user.id)
         .order("created_at", { ascending: false });
@@ -162,10 +218,26 @@ export default function Page() {
                   })}
                 </ul>
 
-                <div className="mt-4 flex items-center justify-between border-t border-black/10 pt-4 font-semibold">
-                  <span>Total</span>
-                  <span>{formatoPrecio.format(pedido.total)}</span>
+                <div className="mt-4 flex flex-col gap-1 border-t border-black/10 pt-4 text-sm">
+                  {pedido.costo_envio !== null && (
+                    <div className="flex justify-between text-zinc-600">
+                      <span>Envío</span>
+                      <span>{formatoPrecio.format(pedido.costo_envio)}</span>
+                    </div>
+                  )}
+                  {(pedido.descuento_aplicado ?? 0) > 0 && (
+                    <div className="flex justify-between text-zinc-600">
+                      <span>Descuento</span>
+                      <span>−{formatoPrecio.format(pedido.descuento_aplicado as number)}</span>
+                    </div>
+                  )}
+                  <div className="flex items-center justify-between text-base font-semibold">
+                    <span>Total</span>
+                    <span>{formatoPrecio.format(pedido.total)}</span>
+                  </div>
                 </div>
+
+                <Entrega pedido={pedido} />
 
                 <button
                   type="button"

@@ -9,8 +9,17 @@ const VENTANA_MINUTOS = 15;
 const RETENCION_DIAS = 3;
 const PROBABILIDAD_LIMPIEZA = 0.05;
 
+// IP real del cliente. En Netlify, x-nf-client-connection-ip la pone
+// el propio Netlify y el navegador no la puede falsificar. El primer
+// valor de x-forwarded-for sí lo puede inventar quien hace la
+// solicitud (bastaría con cambiarlo en cada intento para saltarse el
+// límite por IP), así que solo se usa como respaldo fuera de Netlify.
 function obtenerIp(request: Request) {
-  return request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "desconocida";
+  return (
+    request.headers.get("x-nf-client-connection-ip")?.trim() ||
+    request.headers.get("x-forwarded-for")?.split(",").pop()?.trim() ||
+    "desconocida"
+  );
 }
 
 export async function POST(request: Request) {
@@ -25,6 +34,12 @@ export async function POST(request: Request) {
 
   if (typeof email !== "string" || typeof password !== "string" || !email.trim() || !password) {
     return NextResponse.json({ error: "Correo y contraseña son obligatorios." }, { status: 400 });
+  }
+
+  // Topes de largo: un correo o una contraseña gigantes no sirven para
+  // nada legítimo y solo llenarían intentos_login o cargarían el servidor.
+  if (email.length > 254 || password.length > 72) {
+    return NextResponse.json({ error: "Correo o contraseña incorrectos." }, { status: 400 });
   }
 
   const emailNormalizado = email.trim().toLowerCase();

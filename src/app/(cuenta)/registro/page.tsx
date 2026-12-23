@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import EnlaceCuenta from "@/components/EnlaceCuenta";
 import { supabase } from "@/lib/supabase";
+import { volverDeLaUrl } from "@/lib/volver";
 
 const inputClass =
   "h-12 w-full rounded-md border border-black/15 bg-white px-4 text-sm text-black placeholder:text-black/40 outline-none focus:border-black/40";
@@ -26,17 +28,25 @@ export default function Page() {
     setError(null);
     setMensaje(null);
 
+    if (password.length < 10) {
+      setError("La contraseña debe tener al menos 10 caracteres.");
+      return;
+    }
+
     if (password !== passwordConfirm) {
       setError("Las contraseñas no coinciden.");
       return;
     }
 
     setCargando(true);
+    const volver = volverDeLaUrl();
 
     const { data, error: signUpError } = await supabase.auth.signUp({
       email,
       password,
       options: {
+        // A dónde lleva el link del correo de confirmación.
+        emailRedirectTo: `${window.location.origin}${volver ?? "/mi-cuenta"}`,
         data: {
           nombre: `${nombre} ${apellido}`.trim(),
           telefono: `${prefijo} ${telefono}`.trim(),
@@ -48,20 +58,46 @@ export default function Page() {
       setError(
         signUpError.message.includes("already registered")
           ? "Ese correo ya tiene una cuenta."
-          : "No pudimos crear la cuenta. Intentá de nuevo."
+          : signUpError.status === 429
+            ? "Hay muchos registros en este momento. Si ya lo intentaste, revisa tu correo (y el spam): puede que el link para confirmar tu cuenta ya te haya llegado. Si no, prueba de nuevo más tarde."
+            : "No pudimos crear la cuenta. Intentá de nuevo."
       );
       setCargando(false);
       return;
     }
 
     if (!data.session) {
-      setMensaje("Te enviamos un correo para confirmar tu cuenta.");
+      setMensaje(
+        volver
+          ? "Ábrelo en este mismo navegador y vuelves a tu compra."
+          : "Ábrelo para terminar de crear tu cuenta."
+      );
       setCargando(false);
       return;
     }
 
-    router.push("/mi-cuenta");
+    router.push(volver ?? "/mi-cuenta");
     router.refresh();
+  }
+
+  // Con la cuenta creada se reemplaza el formulario: si quedara a la
+  // vista, el cliente volvería a apretar el botón y vería un error.
+  if (mensaje) {
+    return (
+      <div className="flex min-h-[calc(100vh-5rem)] items-center justify-center bg-white px-6 py-12 text-black">
+        <div role="status" className="w-full max-w-sm">
+          <h1 className="text-3xl font-extrabold uppercase tracking-tight">Revisa tu correo</h1>
+          <p className="mt-4 text-sm leading-relaxed text-zinc-600">
+            Te enviamos un link a{" "}
+            <strong className="break-words font-semibold text-black">{email}</strong> para confirmar
+            tu cuenta. {mensaje}
+          </p>
+          <p className="mt-3 text-sm leading-relaxed text-zinc-500">
+            Puede tardar unos minutos. Si no lo ves, revisa la carpeta de spam.
+          </p>
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -73,7 +109,6 @@ export default function Page() {
         </p>
 
         {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
-        {mensaje && <p className="mt-4 text-sm text-zinc-600">{mensaje}</p>}
 
         <div className="mt-6 flex flex-col gap-3">
           <div className="grid grid-cols-2 gap-3">
@@ -81,6 +116,7 @@ export default function Page() {
               type="text"
               required
               placeholder="Nombre"
+              maxLength={60}
               value={nombre}
               onChange={(e) => setNombre(e.target.value)}
               className={inputClass}
@@ -89,6 +125,7 @@ export default function Page() {
               type="text"
               required
               placeholder="Apellido"
+              maxLength={60}
               value={apellido}
               onChange={(e) => setApellido(e.target.value)}
               className={inputClass}
@@ -108,6 +145,7 @@ export default function Page() {
               type="tel"
               required
               placeholder="Teléfono"
+              maxLength={20}
               value={telefono}
               onChange={(e) => setTelefono(e.target.value)}
               className="h-full flex-1 border-0 bg-transparent px-3 text-sm text-black placeholder:text-black/40 outline-none"
@@ -117,6 +155,7 @@ export default function Page() {
             type="email"
             required
             placeholder="Correo electrónico"
+            maxLength={254}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             className={inputClass}
@@ -124,8 +163,9 @@ export default function Page() {
           <input
             type="password"
             required
-            minLength={6}
-            placeholder="Contraseña"
+            minLength={10}
+            placeholder="Contraseña (mín. 10 caracteres)"
+            maxLength={72}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             className={inputClass}
@@ -133,8 +173,9 @@ export default function Page() {
           <input
             type="password"
             required
-            minLength={6}
+            minLength={10}
             placeholder="Confirmar contraseña"
+            maxLength={72}
             value={passwordConfirm}
             onChange={(e) => setPasswordConfirm(e.target.value)}
             className={inputClass}
@@ -149,11 +190,24 @@ export default function Page() {
           {cargando ? "Creando cuenta..." : "Crear cuenta"}
         </button>
 
+        <p className="mt-4 text-xs leading-relaxed text-zinc-500">
+          Al crear tu cuenta aceptas los{" "}
+          <Link href="/politicas/terminos" target="_blank" className="underline">
+            Términos del servicio
+          </Link>{" "}
+          y la{" "}
+          <Link href="/politicas/privacidad" target="_blank" className="underline">
+            Política de privacidad
+          </Link>
+          , y declaras ser mayor de 18 años o contar con la autorización de tu padre, madre o
+          tutor legal.
+        </p>
+
         <p className="mt-6 text-center text-sm text-zinc-500">
           ¿Ya tenés cuenta?{" "}
-          <Link href="/login" className="font-medium text-black underline">
+          <EnlaceCuenta href="/login" className="font-medium text-black underline">
             Ingresa
-          </Link>
+          </EnlaceCuenta>
         </p>
       </form>
     </div>

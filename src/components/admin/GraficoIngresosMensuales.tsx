@@ -50,35 +50,40 @@ export default function GraficoIngresosMensuales({
             strokeWidth={0.4}
             vectorEffect="non-scaling-stroke"
           />
-          <path d={area} className="fill-[#2a78d6]/10 dark:fill-[#3987e5]/10" />
+          <path d={area} className="fill-zinc-900/[.06] dark:fill-white/10" />
           <path
             d={linea}
             fill="none"
-            className="stroke-[#2a78d6] dark:stroke-[#3987e5]"
-            strokeWidth={0.9}
+            className="stroke-zinc-900 dark:stroke-white"
+            strokeWidth={2}
             strokeLinejoin="round"
             strokeLinecap="round"
             vectorEffect="non-scaling-stroke"
           />
           {puntos.map((p) => (
-            <circle
+            // Línea de largo cero con punta redonda: se dibuja como un
+            // círculo perfecto aunque el gráfico se estire a lo ancho
+            // (un <circle> se deformaba en óvalo).
+            <line
               key={p.mes}
-              cx={p.x}
-              cy={p.y}
-              r={1.3}
-              className="fill-[#2a78d6] stroke-white dark:fill-[#3987e5] dark:stroke-zinc-900"
-              strokeWidth={0.6}
+              x1={p.x}
+              y1={p.y}
+              x2={p.x}
+              y2={p.y}
+              className="stroke-zinc-900 dark:stroke-white"
+              strokeWidth={8}
+              strokeLinecap="round"
               vectorEffect="non-scaling-stroke"
             >
               <title>
                 {p.mes}: {formatoValor(p.ingresos)}
               </title>
-            </circle>
+            </line>
           ))}
         </svg>
 
         <span
-          className="absolute -translate-x-1/2 -translate-y-full rounded-md bg-[#2a78d6] px-2 py-1 text-[11px] font-semibold text-white dark:bg-[#3987e5]"
+          className="absolute -translate-x-1/2 -translate-y-full rounded-md bg-zinc-900 px-2 py-1 text-xs font-semibold text-white dark:bg-white dark:text-zinc-900"
           style={{ left: `${(ultimo.x / W) * 100}%`, top: `${(ultimo.y / H) * 100}%` }}
         >
           {formatoValor(ultimo.ingresos)}
@@ -89,7 +94,7 @@ export default function GraficoIngresosMensuales({
         {datos.map((p) => (
           <span
             key={p.mes}
-            className="flex-1 text-center text-[11px] uppercase tracking-wide text-zinc-500 dark:text-zinc-400"
+            className="flex-1 text-center text-xs text-zinc-500 dark:text-zinc-400"
           >
             {p.mes}
           </span>

@@ -1,6 +1,7 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { supabase } from "@/lib/supabase";
 
 export type CartItem = {
   id: string;
@@ -24,7 +25,34 @@ type CartContextValue = {
   updateCantidad: (id: string, cantidad: number) => void;
   clearCart: () => void;
   subtotal: number;
+  // Revisa contra la base el precio, el stock y si el producto sigue a
+  // la venta, corrige el carrito y devuelve avisos para el cliente.
+  refrescarCarrito: (actuales: CartItem[]) => Promise<string[]>;
+  // true cuando el carrito ya se leyó desde localStorage.
+  cargado: boolean;
 };
+
+type VarianteActual = {
+  id: string;
+  stock: number;
+  productos: {
+    nombre: string;
+    precio: number;
+    precio_oferta: number | null;
+    oferta_hasta: string | null;
+    activo: boolean | null;
+  } | null;
+};
+
+const formatoPrecio = new Intl.NumberFormat("es-CL", { style: "currency", currency: "CLP" });
+
+// Mismo criterio que crear_pedido_pendiente en la base: la oferta vale
+// si tiene precio y no tiene fecha de término o todavía no vence.
+function precioVigente(p: NonNullable<VarianteActual["productos"]>) {
+  const ofertaVigente =
+    p.precio_oferta !== null && (p.oferta_hasta === null || new Date(p.oferta_hasta).getTime() > Date.now());
+  return { precio: ofertaVigente ? (p.precio_oferta as number) : p.precio, enOferta: ofertaVigente };
+}
 
 const CartContext = createContext<CartContextValue | null>(null);
 
@@ -83,11 +111,81 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setItems([]);
   }
 
+  // Recibe el carrito como parámetro (y no lo lee del estado) porque se
+  // llama justo cuando termina de cargarse desde localStorage.
+  const refrescarCarrito = useCallback(async (actuales: CartItem[]): Promise<string[]> => {
+    if (actuales.length === 0) return [];
+
+    const { data, error } = await supabase
+      .from("variantes")
+      .select("id, stock, productos(nombre, precio, precio_oferta, oferta_hasta, activo)")
+      .in(
+        "id",
+        actuales.map((i) => i.id)
+      );
+
+    // Si la revisión falla, el carrito se deja como está: la base vuelve
+    // a validar todo al crear el pedido.
+    if (error || !data) return [];
+
+    const porId = new Map((data as unknown as VarianteActual[]).map((v) => [v.id, v]));
+    const avisos: string[] = [];
+    const nuevos: CartItem[] = [];
+
+    for (const item of actuales) {
+      const nombre = item.talla ? `${item.nombre} (talla ${item.talla})` : item.nombre;
+      const variante = porId.get(item.id);
+      const producto = variante?.productos;
+
+      if (!variante || !producto || !producto.activo) {
+        avisos.push(`${nombre} ya no está disponible y se quitó del carrito.`);
+        continue;
+      }
+      if (variante.stock <= 0) {
+        avisos.push(`${nombre} se agotó y se quitó del carrito.`);
+        continue;
+      }
+
+      const { precio, enOferta } = precioVigente(producto);
+      if (precio !== item.precio) {
+        avisos.push(
+          `El precio de ${nombre} cambió de ${formatoPrecio.format(item.precio)} a ${formatoPrecio.format(precio)}.`
+        );
+      }
+
+      let cantidad = item.cantidad;
+      if (cantidad > variante.stock) {
+        cantidad = variante.stock;
+        avisos.push(`Solo quedan ${variante.stock} de ${nombre}: ajustamos la cantidad.`);
+      }
+
+      nuevos.push({ ...item, precio, enOferta, stockMaximo: variante.stock, cantidad });
+    }
+
+    // Solo se reemplaza si algo cambió, para no reescribir el carrito
+    // (ni re-cotizar el envío) en cada visita.
+    const cambio =
+      nuevos.length !== actuales.length ||
+      nuevos.some((n, idx) => {
+        const a = actuales[idx];
+        return (
+          n.id !== a.id ||
+          n.precio !== a.precio ||
+          n.cantidad !== a.cantidad ||
+          n.enOferta !== a.enOferta ||
+          n.stockMaximo !== a.stockMaximo
+        );
+      });
+    if (cambio) setItems(nuevos);
+
+    return avisos;
+  }, []);
+
   const subtotal = items.reduce((suma, i) => suma + i.precio * i.cantidad, 0);
 
   return (
     <CartContext.Provider
-      value={{ items, addItem, removeItem, updateCantidad, clearCart, subtotal }}
+      value={{ items, addItem, removeItem, updateCantidad, clearCart, subtotal, refrescarCarrito, cargado }}
     >
       {children}
     </CartContext.Provider>
@@ -98,4 +196,20 @@ export function useCart() {
   const ctx = useContext(CartContext);
   if (!ctx) throw new Error("useCart debe usarse dentro de CartProvider");
   return ctx;
+}
+
+// Revisa el carrito una vez, apenas termina de cargarse, y devuelve los
+// avisos para mostrar (precio cambiado, agotado, ya no disponible).
+export function useRevisionCarrito() {
+  const { cargado, items, refrescarCarrito } = useCart();
+  const [avisos, setAvisos] = useState<string[]>([]);
+  const revisado = useRef(false);
+
+  useEffect(() => {
+    if (!cargado || revisado.current) return;
+    revisado.current = true;
+    refrescarCarrito(items).then(setAvisos);
+  }, [cargado, items, refrescarCarrito]);
+
+  return avisos;
 }
