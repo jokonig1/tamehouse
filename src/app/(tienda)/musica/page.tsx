@@ -29,7 +29,9 @@ export default async function Page() {
         <div className="mt-5 sm:mt-0">
           <EmbedBox url={spotifyUrl} tipo="spotify" titulo="Reproductor de Spotify" />
 
-          <div className="-mt-10 grid grid-cols-2 gap-4">
+          {/* En celular un video debajo del otro, cada uno a todo el ancho;
+              en computador siguen lado a lado. */}
+          <div className="mt-6 grid grid-cols-1 gap-6 sm:-mt-10 sm:grid-cols-2 sm:gap-4">
             <EmbedBox url={videoUrl} tipo="video" titulo="Video oficial" />
             <EmbedBox url={videoUrl2} tipo="video" titulo="Video oficial" />
           </div>
