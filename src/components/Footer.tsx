@@ -32,8 +32,22 @@ function IconoRedSocial({ nombre }: { nombre: "instagram" }) {
   );
 }
 
-const REDES: { nombre: "instagram"; href: string }[] = [
-  { nombre: "instagram", href: "https://www.instagram.com/tamehouse_/" },
+// Dos cuentas de Instagram: la de la tienda y la personal del artista.
+const REDES: { nombre: "instagram"; href: string; usuario: string; descripcion: string; etiqueta: string }[] = [
+  {
+    nombre: "instagram",
+    href: "https://www.instagram.com/tamehouse_/",
+    usuario: "@tamehouse_",
+    descripcion: "Tienda",
+    etiqueta: "Instagram de la tienda",
+  },
+  {
+    nombre: "instagram",
+    href: "https://www.instagram.com/aerstame/",
+    usuario: "@aerstame",
+    descripcion: "Cuenta personal",
+    etiqueta: "Instagram personal de Aerstame",
+  },
 ];
 
 export default function Footer() {
@@ -86,20 +100,27 @@ export default function Footer() {
 
         <div>
           <p className="text-sm font-semibold text-white">Nuestras redes</p>
-          <div className="mt-4 flex gap-3">
+          <ul className="mt-4 space-y-3">
             {REDES.map((red) => (
-              <a
-                key={red.nombre}
-                href={red.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={red.nombre}
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-black transition-opacity hover:opacity-80"
-              >
-                <IconoRedSocial nombre={red.nombre} />
-              </a>
+              <li key={red.href}>
+                <a
+                  href={red.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${red.etiqueta}: ${red.usuario}`}
+                  className="group flex items-center gap-3"
+                >
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-black transition-opacity group-hover:opacity-80">
+                    <IconoRedSocial nombre={red.nombre} />
+                  </span>
+                  <span className="text-sm leading-tight">
+                    <span className="block text-white group-hover:underline">{red.usuario}</span>
+                    <span className="block text-white/50">{red.descripcion}</span>
+                  </span>
+                </a>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </div>
 
