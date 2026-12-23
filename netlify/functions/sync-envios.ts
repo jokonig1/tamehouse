@@ -18,6 +18,8 @@
 // NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, ENVIA_API_TOKEN y
 // ENVIA_BASE_URL (si falta, se usa el sandbox).
 import { createClient } from "@supabase/supabase-js";
+// Ruta relativa a propósito: acá no funcionan los alias "@/..." (ver arriba).
+import { enviarCorreoPedidoDespachado } from "../../src/lib/correo/pedido";
 
 type PedidoCandidato = {
   id: string;
@@ -115,6 +117,11 @@ const handler = async () => {
         console.error(`sync-envios: no se pudo actualizar ${pedido.id}:`, errorUpdate.message);
       } else {
         actualizados++;
+        // Solo al pasar a "despachado": el estado anterior era pagado o
+        // preparando, así que esto ocurre una sola vez por pedido.
+        if (nuevoEstado === "despachado") {
+          await enviarCorreoPedidoDespachado(supabase, pedido.id);
+        }
       }
     }
   }
