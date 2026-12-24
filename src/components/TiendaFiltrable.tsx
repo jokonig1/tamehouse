@@ -7,6 +7,24 @@ import { PRODUCTOS_BOCETO, type Producto } from "@/lib/productos";
 
 const ANCHO = "mx-auto w-full max-w-[120rem] px-4 sm:px-10";
 
+// Orden de los filtros de categoría. Una categoría nueva que no esté en
+// la lista aparece al final, en orden alfabético. Se compara sin
+// mayúsculas ni tildes ("CDs" = "cds").
+const ORDEN_CATEGORIAS = ["polerones", "poleras", "gorros", "accesorios", "vinilos", "cds"];
+
+function normalizar(texto: string) {
+  return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
+}
+
+function compararCategorias(a: string, b: string) {
+  const posA = ORDEN_CATEGORIAS.indexOf(normalizar(a));
+  const posB = ORDEN_CATEGORIAS.indexOf(normalizar(b));
+  if (posA !== -1 && posB !== -1) return posA - posB;
+  if (posA !== -1) return -1;
+  if (posB !== -1) return 1;
+  return a.localeCompare(b, "es");
+}
+
 function pillClass(activo: boolean) {
   return `h-11 shrink-0 rounded-full px-5 text-base lg:h-10 lg:px-4 lg:text-[0.9375rem] font-semibold transition-colors duration-150 ${
     activo ? "bg-lobo text-negro" : "text-white hover:bg-white/15"
@@ -26,7 +44,7 @@ export default function TiendaFiltrable({
     () =>
       Array.from(
         new Set(lista.map((p) => p.categoria).filter((c): c is string => !!c))
-      ).sort(),
+      ).sort(compararCategorias),
     [lista]
   );
 
