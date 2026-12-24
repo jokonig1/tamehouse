@@ -17,43 +17,45 @@ export default function ProductoGaleria({
 
   if (imagenes.length === 0) {
     return (
-      <div className="flex items-center justify-center p-16">
-        <p className="text-sm text-zinc-400">Imagen próximamente</p>
+      <div className="flex min-h-[50vh] items-center justify-center p-16">
+        <p className="text-lg">Imagen próximamente</p>
       </div>
     );
   }
 
   return (
-    <div className="flex w-full flex-col items-center gap-4 p-6 sm:p-10">
+    <div className="flex w-full flex-col items-center gap-5 px-4 pb-8 pt-16 sm:px-10 sm:pt-20">
       <button
         type="button"
         onClick={() => setAmpliada(true)}
         aria-label="Ver imagen en grande"
-        className="w-full max-w-md cursor-zoom-in overflow-hidden rounded-lg bg-zinc-100"
+        className="w-full max-w-2xl cursor-zoom-in foco overflow-hidden rounded-[2rem]"
       >
         <Image
           src={imagenes[seleccionada].url}
           alt={nombre}
           width={900}
           height={1200}
-          sizes="(min-width: 1024px) 448px, 80vw"
-          className="aspect-auto h-auto max-h-[600px] w-full object-contain"
+          sizes="(min-width: 1024px) 50vw, 100vw"
+          className="h-auto max-h-[62svh] w-full object-contain brightness-[1.1] mix-blend-multiply lg:max-h-[calc(100svh-16rem)]"
           priority
         />
       </button>
 
       {imagenes.length > 1 && (
-        <div className="flex gap-3">
+        <div className="flex flex-wrap justify-center gap-3">
           {imagenes.map((imagen, i) => (
             <button
               key={imagen.id}
               type="button"
               onClick={() => setSeleccionada(i)}
-              className={`relative h-16 w-14 shrink-0 overflow-hidden rounded-md border transition-colors ${
-                i === seleccionada ? "border-black" : "border-black/10 hover:border-black/30"
+              aria-label={`Ver foto ${i + 1} de ${imagenes.length}`}
+              aria-pressed={i === seleccionada}
+              className={`relative h-20 w-16 shrink-0 overflow-hidden rounded-xl border-[3px] bg-[#d6d7d9] transition-colors duration-150 ${
+                i === seleccionada ? "border-lobo" : "border-transparent hover:border-white/50"
               }`}
             >
-              <Image src={urlMiniatura(imagen.url)} alt="" fill sizes="56px" className="object-cover" />
+              <Image src={urlMiniatura(imagen.url)} alt="" fill sizes="56px" className="object-cover mix-blend-multiply" />
             </button>
           ))}
         </div>
@@ -68,9 +70,11 @@ export default function ProductoGaleria({
             type="button"
             onClick={() => setAmpliada(false)}
             aria-label="Cerrar"
-            className="absolute right-6 top-6 flex h-10 w-10 items-center justify-center rounded-full border border-white/30 text-white hover:bg-white/10"
+            className="absolute right-4 top-4 z-10 flex h-12 w-12 items-center justify-center rounded-full bg-hueso text-negro hover:bg-lobo"
           >
-            ✕
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" className="h-6 w-6">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
           </button>
           <div className="relative h-full max-h-[85vh] w-full max-w-2xl" onClick={(e) => e.stopPropagation()}>
             <Image

@@ -64,7 +64,7 @@ export async function POST(request: Request) {
 
   if ((intentosEmail ?? 0) >= LIMITE_INTENTOS_EMAIL || (intentosIp ?? 0) >= LIMITE_INTENTOS_IP) {
     return NextResponse.json(
-      { error: "Demasiados intentos. Esperá unos minutos y volvé a intentar." },
+      { error: "Demasiados intentos. Espera unos minutos y vuelve a intentar." },
       { status: 429 }
     );
   }

@@ -47,7 +47,7 @@ const formatoPrecio = new Intl.NumberFormat("es-CL", {
 
 
 const inputClass =
-  "h-12 w-full rounded-md border border-black/15 bg-white px-4 text-sm text-black placeholder:text-black/40 outline-none focus:border-black/40";
+  "campo";
 
 
 export default function Page() {
@@ -363,11 +363,11 @@ export default function Page() {
 
   if (items.length === 0 && !pedidoPendienteId) {
     return (
-      <div className="flex min-h-[calc(100vh-5rem)] flex-col items-center justify-center gap-4 bg-white text-black">
+      <div className="flex min-h-[calc(100vh-5rem)] flex-col items-center justify-center gap-4 bg-negro text-hueso">
         <div className="w-full max-w-md px-6">
           <AvisosCarrito avisos={avisosCarrito} />
         </div>
-        <p className="text-black/60">Tu carrito está vacío.</p>
+        <p className="text-humo">Tu carrito está vacío.</p>
         <Link href="/" className="text-sm font-medium underline hover:opacity-70">
           Ir a la tienda
         </Link>
@@ -376,24 +376,24 @@ export default function Page() {
   }
 
   return (
-    <div className="grid min-h-[calc(100vh-5rem)] w-full bg-white text-black lg:grid-cols-2">
-      <div className="border-b border-black/10 px-6 py-10 sm:px-12 lg:border-b-0 lg:border-r">
+    <div className="grid min-h-[calc(100vh-5rem)] w-full luz-izq bg-carbon text-hueso lg:grid-cols-2">
+      <div className="border-b border-white/10 px-6 py-10 sm:px-12 lg:border-b-0">
         <div className="mx-auto flex max-w-md flex-col gap-8">
           <AvisosCarrito avisos={avisosCarrito} />
           {sesionIniciada === false && (
-            <div className="rounded-md border border-black/15 bg-zinc-50 p-4 text-sm">
+            <div className="rounded-xl border border-white/15 bg-grafito p-4 text-sm">
               <p className="font-medium">
                 {vieneDeConfirmarCorreo()
                   ? "Tu cuenta ya está confirmada. Inicia sesión para cotizar el envío y pagar."
                   : "Inicia sesión para cotizar el envío y pagar."}
               </p>
-              <p className="mt-1 text-black/60">
+              <p className="mt-1 text-humo">
                 Tu carrito se mantiene.{" "}
-                <Link href="/login?volver=/checkout" className="font-medium text-black underline">
+                <Link href="/login?volver=/checkout" className="font-medium text-hueso underline">
                   Iniciar sesión
                 </Link>{" "}
                 o{" "}
-                <Link href="/registro?volver=/checkout" className="font-medium text-black underline">
+                <Link href="/registro?volver=/checkout" className="font-medium text-hueso underline">
                   crear una cuenta
                 </Link>
                 .
@@ -402,9 +402,10 @@ export default function Page() {
           )}
 
           <div>
-            <h2 className="text-lg font-semibold">Contacto</h2>
+            <h2 className="text-2xl font-bold">Contacto</h2>
             <div className="mt-3 grid grid-cols-2 gap-3">
               <input
+                aria-label="Nombre"
                 placeholder="Nombre"
                 maxLength={60}
                 value={nombre}
@@ -412,6 +413,7 @@ export default function Page() {
                 className={inputClass}
               />
               <input
+                aria-label="Apellidos"
                 placeholder="Apellidos"
                 maxLength={60}
                 value={apellidos}
@@ -421,6 +423,7 @@ export default function Page() {
             </div>
             <input
               type="email"
+              aria-label="Correo electrónico"
               placeholder="Correo electrónico"
               maxLength={254}
               value={email}
@@ -429,6 +432,7 @@ export default function Page() {
             />
             <input
               type="tel"
+              aria-label="Teléfono"
               placeholder="Teléfono"
               maxLength={20}
               value={telefono}
@@ -438,7 +442,7 @@ export default function Page() {
           </div>
 
           <div>
-            <h2 className="text-lg font-semibold">Entrega</h2>
+            <h2 className="text-2xl font-bold">Entrega</h2>
 
             <div className="mt-3 flex flex-col gap-3">
               {hayRetiro && (
@@ -451,8 +455,8 @@ export default function Page() {
                   ).map((op) => (
                     <label
                       key={op.valor}
-                      className={`flex cursor-pointer flex-col gap-0.5 rounded-md border p-3 text-sm ${
-                        modalidad === op.valor ? "border-black" : "border-black/15"
+                      className={`flex cursor-pointer flex-col gap-0.5 rounded-xl border p-4 text-base ${
+                        modalidad === op.valor ? "border-lobo bg-grafito" : "border-[#6b6b75]"
                       }`}
                     >
                       <span className="flex items-center gap-2 font-medium">
@@ -461,21 +465,22 @@ export default function Page() {
                           name="modalidad"
                           checked={modalidad === op.valor}
                           onChange={() => setModalidad(op.valor)}
-                          className="h-4 w-4 shrink-0"
+                          className="h-5 w-5 shrink-0 accent-lobo"
                         />
                         {op.titulo}
                       </span>
-                      <span className="pl-6 text-xs text-black/50">{op.detalle}</span>
+                      <span className="pl-6 text-xs text-humo">{op.detalle}</span>
                     </label>
                   ))}
                 </div>
               )}
               {!hayRetiro && (
-                <p className="text-sm text-black/60">Despacho a domicilio con Chilexpress.</p>
+                <p className="text-sm text-humo">Despacho a domicilio con Chilexpress.</p>
               )}
 
               <div className="grid grid-cols-2 gap-3">
                 <select
+                  aria-label="Región"
                   className={inputClass}
                   value={region}
                   onChange={(e) => {
@@ -494,6 +499,7 @@ export default function Page() {
                 </select>
 
                 <select
+                  aria-label="Comuna"
                   className={inputClass}
                   value={comuna}
                   disabled={!region}
@@ -512,6 +518,7 @@ export default function Page() {
                 <>
                   <div className="grid grid-cols-[1fr_120px] gap-3">
                     <input
+                      aria-label="Calle"
                       placeholder="Calle"
                       maxLength={100}
                       value={calleEnvio}
@@ -519,6 +526,7 @@ export default function Page() {
                       className={inputClass}
                     />
                     <input
+                      aria-label="Número"
                       placeholder="Número"
                       maxLength={10}
                       value={numeroEnvio}
@@ -528,6 +536,7 @@ export default function Page() {
                   </div>
 
                   <input
+                    aria-label="Casa, departamento, etc. (opcional)"
                     placeholder="Casa, departamento, etc. (opcional)"
                     maxLength={50}
                     value={depto}
@@ -540,18 +549,19 @@ export default function Page() {
               {modalidad === "sucursal" && (
                 <>
                   {!comuna && (
-                    <div className="rounded-md bg-black/5 p-4 text-sm text-black/60">
+                    <div className="rounded-xl bg-grafito p-4 text-sm text-humo">
                       Elige tu región y comuna para ver las sucursales Chilexpress.
                     </div>
                   )}
                   {comuna && cargandoSucursales && (
-                    <div className="rounded-md bg-black/5 p-4 text-sm text-black/60">Buscando sucursales...</div>
+                    <div className="rounded-xl bg-grafito p-4 text-sm text-humo">Buscando sucursales...</div>
                   )}
                   {comuna && !cargandoSucursales && errorSucursales && (
-                    <div className="rounded-md bg-red-50 p-4 text-sm text-red-600">{errorSucursales}</div>
+                    <div className="rounded-xl bg-grafito p-4 text-sm text-aviso">{errorSucursales}</div>
                   )}
                   {comuna && !cargandoSucursales && sucursales.length > 0 && (
                     <select
+                      aria-label="Sucursal"
                       className={inputClass}
                       value={sucursalCodigo}
                       onChange={(e) => setSucursalCodigo(e.target.value)}
@@ -572,10 +582,10 @@ export default function Page() {
           </div>
 
           <div>
-            <h2 className="text-lg font-semibold">Métodos de envío</h2>
+            <h2 className="text-2xl font-bold">Métodos de envío</h2>
 
             {!destinoListo && (
-              <div className="mt-3 rounded-md bg-black/5 p-4 text-sm text-black/60">
+              <div className="mt-3 rounded-xl bg-grafito p-4 text-sm text-humo">
                 {modalidad === "sucursal"
                   ? "Elige tu comuna y la sucursal para ver el costo de envío."
                   : "Ingresa tu dirección de envío para ver los métodos disponibles."}
@@ -583,13 +593,13 @@ export default function Page() {
             )}
 
             {destinoListo && cargandoEnvio && (
-              <div className="mt-3 rounded-md bg-black/5 p-4 text-sm text-black/60">
+              <div className="mt-3 rounded-xl bg-grafito p-4 text-sm text-humo">
                 Calculando el costo de envío...
               </div>
             )}
 
             {destinoListo && !cargandoEnvio && errorEnvio && (
-              <div className="mt-3 rounded-md bg-red-50 p-4 text-sm text-red-600">{errorEnvio}</div>
+              <div className="mt-3 rounded-xl bg-grafito p-4 text-sm text-aviso">{errorEnvio}</div>
             )}
 
             {destinoListo && !cargandoEnvio && !errorEnvio && (
@@ -597,8 +607,8 @@ export default function Page() {
                 {opcionesEnvio.map((opcion) => (
                   <label
                     key={opcion.id}
-                    className={`flex cursor-pointer items-start justify-between gap-3 rounded-md border p-3 text-sm ${
-                      opcionSeleccionada === opcion.id ? "border-black" : "border-black/15"
+                    className={`flex cursor-pointer items-start justify-between gap-3 rounded-xl border p-4 text-base ${
+                      opcionSeleccionada === opcion.id ? "border-lobo bg-grafito" : "border-[#6b6b75]"
                     }`}
                   >
                     <span className="flex items-start gap-2">
@@ -607,12 +617,12 @@ export default function Page() {
                         name="envio"
                         checked={opcionSeleccionada === opcion.id}
                         onChange={() => setOpcionSeleccionada(opcion.id)}
-                        className="mt-0.5 h-4 w-4 shrink-0"
+                        className="mt-0.5 h-5 w-5 shrink-0 accent-lobo"
                       />
                       <span className="flex flex-col">
                         {nombreOpcion(opcion)}
                         {opcion.plazo && (
-                          <span className="mt-0.5 text-xs font-normal text-black/50">
+                          <span className="mt-0.5 text-xs font-normal text-humo">
                             Entrega estimada: {opcion.plazo} desde que se despacha tu pedido.
                           </span>
                         )}
@@ -626,12 +636,12 @@ export default function Page() {
           </div>
 
           <div>
-            <h2 className="text-lg font-semibold">Pago</h2>
-            <p className="text-sm text-black/50">
+            <h2 className="text-2xl font-bold">Pago</h2>
+            <p className="text-sm text-humo">
               Todas las transacciones son seguras y están encriptadas con Getnet.
             </p>
 
-            <div className="mt-3 flex flex-col items-center gap-3 rounded-md border border-black/15 bg-white px-4 py-6">
+            <div className="mt-3 flex flex-col items-center gap-3 rounded-xl border border-white/15 bg-grafito px-4 py-6">
               {/* Logo de Getnet con las tarjetas aceptadas (Visa, Mastercard,
                   Magna, Amex, Diners, Redcompra). public/images/pago-getnet.webp */}
               <Image
@@ -641,17 +651,17 @@ export default function Page() {
                 height={208}
                 className="h-auto w-56"
               />
-              <span className="text-sm text-black/60">Tarjeta de crédito, débito o prepago</span>
+              <span className="text-sm text-humo">Tarjeta de crédito, débito o prepago</span>
             </div>
           </div>
 
-          {errorPedido && <p className="text-sm text-red-600">{errorPedido}</p>}
+          {errorPedido && <p className="text-sm text-aviso">{errorPedido}</p>}
 
           <button
             type="button"
             onClick={pagar}
             disabled={creandoPedido}
-            className="flex h-12 items-center justify-center rounded-md bg-black text-sm font-semibold uppercase tracking-widest text-white transition-colors hover:bg-black/80 disabled:opacity-50"
+            className="boton boton-principal"
           >
             {creandoPedido
               ? "Procesando..."
@@ -659,7 +669,7 @@ export default function Page() {
               ? "Reintentar pago"
               : "Ir a pagar"}
           </button>
-          <p className="text-xs leading-relaxed text-black/50">
+          <p className="text-sm leading-relaxed text-humo">
             Al pagar aceptas nuestros{" "}
             <Link href="/politicas/terminos" target="_blank" className="underline">
               Términos del servicio
@@ -678,29 +688,29 @@ export default function Page() {
         </div>
       </div>
 
-      <div className="bg-zinc-50 px-6 py-10 sm:px-12 lg:sticky lg:top-20 lg:h-fit lg:self-start">
+      <div className="px-6 py-10 sm:px-12 lg:sticky lg:top-20 lg:h-fit lg:self-start">
         <div className="mx-auto flex max-w-md flex-col gap-6">
           <ul className="flex flex-col gap-4">
             {items.map((item) => (
               <li key={item.id} className="flex items-center gap-4">
-                <div className="relative h-16 w-14 shrink-0 overflow-hidden rounded-md bg-black/5">
+                <div className="relative h-20 w-16 shrink-0 rounded-xl bg-[#d6d7d9]">
                   {item.imagenUrl && (
                     <Image
                       src={urlMiniatura(item.imagenUrl)}
                       alt={item.nombre}
                       fill
-                      sizes="56px"
-                      className="object-cover"
+                      sizes="64px"
+                      className="rounded-xl object-cover mix-blend-multiply"
                     />
                   )}
-                  <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-black text-xs text-white">
+                  <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-negro text-xs text-white">
                     {item.cantidad}
                   </span>
                 </div>
                 <div className="flex-1">
                   <p className="text-sm font-medium">{item.nombre}</p>
                   {(item.talla || item.color) && (
-                    <p className="text-xs text-black/50">
+                    <p className="text-xs text-humo">
                       {[item.talla ? `Talla ${item.talla}` : null, item.color]
                         .filter(Boolean)
                         .join(" · ")}
@@ -715,14 +725,14 @@ export default function Page() {
           </ul>
 
           {codigoAplicado ? (
-            <div className="flex items-center justify-between rounded-md border border-black/15 bg-black/[.02] px-4 py-3 text-sm">
+            <div className="flex items-center justify-between rounded-xl border border-white/15 bg-grafito px-4 py-3 text-sm">
               <span>
                 Código <span className="font-semibold">{codigoAplicado.codigo}</span> aplicado
               </span>
               <button
                 type="button"
                 onClick={quitarCodigo}
-                className="text-xs font-medium uppercase tracking-widest text-black/60 hover:opacity-70"
+                className="text-xs font-medium text-humo hover:opacity-70"
               >
                 Quitar
               </button>
@@ -730,49 +740,50 @@ export default function Page() {
           ) : (
             <div className="flex gap-3">
               <input
+                aria-label="Código de descuento"
                 placeholder="Código de descuento"
                 maxLength={30}
                 value={codigoInput}
                 onChange={(e) => setCodigoInput(e.target.value)}
-                className={`${inputClass} bg-white`}
+                className={inputClass}
               />
               <button
                 type="button"
                 onClick={aplicarCodigo}
                 disabled={aplicandoCodigo}
-                className="rounded-md border border-black/15 px-5 text-sm font-medium text-black/60 hover:bg-black/5 disabled:opacity-50"
+                className="rounded-xl border border-white/20 bg-grafito px-5 text-base font-bold hover:bg-white/15 disabled:opacity-50"
               >
                 {aplicandoCodigo ? "..." : "Aplicar"}
               </button>
             </div>
           )}
-          {errorCodigo && <p className="text-sm text-red-600">{errorCodigo}</p>}
+          {errorCodigo && <p className="text-sm text-aviso">{errorCodigo}</p>}
 
-          <div className="flex flex-col gap-2 border-t border-black/10 pt-4 text-sm">
+          <div className="flex flex-col gap-2 border-t border-white/10 pt-4 text-sm">
             <div className="flex items-center justify-between">
-              <span className="text-black/60">Subtotal</span>
+              <span className="text-humo">Subtotal</span>
               <span>{formatoPrecio.format(subtotal)}</span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-black/60">Envío</span>
-              <span className={opcionElegida === null ? "text-black/60" : undefined}>
+              <span className="text-humo">Envío</span>
+              <span className={opcionElegida === null ? "text-humo" : undefined}>
                 {opcionElegida === null
                   ? "Introducir la dirección de envío"
                   : formatoPrecio.format(costoEnvio)}
               </span>
             </div>
             {codigoAplicado && (
-              <div className="flex items-center justify-between text-red-600">
+              <div className="flex items-center justify-between text-aviso">
                 <span>Descuento ({codigoAplicado.codigo})</span>
                 <span>-{formatoPrecio.format(descuento)}</span>
               </div>
             )}
           </div>
 
-          <div className="flex items-center justify-between border-t border-black/10 pt-4 text-lg font-semibold">
+          <div className="flex items-center justify-between border-t border-white/10 pt-4 text-2xl font-bold tabular-nums">
             <span>Total</span>
             <span>
-              <span className="mr-1 text-xs font-normal text-black/40">CLP</span>
+              <span className="mr-1 text-xs font-normal text-humo">CLP</span>
               {formatoPrecio.format(total)}
             </span>
           </div>

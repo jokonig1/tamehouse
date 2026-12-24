@@ -11,7 +11,7 @@ type Perfil = {
 };
 
 const inputClass =
-  "h-11 w-full rounded-md border border-black/15 bg-white px-4 text-sm text-black placeholder:text-black/40 outline-none focus:border-black/40";
+  "campo";
 
 export default function Page() {
   const [usuario, setUsuario] = useState<User | null>(null);
@@ -106,18 +106,18 @@ export default function Page() {
   }
 
   if (cargando) {
-    return <p className="text-sm text-zinc-500">Cargando...</p>;
+    return <p className="text-sm text-humo">Cargando...</p>;
   }
 
   return (
     <div>
-      <h1 className="text-3xl font-extrabold uppercase tracking-tight">Mi cuenta</h1>
-      <p className="mt-2 text-sm text-zinc-500">{usuario?.email}</p>
+      <h1 className="titulo text-4xl">Mi cuenta</h1>
+      <p className="mt-2 text-sm text-humo">{usuario?.email}</p>
 
       {/* Perfil */}
-      <div className="mt-8 rounded-lg border border-black/10 p-6">
+      <div className="mt-8 rounded-2xl border border-white/15 p-6">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold uppercase tracking-widest">Perfil</h2>
+          <h2 className="text-sm font-semibold">Perfil</h2>
           {!editandoPerfil && (
             <button
               type="button"
@@ -131,9 +131,10 @@ export default function Page() {
 
         {editandoPerfil ? (
           <form onSubmit={guardarPerfil} className="mt-4 flex flex-col gap-3">
-            {errorPerfil && <p className="text-sm text-red-600">{errorPerfil}</p>}
+            {errorPerfil && <p className="text-sm text-aviso">{errorPerfil}</p>}
             <input
               type="text"
+              aria-label="Nombre"
               placeholder="Nombre"
               maxLength={60}
               value={nombreEdit}
@@ -142,6 +143,7 @@ export default function Page() {
             />
             <input
               type="tel"
+              aria-label="Teléfono"
               placeholder="Teléfono"
               maxLength={20}
               value={telefonoEdit}
@@ -152,7 +154,7 @@ export default function Page() {
               <button
                 type="submit"
                 disabled={guardandoPerfil}
-                className="flex h-10 flex-1 items-center justify-center rounded-md bg-black text-sm font-semibold uppercase tracking-widest text-white transition-colors hover:bg-black/80 disabled:opacity-50"
+                className="boton boton-principal flex-1"
               >
                 {guardandoPerfil ? "Guardando..." : "Guardar"}
               </button>
@@ -164,14 +166,14 @@ export default function Page() {
                   setTelefonoEdit(perfil?.telefono ?? "");
                   setErrorPerfil(null);
                 }}
-                className="flex h-10 flex-1 items-center justify-center rounded-md border border-black/20 text-sm font-medium text-black hover:border-black/40"
+                className="boton boton-linea flex-1"
               >
                 Cancelar
               </button>
             </div>
           </form>
         ) : (
-          <div className="mt-3 flex flex-col gap-1 text-sm text-zinc-600">
+          <div className="mt-3 flex flex-col gap-1 text-sm text-humo">
             <p>{perfil?.nombre || "Sin nombre"}</p>
             <p>{perfil?.telefono || "Sin teléfono"}</p>
           </div>
@@ -179,9 +181,9 @@ export default function Page() {
       </div>
 
       {/* Seguridad */}
-      <div className="mt-6 rounded-lg border border-black/10 p-6">
+      <div className="mt-6 rounded-2xl border border-white/15 p-6">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold uppercase tracking-widest">Seguridad</h2>
+          <h2 className="text-sm font-semibold">Seguridad</h2>
           {!cambiandoPassword && (
             <button
               type="button"
@@ -195,11 +197,12 @@ export default function Page() {
 
         {cambiandoPassword ? (
           <form onSubmit={cambiarPassword} className="mt-4 flex flex-col gap-3">
-            {errorPassword && <p className="text-sm text-red-600">{errorPassword}</p>}
+            {errorPassword && <p className="text-sm text-aviso">{errorPassword}</p>}
             <input
               type="password"
               required
               minLength={10}
+              aria-label="Nueva contraseña (mín. 10 caracteres)"
               placeholder="Nueva contraseña (mín. 10 caracteres)"
               maxLength={72}
               value={nuevaPassword}
@@ -210,6 +213,7 @@ export default function Page() {
               type="password"
               required
               minLength={10}
+              aria-label="Confirmar contraseña"
               placeholder="Confirmar contraseña"
               maxLength={72}
               value={confirmarPassword}
@@ -220,7 +224,7 @@ export default function Page() {
               <button
                 type="submit"
                 disabled={guardandoPassword}
-                className="flex h-10 flex-1 items-center justify-center rounded-md bg-black text-sm font-semibold uppercase tracking-widest text-white transition-colors hover:bg-black/80 disabled:opacity-50"
+                className="boton boton-principal flex-1"
               >
                 {guardandoPassword ? "Guardando..." : "Guardar"}
               </button>
@@ -232,14 +236,14 @@ export default function Page() {
                   setConfirmarPassword("");
                   setErrorPassword(null);
                 }}
-                className="flex h-10 flex-1 items-center justify-center rounded-md border border-black/20 text-sm font-medium text-black hover:border-black/40"
+                className="boton boton-linea flex-1"
               >
                 Cancelar
               </button>
             </div>
           </form>
         ) : (
-          <p className="mt-3 text-sm text-zinc-500">{mensajePassword ?? "••••••••"}</p>
+          <p className="mt-3 text-sm text-humo">{mensajePassword ?? "••••••••"}</p>
         )}
       </div>
 

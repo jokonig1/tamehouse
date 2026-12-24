@@ -8,6 +8,8 @@ export type Producto = {
   precioOferta: number | null;
   categoria: string | null;
   imagenUrl: string | null;
+  // Segunda foto, para mostrarla al pasar el mouse en la tienda.
+  imagenHoverUrl?: string | null;
   agotado: boolean;
 };
 
@@ -50,6 +52,7 @@ export async function getProductos(): Promise<Producto[]> {
       precioOferta: ofertaVigente(p.precio_oferta, p.oferta_hasta) ? p.precio_oferta : null,
       categoria: p.categoria,
       imagenUrl: p.producto_imagenes?.[0]?.url ?? null,
+      imagenHoverUrl: p.producto_imagenes?.[1]?.url ?? null,
       agotado: variantes.length > 0 && variantes.every((v) => v.stock <= 0),
     };
   });
