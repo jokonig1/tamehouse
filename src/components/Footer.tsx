@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { identificacionEmpresa } from "@/lib/empresa";
 
 const NAVEGACION = [
   { href: "/", label: "Tienda" },
@@ -166,8 +165,6 @@ export default function Footer() {
 
         <div className="relative border-t border-white/15 px-4 py-6 text-center text-sm leading-relaxed text-white/65">
           © {new Date().getFullYear()} Tamehouse. Todos los derechos reservados.
-          <br />
-          Tienda operada por {identificacionEmpresa()}.
         </div>
       </div>
     </footer>
