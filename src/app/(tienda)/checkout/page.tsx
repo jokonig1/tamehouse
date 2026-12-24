@@ -9,6 +9,7 @@ import { useCart, useRevisionCarrito } from "@/lib/cart";
 import AvisosCarrito from "@/components/AvisosCarrito";
 import { supabase } from "@/lib/supabase";
 import { REGIONES_CHILE } from "@/lib/shipping/comunas";
+import MapaDireccion from "@/components/MapaDireccion";
 
 // Opción de envío cotizada en el servidor (/api/envios/cotizar). El id
 // es el de la cotización guardada: el pedido se crea con ese id y el
@@ -542,6 +543,15 @@ export default function Page() {
                     value={depto}
                     onChange={(e) => setDepto(e.target.value)}
                     className={inputClass}
+                  />
+
+                  {/* Mapa para confirmar la dirección. La key lo reinicia al cambiarla. */}
+                  <MapaDireccion
+                    key={`${calleEnvio}|${numeroEnvio}|${comuna}`}
+                    calle={calleEnvio}
+                    numero={numeroEnvio}
+                    comuna={comuna}
+                    region={REGIONES_CHILE.find((r) => r.codigo === region)?.nombre ?? ""}
                   />
                 </>
               )}
