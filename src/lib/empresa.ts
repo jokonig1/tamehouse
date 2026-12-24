@@ -1,5 +1,5 @@
 // Datos legales del vendedor, en un solo lugar. Los usan los términos,
-// la política de privacidad, la de devoluciones y el footer.
+// la política de privacidad y la de devoluciones.
 //
 // El Reglamento de Comercio Electrónico (Decreto 6 de 2021) pide
 // informar quién vende antes de la compra, y la Ley 21.719 pide
