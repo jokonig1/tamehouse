@@ -3,12 +3,13 @@
 import Image from "next/image";
 import { urlMiniatura } from "@/lib/miniatura";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { vieneDeConfirmarCorreo } from "@/lib/volver";
 import { useCart, useRevisionCarrito } from "@/lib/cart";
 import AvisosCarrito from "@/components/AvisosCarrito";
 import { supabase } from "@/lib/supabase";
 import { REGIONES_CHILE } from "@/lib/shipping/comunas";
+import MapaDireccion from "@/components/MapaDireccion";
 
 // Opción de envío cotizada en el servidor (/api/envios/cotizar). El id
 // es el de la cotización guardada: el pedido se crea con ese id y el
@@ -67,6 +68,16 @@ export default function Page() {
   const [comuna, setComuna] = useState("");
   const [calleEnvio, setCalleEnvio] = useState("");
   const [numeroEnvio, setNumeroEnvio] = useState("");
+  // La dirección de despacho se confirma en el mapa antes de pagar. Se
+  // guarda qué dirección se confirmó: si el cliente la cambia, deja de
+  // estar confirmada sola.
+  const claveDireccion = `${calleEnvio.trim()}|${numeroEnvio.trim()}|${comuna}`;
+  const [direccionConfirmadaPara, setDireccionConfirmadaPara] = useState<string | null>(null);
+  const direccionConfirmada = direccionConfirmadaPara === claveDireccion;
+  const confirmarDireccion = useCallback(
+    () => setDireccionConfirmadaPara(claveDireccion),
+    [claveDireccion]
+  );
   const comunas = REGIONES_CHILE.find((r) => r.codigo === region)?.comunas ?? [];
 
   // Despacho a domicilio o retiro en una sucursal Chilexpress.
@@ -258,6 +269,11 @@ export default function Page() {
 
     if (modalidad === "domicilio" && (!calleEnvio.trim() || !numeroEnvio.trim())) {
       setErrorPedido("Completa la calle y el número para el despacho a domicilio.");
+      return;
+    }
+
+    if (modalidad === "domicilio" && !direccionConfirmada) {
+      setErrorPedido("Confirma tu dirección en el mapa antes de pagar.");
       return;
     }
 
@@ -542,6 +558,17 @@ export default function Page() {
                     value={depto}
                     onChange={(e) => setDepto(e.target.value)}
                     className={inputClass}
+                  />
+
+                  {/* Mapa para confirmar la dirección. La key lo reinicia al cambiarla. */}
+                  <MapaDireccion
+                    key={claveDireccion}
+                    calle={calleEnvio}
+                    numero={numeroEnvio}
+                    comuna={comuna}
+                    region={REGIONES_CHILE.find((r) => r.codigo === region)?.nombre ?? ""}
+                    confirmada={direccionConfirmada}
+                    onConfirmar={confirmarDireccion}
                   />
                 </>
               )}
