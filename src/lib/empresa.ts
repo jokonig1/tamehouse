@@ -5,13 +5,13 @@
 // informar quién vende antes de la compra, y la Ley 21.719 pide
 // identificar al responsable de los datos personales.
 //
-// PENDIENTE antes de lanzar: completar rut y domicilio con los datos
-// reales de Aerstame SpA. Mientras estén vacíos, las páginas no los
-// muestran (para no publicar un dato inventado).
+// PENDIENTE: el domicilio. Es la casa del dueño y no se quiere publicar;
+// falta definir una dirección comercial (por ejemplo, una oficina
+// virtual). Mientras esté vacío, las páginas no lo muestran.
 export const EMPRESA = {
   razonSocial: "Aerstame SpA",
   nombreFantasia: "Tamehouse",
-  rut: "",
+  rut: "77.711.847-1",
   domicilio: "",
   email: "Ventastamehouse@gmail.com",
 };
