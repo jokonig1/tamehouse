@@ -33,8 +33,22 @@ function IconoRedSocial({ nombre }: { nombre: "instagram" }) {
   );
 }
 
-const REDES: { nombre: "instagram"; href: string }[] = [
-  { nombre: "instagram", href: "https://www.instagram.com/tamehouse_/" },
+// Dos cuentas de Instagram: la de la tienda y la personal del artista.
+const REDES: { nombre: "instagram"; href: string; usuario: string; descripcion: string; etiqueta: string }[] = [
+  {
+    nombre: "instagram",
+    href: "https://www.instagram.com/tamehouse_/",
+    usuario: "@tamehouse_",
+    descripcion: "Tienda",
+    etiqueta: "Instagram de la tienda",
+  },
+  {
+    nombre: "instagram",
+    href: "https://www.instagram.com/aerstame/",
+    usuario: "@aerstame",
+    descripcion: "Cuenta personal",
+    etiqueta: "Instagram personal de Aerstame",
+  },
 ];
 
 const TITULO_COLUMNA = "text-base font-bold text-hueso";
@@ -97,20 +111,27 @@ export default function Footer() {
 
         <div className="col-span-2 lg:col-span-1">
           <p className={TITULO_COLUMNA}>Nuestras redes</p>
-          <div className="mt-4 flex gap-3">
+          <ul className="mt-3 flex flex-col gap-3">
             {REDES.map((red) => (
-              <a
-                key={red.nombre}
-                href={red.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Instagram de Tame House"
-                className={`${ICONO} hover:bg-lobo`}
-              >
-                <IconoRedSocial nombre={red.nombre} />
-              </a>
+              <li key={red.href}>
+                <a
+                  href={red.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${red.etiqueta}: ${red.usuario}`}
+                  className="group flex w-fit items-center gap-3 transition-colors duration-150 hover:text-hueso"
+                >
+                  <span className={`${ICONO} group-hover:bg-lobo`}>
+                    <IconoRedSocial nombre={red.nombre} />
+                  </span>
+                  <span className="leading-tight">
+                    <span className="block text-hueso">{red.usuario}</span>
+                    <span className="block text-sm text-white/65">{red.descripcion}</span>
+                  </span>
+                </a>
+              </li>
             ))}
-          </div>
+          </ul>
           <p className={`mt-8 ${TITULO_COLUMNA}`}>Contacto</p>
           <a
             href="mailto:Ventastamehouse@gmail.com"

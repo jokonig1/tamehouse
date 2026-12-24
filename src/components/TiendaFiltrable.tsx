@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import ProductGrid from "@/components/ProductGrid";
 import TituloAnimado from "@/components/TituloAnimado";
 import { PRODUCTOS_BOCETO, type Producto } from "@/lib/productos";
@@ -33,6 +33,30 @@ export default function TiendaFiltrable({
   const [filtro, setFiltro] = useState<string | null>(null);
   const [busquedaAbierta, setBusquedaAbierta] = useState(false);
   const [busqueda, setBusqueda] = useState("");
+  // En celular los filtros van en un desplegable; en computador siguen
+  // como botones en una fila.
+  const [menuAbierto, setMenuAbierto] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const botonMenuRef = useRef<HTMLButtonElement>(null);
+
+  // Cierra el desplegable al tocar fuera o con Escape.
+  useEffect(() => {
+    if (!menuAbierto) return;
+    function alTocarFuera(e: PointerEvent) {
+      if (!menuRef.current?.contains(e.target as Node)) setMenuAbierto(false);
+    }
+    function alPresionar(e: KeyboardEvent) {
+      if (e.key !== "Escape") return;
+      setMenuAbierto(false);
+      botonMenuRef.current?.focus();
+    }
+    document.addEventListener("pointerdown", alTocarFuera);
+    document.addEventListener("keydown", alPresionar);
+    return () => {
+      document.removeEventListener("pointerdown", alTocarFuera);
+      document.removeEventListener("keydown", alPresionar);
+    };
+  }, [menuAbierto]);
 
   // El filtro "¡Ofertas!" solo aparece si hay algún producto con oferta
   // vigente. Si la última oferta vence con el filtro puesto, se muestra todo.
@@ -47,6 +71,13 @@ export default function TiendaFiltrable({
       !busqueda || p.nombre.toLowerCase().includes(busqueda.toLowerCase());
     return coincideFiltro && coincideBusqueda;
   });
+
+  const opciones: { valor: string | null; label: string }[] = [
+    { valor: null, label: "Ver todo" },
+    ...(hayOfertas ? [{ valor: "ofertas", label: "Ofertas" }] : []),
+    ...categorias.map((c) => ({ valor: c, label: c })),
+  ];
+  const opcionActual = opciones.find((o) => o.valor === filtroActivo) ?? opciones[0];
 
   const titulo = busqueda
     ? "Resultados"
@@ -72,10 +103,81 @@ export default function TiendaFiltrable({
     <div ref={inicio} className="scroll-mt-20 bg-negro text-hueso">
       <div className="sticky top-20 z-10 bg-negro">
         <div className={`${ANCHO} flex items-center gap-2 py-3 lg:py-2`}>
+          <div ref={menuRef} className={`relative min-w-0 flex-1 sm:hidden ${busquedaAbierta ? "hidden" : ""}`}>
+            <button
+              ref={botonMenuRef}
+              type="button"
+              onClick={() => setMenuAbierto((v) => !v)}
+              aria-expanded={menuAbierto}
+              aria-controls="menu-filtros"
+              aria-label={`Filtrar productos: ${opcionActual.label}`}
+              className="flex h-11 w-full items-center justify-between gap-2 rounded-full bg-lobo px-5 text-base font-semibold text-negro"
+            >
+              <span className="truncate">{opcionActual.label}</span>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+                className={`h-5 w-5 shrink-0 transition-transform duration-200 ${menuAbierto ? "rotate-180" : ""}`}
+              >
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </button>
+            {menuAbierto && (
+              <ul
+                id="menu-filtros"
+                className="absolute inset-x-0 top-[calc(100%+0.5rem)] max-h-[60svh] overflow-y-auto rounded-3xl border border-white/15 bg-grafito py-2 shadow-2xl"
+              >
+                {opciones.map((o) => {
+                  const activo = o.valor === filtroActivo;
+                  return (
+                    <li key={o.valor ?? "todo"}>
+                      <button
+                        type="button"
+                        aria-pressed={activo}
+                        onClick={() => {
+                          elegirFiltro(o.valor);
+                          setMenuAbierto(false);
+                        }}
+                        className={`flex min-h-12 w-full items-center justify-between px-5 text-left text-base ${
+                          activo
+                            ? "font-semibold text-lobo"
+                            : o.valor === "ofertas"
+                              ? "text-aviso"
+                              : "text-white"
+                        }`}
+                      >
+                        {o.label}
+                        {activo && (
+                          <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth={2.5}
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                            className="h-4 w-4 shrink-0"
+                          >
+                            <path d="M5 12.5l4.5 4.5L19 7.5" />
+                          </svg>
+                        )}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+
           <div
             role="group"
             aria-label="Filtrar productos"
-            className="-ml-4 flex min-w-0 flex-1 gap-1 overflow-x-auto px-4 [scrollbar-width:none] sm:ml-0 sm:px-0"
+            className="hidden min-w-0 flex-1 gap-1 overflow-x-auto [scrollbar-width:none] sm:flex"
           >
             <button
               type="button"
@@ -120,13 +222,14 @@ export default function TiendaFiltrable({
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
               placeholder="Buscar productos"
-              className="campo h-11! w-36! rounded-full! sm:w-60!"
+              className="campo h-11! min-w-0 flex-1 rounded-full! sm:w-60! sm:flex-none"
             />
           )}
           <button
             type="button"
             onClick={() => {
               if (busquedaAbierta) setBusqueda("");
+              setMenuAbierto(false);
               setBusquedaAbierta((v) => !v);
             }}
             aria-label={busquedaAbierta ? "Cerrar búsqueda" : "Buscar"}

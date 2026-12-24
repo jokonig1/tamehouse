@@ -1,5 +1,5 @@
 import "server-only";
-import { randomBytes, createHash } from "crypto";
+import { randomBytes, createHash, timingSafeEqual } from "crypto";
 
 // Ambiente de pruebas de Getnet (Web Checkout, API clásica tipo
 // PlacetoPay). Cuando lleguen las credenciales productivas, cambiar
@@ -149,4 +149,34 @@ export async function consultarEstadoSesion(
     estadoCrudo === "APPROVED" ? "APPROVED" : estadoCrudo === "REJECTED" ? "REJECTED" : "PENDING";
 
   return { estado, montoPagado: montoDelPago(pago), raw: datos };
+}
+
+export interface NotificacionGetnet {
+  requestId?: number | string;
+  reference?: string;
+  signature?: string;
+  status?: { status?: string; date?: string };
+}
+
+// Verifica la firma de la notificación de Getnet. Según el manual (API
+// Web Checkout 2.3, sección Notificación): signature =
+// SHA-1(requestId + status.status + status.date + secretKey), en hex,
+// concatenado sin separadores. Si no coincide, la notificación no vino
+// de Getnet y se ignora.
+export function firmaNotificacionValida(n: NotificacionGetnet): boolean {
+  const secretKey = process.env.GETNET_SECRET_KEY;
+  if (!secretKey || n.requestId == null || !n.signature || !n.status?.status || !n.status.date) {
+    return false;
+  }
+  const texto = `${n.requestId}${n.status.status}${n.status.date}${secretKey}`;
+  const recibida = n.signature.trim().toLowerCase();
+  // El manual pide SHA-1; se acepta también SHA-256 por si Getnet
+  // actualiza la API (otras versiones de esta misma plataforma lo usan).
+  return ["sha1", "sha256"].some((algoritmo) => {
+    const esperada = createHash(algoritmo).update(texto).digest("hex");
+    return (
+      recibida.length === esperada.length &&
+      timingSafeEqual(Buffer.from(recibida), Buffer.from(esperada))
+    );
+  });
 }

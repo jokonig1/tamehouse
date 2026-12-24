@@ -2,21 +2,24 @@
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { procesarConfirmacionPedido } from "@/lib/pedidos";
 import { registrarError } from "@/lib/registro";
+import { firmaNotificacionValida, type NotificacionGetnet } from "@/lib/getnet";
 
-interface NotificacionGetnet {
-  requestId?: number | string;
-  reference?: string;
-}
-
-// Notificación asíncrona de Getnet. No se confía en su contenido (el
-// algoritmo de firma de esta versión de la API no está confirmado
-// todavía) -- solo se usa como aviso para ir a consultar el estado
-// real directo en Getnet, vía procesarConfirmacionPedido(). Siempre
-// responde 200 para que Getnet no reintente sin parar si algo falla
-// de nuestro lado; los errores quedan en el log del servidor.
+// Notificación asíncrona de Getnet. Primero se verifica la firma
+// (firmaNotificacionValida): si no coincide, no vino de Getnet y se
+// ignora. Aun con firma válida, el contenido no se usa para decidir el
+// pago -- solo como aviso para consultar el estado real directo en
+// Getnet, vía procesarConfirmacionPedido(). Si un aviso legítimo se
+// llegara a ignorar, la limpieza automática (cada 15 min) igual
+// confirma el pedido. Siempre responde 200 para que Getnet no
+// reintente sin parar; los errores quedan en el log del servidor.
 export async function POST(request: Request) {
   try {
     const datos = (await request.json()) as NotificacionGetnet;
+
+    if (!firmaNotificacionValida(datos)) {
+      registrarError("Notificación de Getnet con firma inválida o incompleta", null);
+      return NextResponse.json({ status: "ok" });
+    }
 
     const admin = getSupabaseAdmin();
     let pedidoId: string | null = null;
