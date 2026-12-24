@@ -9,8 +9,8 @@ export default function EmbedBox({
 }) {
   if (!url) {
     return (
-      <div className="flex items-center justify-center rounded-lg border border-white/10 bg-white/5 py-8">
-        <p className="text-sm text-white/50">Próximamente</p>
+      <div className="flex items-center justify-center rounded-2xl bg-white/10 py-16">
+        <p className="text-lg text-white/85">Próximamente</p>
       </div>
     );
   }
@@ -20,14 +20,14 @@ export default function EmbedBox({
       <iframe
         src={url}
         title={titulo}
-        className="h-[260px] w-full rounded-lg"
+        className="h-[352px] w-full rounded-2xl"
         allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
       />
     );
   }
 
   return (
-    <div className="relative aspect-video w-full overflow-hidden rounded-lg">
+    <div className="relative aspect-video w-full overflow-hidden rounded-2xl">
       <iframe
         src={url}
         title={titulo}

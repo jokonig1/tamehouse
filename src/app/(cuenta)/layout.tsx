@@ -8,9 +8,11 @@ export default function CuentaLayout({ children }: { children: React.ReactNode }
     // El menú muestra cuántos productos hay en el carrito.
     <CartProvider>
       <HeroProvider>
-        <Header />
-        <main className="flex-1">{children}</main>
-        <Footer />
+        <div className="tienda flex flex-1 flex-col">
+          <Header />
+          <main className="flex-1">{children}</main>
+          <Footer />
+        </div>
       </HeroProvider>
     </CartProvider>
   );

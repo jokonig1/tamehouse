@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 import GuiaTallas from "@/components/GuiaTallas";
@@ -120,47 +121,39 @@ export default function ProductoDetalle({
     router.push("/checkout");
   }
 
-  const claseBoton =
-    "flex h-11 items-center justify-center rounded-md border border-black bg-white text-sm font-semibold uppercase tracking-widest text-black transition-colors hover:bg-black hover:text-white disabled:cursor-not-allowed disabled:border-black/20 disabled:text-black/30 disabled:hover:bg-white";
-
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex max-w-xl flex-col gap-8 lg:gap-5">
       <div>
-        {producto.categoria && (
-          <span className="text-xs font-medium uppercase tracking-[0.3em] text-black">
-            {producto.categoria}
-          </span>
-        )}
-        <h1 className="mt-2 text-3xl font-extrabold uppercase tracking-tight text-black sm:text-4xl">
+        <h1 className="titulo text-4xl sm:text-5xl">
           {producto.nombre}
         </h1>
         {enOferta ? (
-          <p className="mt-2 flex items-baseline gap-2 text-xl font-semibold">
-            <span className="text-red-600">{formatoPrecio.format(precioEfectivo)}</span>
-            <span className="text-base font-medium text-black/40 line-through">
+          <p className="mt-4 flex items-baseline lg:mt-2 gap-3 text-2xl font-bold tabular-nums">
+            <span className="text-aviso">{formatoPrecio.format(precioEfectivo)}</span>
+            <span className="text-lg font-medium text-humo line-through">
               {formatoPrecio.format(producto.precio)}
             </span>
           </p>
         ) : (
-          <p className="mt-2 text-xl font-semibold text-black">
+          <p className="mt-4 text-2xl font-bold lg:mt-2 tabular-nums">
             {formatoPrecio.format(producto.precio)}
           </p>
         )}
       </div>
 
       {agotado && (
-        <div className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+        <div className="rounded-xl bg-grafito px-5 py-4 text-base font-semibold text-white">
           Sin stock disponible por el momento.
         </div>
       )}
 
       {producto.descripcion && (
-        <p className="max-w-md text-sm text-black">{producto.descripcion}</p>
+        <p className="max-w-[60ch] text-lg leading-relaxed">{producto.descripcion}</p>
       )}
 
       {tallas.length > 0 && (
         <div ref={seccionTallas}>
-          <h2 className="text-xs font-medium uppercase tracking-widest text-black">Talla</h2>
+          <h2 className="text-base font-bold">Talla</h2>
           <div className="mt-2 flex flex-wrap gap-2">
             {tallas.map((t) => {
               const disponible = tallaDisponible(t);
@@ -171,12 +164,12 @@ export default function ProductoDetalle({
                   disabled={!disponible}
                   aria-pressed={talla === t}
                   onClick={() => elegirTalla(t)}
-                  className={`flex h-10 w-10 items-center justify-center rounded-md border text-sm font-medium transition-colors ${
+                  className={`flex h-14 min-w-14 items-center justify-center rounded-xl border-2 px-3 text-lg font-bold transition-colors duration-150 ${
                     !disponible
-                      ? "cursor-not-allowed border-black/10 text-black/30 line-through"
+                      ? "cursor-not-allowed border-white/15 text-humo line-through"
                       : talla === t
-                        ? "border-black bg-black text-white"
-                        : "border-black/20 text-black hover:border-black/50"
+                        ? "border-hueso bg-negro text-hueso"
+                        : "border-[#6b6b75] hover:border-hueso"
                   }`}
                 >
                   {t}
@@ -184,7 +177,7 @@ export default function ProductoDetalle({
               );
             })}
           </div>
-          <p role="alert" className="text-sm font-medium text-red-600">
+          <p role="alert" className="text-base font-semibold text-aviso">
             {avisoTalla && <span className="mt-2 block">Elige una talla para continuar.</span>}
           </p>
           <GuiaTallas tallas={tallas} variantes={variantes} tallaElegida={talla} />
@@ -192,38 +185,45 @@ export default function ProductoDetalle({
       )}
 
       <div>
-        <h2 className="text-xs font-medium uppercase tracking-widest text-black">Cantidad</h2>
-        <div className="mt-2 flex h-10 w-fit items-center rounded-md border border-black/20">
+        <h2 className="text-base font-bold">Cantidad</h2>
+        <div className="mt-2 flex h-14 w-fit lg:h-12 items-center rounded-xl border-2 border-[#6b6b75]">
           <button
             type="button"
             onClick={() => setCantidad((n) => Math.max(1, n - 1))}
-            className="flex h-full w-10 items-center justify-center text-lg text-black hover:opacity-70"
+            className="flex h-full w-14 items-center justify-center rounded-lg text-2xl hover:bg-grafito"
             aria-label="Restar"
           >
             −
           </button>
-          <span className="w-8 text-center text-sm font-medium text-black">{cantidad}</span>
+          <span className="w-8 text-center text-lg font-bold tabular-nums">{cantidad}</span>
           <button
             type="button"
             onClick={sumarCantidad}
-            className="flex h-full w-10 items-center justify-center text-lg text-black hover:opacity-70"
+            className="flex h-full w-14 items-center justify-center rounded-lg text-2xl hover:bg-grafito"
             aria-label="Sumar"
           >
             +
           </button>
         </div>
         {avisoStock && (
-          <p className="mt-2 text-xs text-red-600">No queda más stock disponible.</p>
+          <p className="mt-2 text-base font-semibold text-aviso">No queda más stock disponible.</p>
         )}
       </div>
 
-      <div className="flex flex-col gap-2">
-        <button type="button" disabled={agotado || (!faltaTalla && !disponible)} onClick={agregarAlCarrito} className={claseBoton}>
+      <div className="flex flex-col gap-3">
+        <button type="button" disabled={agotado || (!faltaTalla && !disponible)} onClick={agregarAlCarrito} className="boton boton-principal w-full">
           Añadir al carrito
         </button>
-        <button type="button" disabled={agotado || (!faltaTalla && !disponible)} onClick={comprarAhora} className={claseBoton}>
+        <button type="button" disabled={agotado || (!faltaTalla && !disponible)} onClick={comprarAhora} className="boton boton-linea w-full">
           Comprar ahora
         </button>
+        <p className="mt-2 text-base leading-relaxed text-humo">
+          Despacho con Chilexpress; ves el costo antes de pagar. Tienes 10 días para arrepentirte
+          desde que lo recibes.{" "}
+          <Link href="/politicas/devoluciones" className="font-semibold text-hueso underline">
+            Cambios y devoluciones
+          </Link>
+        </p>
       </div>
     </div>
   );

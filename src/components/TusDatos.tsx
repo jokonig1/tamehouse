@@ -6,7 +6,7 @@ import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 
 const inputClass =
-  "h-11 w-full rounded-md border border-black/15 bg-white px-4 text-sm text-black placeholder:text-black/40 outline-none focus:border-black/40";
+  "campo";
 
 // Derechos del titular (Ley 21.719 / ISO 27701): acceso y portabilidad
 // ("Descargar mis datos") y supresión ("Eliminar mi cuenta").
@@ -98,13 +98,13 @@ export default function TusDatos({ usuario }: { usuario: User }) {
   }
 
   return (
-    <div className="mt-6 rounded-lg border border-black/10 p-6">
-      <h2 className="text-sm font-semibold uppercase tracking-widest">Tus datos</h2>
+    <div className="mt-6 rounded-2xl border border-white/15 p-6">
+      <h2 className="text-sm font-semibold">Tus datos</h2>
 
-      <p className="mt-3 text-sm text-zinc-600">
+      <p className="mt-3 text-sm text-humo">
         Descarga una copia de tus datos personales y tus pedidos en un archivo.
       </p>
-      {errorDescarga && <p className="mt-2 text-sm text-red-600">{errorDescarga}</p>}
+      {errorDescarga && <p className="mt-2 text-sm text-aviso">{errorDescarga}</p>}
       <button
         type="button"
         onClick={descargar}
@@ -114,27 +114,28 @@ export default function TusDatos({ usuario }: { usuario: User }) {
         {descargando ? "Preparando..." : "Descargar mis datos"}
       </button>
 
-      <div className="mt-6 border-t border-black/10 pt-4">
+      <div className="mt-6 border-t border-white/10 pt-4">
         {!eliminando ? (
           <button
             type="button"
             onClick={() => setEliminando(true)}
-            className="text-sm font-medium text-red-600 underline hover:opacity-70"
+            className="text-sm font-medium text-aviso underline hover:opacity-70"
           >
             Eliminar mi cuenta
           </button>
         ) : (
           <form onSubmit={eliminar} className="flex flex-col gap-3">
-            <p className="text-sm text-zinc-600">
+            <p className="text-sm text-humo">
               Se borrarán tu cuenta y tus datos de perfil. Esto no se puede deshacer. Por ley, los
               datos de tus pedidos se conservan solo para respaldar las ventas y atender garantías,
               sin quedar asociados a una cuenta.
             </p>
-            {errorEliminar && <p className="text-sm text-red-600">{errorEliminar}</p>}
+            {errorEliminar && <p className="text-sm text-aviso">{errorEliminar}</p>}
             <input
               type="password"
               required
               maxLength={72}
+              aria-label="Tu contraseña"
               placeholder="Tu contraseña"
               autoComplete="current-password"
               value={password}
@@ -144,6 +145,7 @@ export default function TusDatos({ usuario }: { usuario: User }) {
             <input
               required
               maxLength={20}
+              aria-label="Escribe ELIMINAR para confirmar"
               placeholder="Escribe ELIMINAR para confirmar"
               value={confirmacion}
               onChange={(e) => setConfirmacion(e.target.value)}
@@ -153,7 +155,7 @@ export default function TusDatos({ usuario }: { usuario: User }) {
               <button
                 type="submit"
                 disabled={procesando}
-                className="flex h-10 flex-1 items-center justify-center rounded-md bg-red-600 text-sm font-semibold uppercase tracking-widest text-white transition-colors hover:bg-red-700 disabled:opacity-50"
+                className="boton boton-principal flex-1"
               >
                 {procesando ? "Eliminando..." : "Eliminar cuenta"}
               </button>
@@ -165,7 +167,7 @@ export default function TusDatos({ usuario }: { usuario: User }) {
                   setConfirmacion("");
                   setErrorEliminar(null);
                 }}
-                className="flex h-10 flex-1 items-center justify-center rounded-md border border-black/20 text-sm font-medium text-black hover:border-black/40"
+                className="boton boton-linea flex-1"
               >
                 Cancelar
               </button>

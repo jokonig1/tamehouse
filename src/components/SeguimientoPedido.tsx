@@ -31,7 +31,7 @@ function IconoPaso({ completado }: { completado: boolean }) {
   return (
     <span
       className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 ${
-        completado ? "border-black bg-black text-white" : "border-black/15 text-black/15"
+        completado ? "border-hueso bg-negro text-hueso" : "border-white/15 text-white/15"
       }`}
     >
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" className="h-4 w-4">
@@ -61,9 +61,9 @@ export default function SeguimientoPedido({
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex items-start gap-3 rounded-lg bg-zinc-50 p-4">
+      <div className="flex items-start gap-3 rounded-lg bg-carbon p-4">
         <IconoPaso completado />
-        <p className="text-sm text-black">
+        <p className="text-sm text-hueso">
           {MENSAJES[estado] ?? "Estamos procesando tu pedido."}
         </p>
       </div>
@@ -77,19 +77,19 @@ export default function SeguimientoPedido({
               <div className="flex flex-col items-center">
                 <IconoPaso completado={completado} />
                 {!esUltimo && (
-                  <span className={`w-px flex-1 ${completado ? "bg-black" : "bg-black/15"}`} />
+                  <span className={`w-px flex-1 ${completado ? "bg-negro" : "bg-white/15"}`} />
                 )}
               </div>
-              <div className={`pb-6 ${completado ? "text-black" : "text-black/40"}`}>
+              <div className={`pb-6 ${completado ? "text-hueso" : "text-humo"}`}>
                 <p className="text-sm font-medium">{paso.label}</p>
                 {(paso.clave === "realizado" || paso.clave === "pagado") && completado && (
-                  <p className="text-xs text-zinc-500">{fecha}</p>
+                  <p className="text-xs text-humo">{fecha}</p>
                 )}
                 {paso.clave === "despachado" && completado && numeroSeguimiento && (
-                  <p className="text-xs text-zinc-500">N.º de seguimiento: {numeroSeguimiento}</p>
+                  <p className="text-xs text-humo">N.º de seguimiento: {numeroSeguimiento}</p>
                 )}
                 {paso.clave === "despachado" && indiceEstado === 2 && !numeroSeguimiento && (
-                  <p className="text-xs text-zinc-500">
+                  <p className="text-xs text-humo">
                     El número de seguimiento va a estar disponible apenas se despache.
                   </p>
                 )}

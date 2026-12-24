@@ -1,98 +1,56 @@
-import Image from "next/image";
-import { urlMiniatura } from "@/lib/miniatura";
-import Link from "next/link";
+import TarjetaProducto from "@/components/TarjetaProducto";
 import type { Producto } from "@/lib/productos";
 
-const formatoPrecio = new Intl.NumberFormat("es-CL", {
-  style: "currency",
-  currency: "CLP",
-});
+const COLUMNAS: Record<number, string> = {
+  1: "lg:flex-1 lg:grid-cols-1",
+  2: "lg:flex-1 lg:grid-cols-2",
+  3: "lg:flex-1 lg:grid-cols-3",
+};
+
+// Entre 4, 5 y 6 columnas, elige la que deja la última fila más llena, para
+// que la grilla no quede coja cuando se agregan o se quitan productos.
+function columnas(total: number) {
+  if (total === 4) return "lg:grid-cols-4";
+  const llenado = (n: number) => (total % n === 0 ? 1 : (total % n) / n);
+  return llenado(6) >= llenado(5)
+    ? "lg:grid-cols-4 xl:grid-cols-6"
+    : "lg:grid-cols-4 xl:grid-cols-5";
+}
 
 export default function ProductGrid({
   productos,
   mensajeVacio = "Pronto disponible.",
+  pocos = false,
 }: {
   productos: Producto[];
   mensajeVacio?: string;
+  /** Hasta 3 productos: se reparten todo el ancho disponible. */
+  pocos?: boolean;
 }) {
   if (productos.length === 0) {
-    return (
-      <p className="text-sm text-zinc-600 dark:text-zinc-400">{mensajeVacio}</p>
-    );
+    return <p className="text-lg">{mensajeVacio}</p>;
   }
 
   return (
-    <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-4">
+    <div
+      className={`grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 sm:gap-x-6 sm:gap-y-10 ${
+        pocos ? COLUMNAS[productos.length] : columnas(productos.length)
+      }`}
+    >
       {productos.map((producto) => (
-        <Link key={producto.id} href={`/producto/${producto.id}`} className="group">
-          <div className="relative aspect-[3/4] overflow-hidden rounded-lg bg-zinc-100 dark:bg-zinc-900">
-            {producto.agotado && (
-              <span className="absolute left-2 top-2 z-10 rounded-md bg-black px-2.5 py-1 text-xs font-bold uppercase tracking-wide text-white">
-                Sin stock
-              </span>
-            )}
-            {!producto.agotado && producto.precioOferta !== null && (
-              <span className="absolute left-2 top-2 z-10 rounded-md bg-red-600 px-2.5 py-1 text-xs font-bold uppercase tracking-wide text-white">
-                Oferta
-              </span>
-            )}
-            {producto.imagenUrl && (
-              <Image
-                src={urlMiniatura(producto.imagenUrl)}
-                alt={producto.nombre}
-                fill
-                sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
-                className={`object-cover ${producto.agotado ? "opacity-60" : ""}`}
-              />
-            )}
-          </div>
-          <p className="mt-3 text-sm font-medium group-hover:opacity-70">
-            {producto.nombre}
-          </p>
-          <div className="mt-0.5 flex items-center justify-between gap-2">
-            {producto.precioOferta !== null ? (
-              <p className="flex flex-wrap items-baseline gap-1.5 text-sm">
-                <span className="font-semibold text-red-600 dark:text-red-400">
-                  {formatoPrecio.format(producto.precioOferta)}
-                </span>
-                <span className="text-zinc-400 line-through dark:text-zinc-500">
-                  {formatoPrecio.format(producto.precio)}
-                </span>
-                <span className="rounded bg-red-600 px-1.5 py-0.5 text-xs font-bold text-white">
-                  -{Math.round((1 - producto.precioOferta / producto.precio) * 100)}%
-                </span>
-              </p>
-            ) : (
-              <p className="text-sm text-zinc-600 dark:text-zinc-400">
-                {formatoPrecio.format(producto.precio)}
-              </p>
-            )}
-            {/* Atajo visual para agregar al carrito: está dentro del mismo
-                link, así que abre la ficha del producto (donde se elige
-                talla y cantidad). No se muestra si está agotado. */}
-            {!producto.agotado && (
-              <span
-                aria-hidden="true"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-black text-white transition-transform group-hover:scale-110 dark:bg-white dark:text-black"
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="h-[18px] w-[18px]"
-                >
-                  <circle cx="9" cy="20.8" r="1.3" />
-                  <circle cx="17" cy="20.8" r="1.3" />
-                  <path d="M2.5 7h2.2l1.9 10h10.9l1.8-6.5H10" />
-                  <path d="M15 1.5v5M12.5 4h5" />
-                </svg>
-              </span>
-            )}
-          </div>
-        </Link>
+        <div key={producto.id} className="sube">
+          {pocos ? (
+            <TarjetaProducto
+              producto={producto}
+              formato="aspect-[4/5] lg:aspect-square 2xl:aspect-auto 2xl:h-[25rem]"
+              sizes="(min-width: 1024px) 40vw, 50vw"
+              grande
+              doble={productos.length === 1}
+            />
+          ) : (
+            <TarjetaProducto producto={producto} formato="aspect-[4/5] lg:aspect-square 2xl:aspect-[10/9]" />
+          )}
+        </div>
       ))}
     </div>
   );

@@ -41,16 +41,16 @@ export default function MiCuentaLayout({ children }: { children: React.ReactNode
 
   if (cargando) {
     return (
-      <div className="flex min-h-[calc(100vh-5rem)] items-center justify-center bg-white">
-        <p className="text-sm text-zinc-500">Cargando...</p>
+      <div className="flex min-h-[calc(100vh-5rem)] items-center justify-center bg-negro">
+        <p className="text-sm text-humo">Cargando...</p>
       </div>
     );
   }
 
   if (!usuario) {
     return (
-      <div className="flex min-h-[calc(100vh-5rem)] flex-col items-center justify-center gap-4 bg-white text-black">
-        <p className="px-6 text-center text-zinc-500">
+      <div className="flex min-h-[calc(100vh-5rem)] flex-col items-center justify-center gap-4 bg-negro px-6 text-center text-hueso">
+        <p className="px-6 text-center text-humo">
           {vieneDeConfirmarCorreo()
             ? "Tu cuenta ya está confirmada. Solo falta que ingreses."
             : "Tienes que ingresar para ver tu cuenta."}
@@ -66,7 +66,7 @@ export default function MiCuentaLayout({ children }: { children: React.ReactNode
   }
 
   return (
-    <div className="mx-auto flex min-h-[calc(100vh-5rem)] w-full max-w-4xl flex-col gap-10 bg-white px-6 py-16 text-black sm:flex-row">
+    <div className="mx-auto flex min-h-[calc(100vh-5rem)] w-full max-w-5xl flex-col gap-10 px-6 py-16 text-hueso sm:flex-row">
       <aside className="shrink-0 sm:w-48">
         <nav className="flex gap-1 sm:flex-col">
           {ENLACES.map((enlace) => {
@@ -75,8 +75,8 @@ export default function MiCuentaLayout({ children }: { children: React.ReactNode
               <Link
                 key={enlace.href}
                 href={enlace.href}
-                className={`rounded-md px-3 py-2 text-sm font-medium transition-colors ${
-                  activo ? "bg-black text-white" : "text-zinc-600 hover:bg-black/5"
+                className={`rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
+                  activo ? "bg-hueso text-negro" : "text-humo hover:bg-grafito"
                 }`}
               >
                 {enlace.label}
@@ -86,7 +86,7 @@ export default function MiCuentaLayout({ children }: { children: React.ReactNode
           <button
             type="button"
             onClick={cerrarSesion}
-            className="rounded-md px-3 py-2 text-left text-sm font-medium text-zinc-500 hover:bg-black/5 sm:mt-4"
+            className="rounded-xl px-3 py-2 text-left text-sm font-medium text-humo hover:bg-grafito sm:mt-4"
           >
             Cerrar sesión
           </button>
