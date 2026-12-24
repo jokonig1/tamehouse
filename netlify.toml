@@ -1,0 +1,20 @@
+# Configuración de Netlify. La compilación se sigue configurando en el
+# panel de Netlify; aquí solo van las redirecciones.
+
+# La API que entra por tamehouse.netlify.app se reenvía (sin redirigir)
+# a tamehouse.cl, para que los avisos de pago de Getnet registrados con
+# la dirección antigua sigan llegando. Va primero porque Netlify usa la
+# primera regla que coincide.
+[[redirects]]
+  from = "https://tamehouse.netlify.app/api/*"
+  to = "https://tamehouse.cl/api/:splat"
+  status = 200
+  force = true
+
+# Todo lo demás de tamehouse.netlify.app redirige al dominio propio, para
+# que Google no vea dos sitios iguales.
+[[redirects]]
+  from = "https://tamehouse.netlify.app/*"
+  to = "https://tamehouse.cl/:splat"
+  status = 301
+  force = true
