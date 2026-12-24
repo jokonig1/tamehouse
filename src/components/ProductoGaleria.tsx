@@ -14,6 +14,10 @@ export default function ProductoGaleria({
 }) {
   const [seleccionada, setSeleccionada] = useState(0);
   const [ampliada, setAmpliada] = useState(false);
+  // Proporción (ancho / alto) real de cada foto, que se conoce al cargarla.
+  // Con ella el recuadro toma la forma de la foto y no quedan bordes a los
+  // lados. Mientras carga se usa 3:4, el formato más común de las fotos.
+  const [proporciones, setProporciones] = useState<Record<string, number>>({});
 
   if (imagenes.length === 0) {
     return (
@@ -23,22 +27,37 @@ export default function ProductoGaleria({
     );
   }
 
+  const actual = imagenes[seleccionada];
+  const proporcion = proporciones[actual.id] ?? 3 / 4;
+
   return (
     <div className="flex w-full flex-col items-center gap-5 px-4 pb-8 pt-16 sm:px-10 sm:pt-20">
+      {/* El ancho es el menor entre: 42rem, el espacio disponible y el que
+          permite el alto máximo (62% de la pantalla; en escritorio, la
+          pantalla menos el encabezado). El alto sale de la proporción. */}
       <button
         type="button"
         onClick={() => setAmpliada(true)}
         aria-label="Ver imagen en grande"
-        className="w-full max-w-2xl cursor-zoom-in foco overflow-hidden rounded-[2rem]"
+        style={{ "--proporcion": proporcion, aspectRatio: proporcion } as React.CSSProperties}
+        className="relative w-[min(42rem,100%,calc(62svh*var(--proporcion)))] cursor-zoom-in foco overflow-hidden rounded-[2rem] lg:w-[min(42rem,100%,calc((100svh-16rem)*var(--proporcion)))]"
       >
         <Image
-          src={imagenes[seleccionada].url}
+          src={actual.url}
           alt={nombre}
-          width={900}
-          height={1200}
+          fill
           sizes="(min-width: 1024px) 50vw, 100vw"
-          className="h-auto max-h-[62svh] w-full object-contain brightness-[1.1] mix-blend-multiply lg:max-h-[calc(100svh-16rem)]"
+          className="object-contain brightness-[1.1] mix-blend-multiply"
           priority
+          onLoad={(e) => {
+            const { naturalWidth, naturalHeight } = e.currentTarget;
+            if (naturalWidth > 0 && naturalHeight > 0) {
+              const id = actual.id;
+              setProporciones((previas) =>
+                previas[id] ? previas : { ...previas, [id]: naturalWidth / naturalHeight }
+              );
+            }
+          }}
         />
       </button>
 
@@ -78,7 +97,7 @@ export default function ProductoGaleria({
           </button>
           <div className="relative h-full max-h-[85vh] w-full max-w-2xl" onClick={(e) => e.stopPropagation()}>
             <Image
-              src={imagenes[seleccionada].url}
+              src={actual.url}
               alt={nombre}
               fill
               sizes="90vw"
