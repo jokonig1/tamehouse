@@ -32,7 +32,7 @@ function IconoRedSocial({ nombre }: { nombre: "instagram" }) {
   );
 }
 
-// Dos cuentas de Instagram: la de la tienda y la personal del artista.
+// Instagram de la tienda.
 const REDES: { nombre: "instagram"; href: string; usuario: string; descripcion: string; etiqueta: string }[] = [
   {
     nombre: "instagram",
@@ -40,13 +40,6 @@ const REDES: { nombre: "instagram"; href: string; usuario: string; descripcion: 
     usuario: "@tamehouse_",
     descripcion: "Tienda",
     etiqueta: "Instagram de la tienda",
-  },
-  {
-    nombre: "instagram",
-    href: "https://www.instagram.com/aerstame/",
-    usuario: "@aerstame",
-    descripcion: "Cuenta personal",
-    etiqueta: "Instagram personal de Aerstame",
   },
 ];
 
