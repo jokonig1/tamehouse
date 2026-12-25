@@ -119,7 +119,7 @@ export default function TiendaFiltrable({
 
   return (
     <div ref={inicio} className="scroll-mt-20 bg-negro text-hueso">
-      <div className="sticky top-20 z-10 bg-negro">
+      <div className="sticky top-17 z-10 sm:top-20 bg-negro">
         <div className={`${ANCHO} flex items-center gap-2 py-3 lg:py-2`}>
           <div ref={menuRef} className={`relative min-w-0 flex-1 sm:hidden ${busquedaAbierta ? "hidden" : ""}`}>
             <button
