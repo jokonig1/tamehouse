@@ -22,7 +22,9 @@ async function pedirSaldo(metodo: "GET" | "POST"): Promise<Saldo | null> {
   }
 }
 
-export default function SaldoEnvia() {
+// compacto: versión del tamaño de las tarjetas de resumen (pestaña
+// Pedidos). Sin él, la tarjeta ancha del dashboard.
+export default function SaldoEnvia({ compacto = false }: { compacto?: boolean }) {
   const [saldo, setSaldo] = useState<Saldo | null>(null);
   const [cargando, setCargando] = useState(true);
 
@@ -64,6 +66,45 @@ export default function SaldoEnvia() {
     : cargando
       ? null
       : "Envia no entregó el saldo. Revísalo en su página.";
+
+  if (compacto) {
+    return (
+      <div className={`rounded-xl border p-5 ${borde}`} aria-live="polite">
+        <div className="flex items-start justify-between gap-2">
+          <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">Saldo en Envia</p>
+          <button
+            type="button"
+            onClick={actualizar}
+            disabled={cargando}
+            aria-label="Actualizar saldo de Envia"
+            title="Actualizar"
+            className="-m-1 rounded-md p-1 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 disabled:opacity-50 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className={`h-4 w-4 ${cargando ? "animate-spin" : ""}`} aria-hidden="true">
+              <path d="M20 12a8 8 0 1 1-2.34-5.66" />
+              <path d="M20 4v4h-4" />
+            </svg>
+          </button>
+        </div>
+        <p
+          className={`mt-3 font-semibold tabular-nums tracking-tight ${
+            saldo ? "text-3xl text-zinc-900 dark:text-zinc-100" : "text-xl text-zinc-400 dark:text-zinc-500"
+          }`}
+        >
+          {valor}
+        </p>
+        {(critico || bajo) && (
+          <p
+            className={`mt-1 text-xs font-medium ${
+              critico ? "text-red-700 dark:text-red-300" : "text-amber-800 dark:text-amber-300"
+            }`}
+          >
+            {critico ? "Recarga ahora" : "Conviene recargar"}
+          </p>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className={`flex flex-wrap items-center justify-between gap-4 rounded-xl border p-5 ${borde}`}>
