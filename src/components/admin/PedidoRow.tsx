@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { campoClase, etiquetaClase } from "@/components/admin/ProductoForm";
+import SelectorEstadoPedido from "@/components/admin/EstadoPedido";
 import type { EstadoPedido, PedidoListado } from "@/lib/types";
 
 const formatoPrecio = new Intl.NumberFormat("es-CL", { style: "currency", currency: "CLP" });
@@ -27,33 +28,6 @@ function escaparHtml(texto: string): string {
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
 }
-
-const ESTADOS: {
-  valor: EstadoPedido;
-  label: string;
-  pill: string;
-}[] = [
-  {
-    valor: "pagado",
-    label: "Pagado",
-    pill: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-400",
-  },
-  {
-    valor: "preparando",
-    label: "Preparando",
-    pill: "bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-400",
-  },
-  {
-    valor: "despachado",
-    label: "Despachado",
-    pill: "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-400",
-  },
-  {
-    valor: "entregado",
-    label: "Entregado",
-    pill: "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-400",
-  },
-];
 
 interface ItemDetallado {
   id: string;
@@ -297,8 +271,6 @@ export default function PedidoRow({ pedido }: PedidoRowProps) {
     ventana.print();
   }
 
-  const estadoInfo = ESTADOS.find((e) => e.valor === estado) ?? ESTADOS[0];
-
   return (
     <div className="border-t border-zinc-200 dark:border-white/[.145]">
       <div
@@ -331,24 +303,11 @@ export default function PedidoRow({ pedido }: PedidoRowProps) {
               {formatoFecha(pedido.created_at)} · {pedido.itemsCount}{" "}
               {pedido.itemsCount === 1 ? "item" : "items"} · {formatoPrecio.format(pedido.total)}
             </span>
-            <div
-              className={`inline-flex w-fit items-center gap-1.5 rounded-full py-1 pr-2.5 pl-2 ${estadoInfo.pill}`}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <select
-                value={estado}
-                disabled={guardandoEstado}
-                onChange={(e) => actualizarEstado(e.target.value as EstadoPedido)}
-                className="cursor-pointer appearance-none border-none bg-transparent p-0 text-xs font-semibold outline-none disabled:cursor-wait"
-              >
-                {ESTADOS.map((e) => (
-                  <option key={e.valor} value={e.valor} className="text-black">
-                    {e.label}
-                  </option>
-                ))}
-              </select>
-              <span aria-hidden="true" className="text-sm leading-none">▾</span>
-            </div>
+            <SelectorEstadoPedido
+              estado={estado}
+              guardando={guardandoEstado}
+              onCambiar={actualizarEstado}
+            />
           </div>
         </div>
 
@@ -366,24 +325,11 @@ export default function PedidoRow({ pedido }: PedidoRowProps) {
             {pedido.itemsCount} {pedido.itemsCount === 1 ? "item" : "items"}
           </span>
           <span>{formatoPrecio.format(pedido.total)}</span>
-          <div
-            className={`inline-flex w-fit items-center gap-1.5 rounded-full py-1 pr-2.5 pl-2 ${estadoInfo.pill}`}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <select
-              value={estado}
-              disabled={guardandoEstado}
-              onChange={(e) => actualizarEstado(e.target.value as EstadoPedido)}
-              className="cursor-pointer appearance-none border-none bg-transparent p-0 text-xs font-semibold outline-none disabled:cursor-wait"
-            >
-              {ESTADOS.map((e) => (
-                <option key={e.valor} value={e.valor} className="text-black">
-                  {e.label}
-                </option>
-              ))}
-            </select>
-            <span aria-hidden="true" className="text-sm leading-none">▾</span>
-          </div>
+          <SelectorEstadoPedido
+            estado={estado}
+            guardando={guardandoEstado}
+            onCambiar={actualizarEstado}
+          />
         </div>
       </div>
 
