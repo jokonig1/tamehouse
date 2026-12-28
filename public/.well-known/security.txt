@@ -4,5 +4,5 @@
 Contact: mailto:Ventastamehouse@gmail.com
 Expires: 2027-12-31T23:59:59.000Z
 Preferred-Languages: es, en
-Canonical: https://tamehouse.netlify.app/.well-known/security.txt
-Policy: https://tamehouse.netlify.app/politicas/privacidad
+Canonical: https://tamehouse.cl/.well-known/security.txt
+Policy: https://tamehouse.cl/politicas/privacidad

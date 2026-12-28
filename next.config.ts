@@ -11,8 +11,10 @@ const esDesarrollo = process.env.NODE_ENV !== "production";
 //    línea para arrancar la página.
 //  - 'unsafe-eval' y ws: solo en desarrollo (recarga en caliente).
 //  - img: Supabase Storage (fotos) y picsum (imágenes de prueba).
-//  - connect: Supabase (base de datos y sesión).
-//  - frame: videos de YouTube y Spotify (sección música).
+//  - connect: Supabase (base de datos y sesión) y Nominatim de
+//    OpenStreetMap (buscar la dirección en el checkout).
+//  - frame: videos de YouTube y Spotify (sección música) y el mapa de
+//    OpenStreetMap (confirmar la dirección en el checkout).
 //  - Getnet no se lista: el cliente navega a su página, no se carga
 //    dentro de la tienda.
 const csp = [
@@ -21,8 +23,8 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://*.supabase.co https://picsum.photos",
   "font-src 'self' data:",
-  `connect-src 'self' https://*.supabase.co wss://*.supabase.co${esDesarrollo ? " ws://localhost:* ws://127.0.0.1:*" : ""}`,
-  "frame-src https://www.youtube.com https://www.youtube-nocookie.com https://open.spotify.com",
+  `connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org${esDesarrollo ? " ws://localhost:* ws://127.0.0.1:*" : ""}`,
+  "frame-src https://www.youtube.com https://www.youtube-nocookie.com https://open.spotify.com https://www.openstreetmap.org",
   "media-src 'self'",
   "worker-src 'self' blob:",
   "manifest-src 'self'",

@@ -25,7 +25,7 @@ export default async function Home() {
 
   return (
     <div className="flex flex-col">
-      <section className="relative -mt-20 flex h-[72svh] min-h-[28rem] w-full flex-col justify-end overflow-hidden bg-negro text-hueso sm:h-svh">
+      <section className="relative flex h-[66svh] min-h-[28rem] w-full flex-col justify-end overflow-hidden bg-negro text-hueso sm:-mt-20 sm:h-svh">
         <HeroCarrusel slides={heroSlides} />
         <div className="absolute inset-0 bg-gradient-to-t from-black via-black/25 via-45% to-black/30" />
 

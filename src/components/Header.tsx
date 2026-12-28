@@ -36,6 +36,8 @@ export default function Header() {
   const { items } = useCart();
   const enCarrito = items.reduce((suma, i) => suma + i.cantidad, 0);
   const transparenteVisual = transparente && !menuAbierto;
+  // En celular la barra es siempre negra y va aparte, arriba de la foto,
+  // para que el logo no la tape. Lo transparente es solo desde sm.
   const modoOscuro = transparenteVisual && logoOscuro;
 
   useEffect(() => {
@@ -118,12 +120,12 @@ export default function Header() {
   return (
     <header
       className={`sticky top-0 z-20 transition-colors ${
-        transparenteVisual ? "bg-transparent" : "bg-negro"
-      } ${modoOscuro ? "text-black" : "text-white"}`}
+        transparenteVisual ? "bg-negro sm:bg-transparent" : "bg-negro"
+      } ${modoOscuro ? "text-white sm:text-black" : "text-white"}`}
     >
       <div
-        className={`grid h-20 w-full grid-cols-3 items-center px-4 sm:px-10 ${
-          transparenteVisual ? "pt-3" : ""
+        className={`grid h-17 w-full grid-cols-3 items-center px-4 sm:h-20 sm:px-10 ${
+          transparenteVisual ? "sm:pt-3" : ""
         }`}
       >
         <div className="flex items-center justify-start">
@@ -187,7 +189,7 @@ export default function Header() {
             alt="Tamehouse"
             width={244}
             height={256}
-            className={`absolute left-1/2 top-1/2 h-28 w-auto -translate-x-1/2 -translate-y-[calc(50%-14px)] object-contain transition-opacity duration-500 ${
+            className={`absolute left-1/2 top-1/2 h-15 w-auto -translate-x-1/2 -translate-y-1/2 sm:h-28 sm:-translate-y-[calc(50%-14px)] object-contain transition-opacity duration-500 ${
               transparenteVisual ? "opacity-100" : "opacity-0"
             }`}
             priority
@@ -206,7 +208,7 @@ export default function Header() {
 
         <div
           className={`flex items-center justify-end gap-8 ${
-            transparenteVisual ? "-mt-3" : ""
+            transparenteVisual ? "sm:-mt-3" : ""
           }`}
         >
           {conSesion ? (
@@ -311,7 +313,7 @@ export default function Header() {
               <span
                 aria-hidden="true"
                 className={`absolute -right-2.5 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[11px] font-bold leading-none ${
-                  modoOscuro ? "bg-black text-white" : "bg-lobo text-negro"
+                  modoOscuro ? "bg-lobo text-negro sm:bg-black sm:text-white" : "bg-lobo text-negro"
                 }`}
               >
                 {enCarrito > 99 ? "99+" : enCarrito}

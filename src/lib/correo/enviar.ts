@@ -11,6 +11,7 @@
 //   CORREO_REMITENTE         correo desde el que salen (verificado en Brevo)
 //   CORREO_REMITENTE_NOMBRE  nombre que ve el cliente (por defecto "Tamehouse")
 //   CORREO_AVISOS_PEDIDOS    correos del equipo para avisos, separados por coma
+//   CORREO_RESPONDER_A       correo que recibe las respuestas de los clientes (opcional)
 
 export interface Destinatario {
   email: string;
@@ -30,6 +31,7 @@ export interface Correo {
 export async function enviarCorreo(correo: Correo): Promise<boolean> {
   const apiKey = process.env.BREVO_API_KEY;
   const remitente = process.env.CORREO_REMITENTE;
+  const responderA = process.env.CORREO_RESPONDER_A?.trim();
   const para = correo.para.filter((d) => d.email && d.email.includes("@"));
 
   if (!apiKey || !remitente) {
@@ -44,6 +46,8 @@ export async function enviarCorreo(correo: Correo): Promise<boolean> {
       headers: { "api-key": apiKey, "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({
         sender: { email: remitente, name: process.env.CORREO_REMITENTE_NOMBRE || "Tamehouse" },
+        // Si el cliente responde, la respuesta llega a este correo y no al remitente (que no tiene bandeja).
+        ...(responderA ? { replyTo: { email: responderA } } : {}),
         to: para.map((d) => (d.nombre ? { email: d.email, name: d.nombre } : { email: d.email })),
         subject: correo.asunto,
         htmlContent: correo.html,

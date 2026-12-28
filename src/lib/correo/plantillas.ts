@@ -40,7 +40,7 @@ export interface PedidoCorreo {
 const precio = new Intl.NumberFormat("es-CL", { style: "currency", currency: "CLP" });
 
 export function urlSitio(): string {
-  return (process.env.URL ?? "https://tamehouse.netlify.app").replace(/\/$/, "");
+  return (process.env.URL ?? "https://tamehouse.cl").replace(/\/$/, "");
 }
 
 // Todo texto que venga de la base (lo escribió un cliente) se escapa

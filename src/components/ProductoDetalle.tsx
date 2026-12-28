@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 import GuiaTallas from "@/components/GuiaTallas";
@@ -217,13 +216,26 @@ export default function ProductoDetalle({
         <button type="button" disabled={agotado || (!faltaTalla && !disponible)} onClick={comprarAhora} className="boton boton-linea w-full">
           Comprar ahora
         </button>
-        <p className="mt-2 text-base leading-relaxed text-humo">
-          Despacho con Chilexpress; ves el costo antes de pagar. Tienes 10 días para arrepentirte
-          desde que lo recibes.{" "}
-          <Link href="/politicas/devoluciones" className="font-semibold text-hueso underline">
-            Cambios y devoluciones
-          </Link>
-        </p>
+        <ul className="mt-2 flex flex-col gap-3 text-base text-humo">
+          <li className="flex items-center gap-3">
+            {/* Candado */}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 shrink-0 text-hueso" aria-hidden="true">
+              <rect x="5" y="11" width="14" height="10" rx="2" />
+              <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+            </svg>
+            Pago seguro con Getnet
+          </li>
+          <li className="flex items-center gap-3">
+            {/* Camión */}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 shrink-0 text-hueso" aria-hidden="true">
+              <path d="M3 6h11v10H3z" />
+              <path d="M14 10h4l3 3v3h-7" />
+              <circle cx="7" cy="17.5" r="1.8" />
+              <circle cx="17" cy="17.5" r="1.8" />
+            </svg>
+            Envío rápido y fácil con Chilexpress
+          </li>
+        </ul>
       </div>
     </div>
   );

@@ -108,8 +108,12 @@ export default function Page() {
               <strong className="text-hueso">Chilexpress</strong> (envío de tus pedidos),{" "}
               <strong className="text-hueso">Envia.com</strong> (plataforma con la que cotizamos y
               generamos tus envíos con Chilexpress),{" "}
-              <strong className="text-hueso">Supabase</strong> (base de datos y autenticación) y{" "}
-              <strong className="text-hueso">Netlify</strong> (alojamiento del sitio). No vendemos
+              <strong className="text-hueso">Supabase</strong> (base de datos y autenticación),{" "}
+              <strong className="text-hueso">Brevo</strong> (envío de los correos de tus pedidos),{" "}
+              <strong className="text-hueso">Netlify</strong> (alojamiento del sitio) y{" "}
+              <strong className="text-hueso">OpenStreetMap</strong> (en el checkout, tu dirección de
+              despacho se consulta en su servicio para mostrártela en un mapa y que la confirmes).
+              No vendemos
               tus datos ni los compartimos con terceros para fines publicitarios. También podemos
               entregarlos a autoridades cuando la ley nos obligue.
             </p>

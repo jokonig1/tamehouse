@@ -7,6 +7,7 @@ import StatTile from "@/components/admin/StatTile";
 import BarraRanking from "@/components/admin/BarraRanking";
 import TopProductos from "@/components/admin/TopProductos";
 import GraficoIngresosMensuales from "@/components/admin/GraficoIngresosMensuales";
+import SaldoEnvia from "@/components/admin/SaldoEnvia";
 
 // Un color por tarjeta (de la paleta categórica validada) para que el
 // dashboard se distinga de un vistazo -- adentro de cada gráfico
@@ -330,6 +331,8 @@ export default function DashboardPage() {
               color={stockBajo.length > 0 ? COLOR_ALERTA : undefined}
             />
           </div>
+
+          <SaldoEnvia />
 
           <div className={`${TARJETA}`}>
             <h2 className="mb-4 text-base font-semibold text-zinc-900 dark:text-zinc-100">

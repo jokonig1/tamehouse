@@ -5,6 +5,7 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import PedidoRow from "@/components/admin/PedidoRow";
 import DescargarVentasMes from "@/components/admin/DescargarVentasMes";
+import SaldoEnvia from "@/components/admin/SaldoEnvia";
 import type { EstadoGuia, EstadoPedido, PedidoListado } from "@/lib/types";
 
 type FiltroEstado = "todos" | EstadoPedido;
@@ -146,7 +147,6 @@ export default function PedidosPage() {
     return {
       totalesEsteMes: esteMes.length,
       nuevos: pedidos.filter((p) => p.estado === "pagado").length,
-      empacados: pedidos.filter((p) => p.estado === "preparando").length,
       ingresosEsteMes: esteMes.reduce((suma, p) => suma + p.total, 0),
     };
   }, [pedidos]);
@@ -240,45 +240,26 @@ export default function PedidosPage() {
       )}
 
       <div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
-        {[
-          {
-            label: "Pedidos este mes",
-            valor: resumen.totalesEsteMes.toString(),
-            card: "border border-zinc-200 bg-white dark:border-white/[.145] dark:bg-zinc-900",
-            etiqueta: "text-zinc-500 dark:text-zinc-400",
-            numero: "",
-          },
-          {
-            label: "Pedidos nuevos",
-            valor: resumen.nuevos.toString(),
-            card: "border border-zinc-200 bg-white dark:border-white/[.145] dark:bg-zinc-900",
-            etiqueta: "text-zinc-500 dark:text-zinc-400",
-            numero: "text-yellow-700 dark:text-yellow-400",
-          },
-          {
-            label: "Pedidos empacados",
-            valor: resumen.empacados.toString(),
-            card: "border border-zinc-200 bg-white dark:border-white/[.145] dark:bg-zinc-900",
-            etiqueta: "text-zinc-500 dark:text-zinc-400",
-            numero: "text-purple-700 dark:text-purple-400",
-          },
-          {
-            label: "Ingresos este mes",
-            valor: formatoPrecio.format(resumen.ingresosEsteMes),
-            card: "border border-zinc-200 bg-white dark:border-white/[.145] dark:bg-zinc-900",
-            etiqueta: "text-zinc-500 dark:text-zinc-400",
-            numero: "text-green-700 dark:text-green-400",
-          },
-        ].map((tarjeta) => (
-          <div key={tarjeta.label} className={`rounded-xl p-5 ${tarjeta.card}`}>
-            <p className={`text-sm font-medium ${tarjeta.etiqueta}`}>
-              {tarjeta.label}
-            </p>
-            <p className={`mt-3 text-3xl font-semibold tabular-nums tracking-tight ${tarjeta.numero}`}>
-              {tarjeta.valor}
-            </p>
-          </div>
-        ))}
+        <div className="rounded-xl border border-zinc-200 bg-white dark:border-white/[.145] dark:bg-zinc-900 p-5">
+          <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">Pedidos este mes</p>
+          <p className="mt-3 text-3xl font-semibold tabular-nums tracking-tight">
+            {resumen.totalesEsteMes}
+          </p>
+        </div>
+        <div className="rounded-xl border border-zinc-200 bg-white dark:border-white/[.145] dark:bg-zinc-900 p-5">
+          <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">Pedidos nuevos</p>
+          <p className="mt-3 text-3xl font-semibold tabular-nums tracking-tight text-yellow-700 dark:text-yellow-400">
+            {resumen.nuevos}
+          </p>
+        </div>
+        {/* Saldo de Envia: cada guía de despacho se paga desde ahí. */}
+        <SaldoEnvia compacto />
+        <div className="rounded-xl border border-zinc-200 bg-white dark:border-white/[.145] dark:bg-zinc-900 p-5">
+          <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">Ingresos este mes</p>
+          <p className="mt-3 text-3xl font-semibold tabular-nums tracking-tight text-green-700 dark:text-green-400">
+            {formatoPrecio.format(resumen.ingresosEsteMes)}
+          </p>
+        </div>
       </div>
 
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
