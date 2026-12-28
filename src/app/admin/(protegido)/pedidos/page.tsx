@@ -15,10 +15,10 @@ const POR_PAGINA = 10;
 
 const PESTANAS: { valor: FiltroEstado; label: string }[] = [
   { valor: "todos", label: "Todos" },
-  { valor: "pagado", label: "Pagado" },
+  { valor: "pagado", label: "Nuevos" },
   { valor: "preparando", label: "Preparando" },
-  { valor: "despachado", label: "Despachado" },
-  { valor: "entregado", label: "Entregado" },
+  { valor: "despachado", label: "En camino" },
+  { valor: "entregado", label: "Entregados" },
 ];
 
 function esEsteMes(fechaIso: string) {
@@ -190,11 +190,15 @@ export default function PedidosPage() {
   );
 
 
-  // Pedidos pagados que todavía no tienen guía (incluye los que fallaron
-  // por saldo insuficiente en Envia). La compra nunca se bloquea por
-  // esto: se muestran aquí para generar la guía a mano.
-  const pagadosSinGuia = pedidos.filter(
-    (p) => (p.estado === "pagado" || p.estado === "preparando") && !p.numero_seguimiento
+  // Aviso de pedidos nuevos (pagados, sin preparar) y, aparte, de guías
+  // que fallaron (sin saldo en Envia o error). La compra nunca se bloquea
+  // por esto: la guía se vuelve a generar desde el pedido.
+  const nuevos = pedidos.filter((p) => p.estado === "pagado").length;
+  const conProblemaGuia = pedidos.filter(
+    (p) =>
+      (p.estado === "pagado" || p.estado === "preparando") &&
+      !p.numero_seguimiento &&
+      (p.estado_guia === "sin_saldo" || p.estado_guia === "error")
   );
   return (
     <div>
@@ -211,31 +215,27 @@ export default function PedidosPage() {
         <DescargarVentasMes />
       </div>
 
-      {pagadosSinGuia.length > 0 && (
-        <div className="mb-6 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200">
-          <p className="font-semibold">
-            {pagadosSinGuia.length === 1
-              ? "Hay 1 pedido pagado sin guía de envío."
-              : `Hay ${pagadosSinGuia.length} pedidos pagados sin guía de envío.`}
-          </p>
-          {pagadosSinGuia.some((p) => p.estado_guia === "sin_saldo") && (
-            <p className="mt-1">
-              Al menos uno falló por falta de saldo en Envia: recarga saldo en el panel de Envia y
-              vuelve a generar la guía desde el pedido. Los pedidos siguen pagados.
+      {(nuevos > 0 || conProblemaGuia.length > 0) && (
+        <div className="mb-6 flex flex-col gap-2">
+          {nuevos > 0 && (
+            <button
+              type="button"
+              onClick={() => setFiltroEstado("pagado")}
+              className="flex w-full items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-left text-sm text-amber-900 hover:bg-amber-100 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200 dark:hover:bg-amber-950/70"
+            >
+              <span className="font-semibold">
+                {nuevos === 1 ? "¡Hay 1 pedido nuevo!" : `¡Hay ${nuevos} pedidos nuevos!`}
+              </span>
+              <span className="text-xs font-medium underline underline-offset-2">Ver</span>
+            </button>
+          )}
+          {conProblemaGuia.length > 0 && (
+            <p className="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200">
+              {conProblemaGuia.some((p) => p.estado_guia === "sin_saldo")
+                ? "No se pudo generar la guía de envío por falta de saldo en Envia. Recarga saldo y vuelve a generarla desde el pedido."
+                : "No se pudo generar la guía de envío de algún pedido. Ábrelo y vuelve a intentarlo."}
             </p>
           )}
-          <ul className="mt-2 list-inside list-disc">
-            {pagadosSinGuia.slice(0, 10).map((p) => (
-              <li key={p.id}>
-                <span className="font-mono">{p.id.slice(0, 8).toUpperCase()}</span>
-                {p.estado_guia === "sin_saldo"
-                  ? " · sin saldo"
-                  : p.estado_guia === "error"
-                  ? " · error al generar"
-                  : " · pendiente"}
-              </li>
-            ))}
-          </ul>
         </div>
       )}
 
