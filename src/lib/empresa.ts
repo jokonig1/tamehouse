@@ -5,9 +5,11 @@
 // informar quién vende antes de la compra, y la Ley 21.719 pide
 // identificar al responsable de los datos personales.
 //
-// PENDIENTE: el domicilio. Es la casa del dueño y no se quiere publicar;
-// falta definir una dirección comercial (por ejemplo, una oficina
-// virtual). Mientras esté vacío, las páginas no lo muestran.
+// domicilio queda vacío A PROPÓSITO: Aerstame no tiene dirección
+// comercial y su domicilio particular NO se publica en ninguna parte.
+// Con el campo vacío, las páginas no lo muestran. La única dirección
+// pública es la sucursal Chilexpress de devoluciones (ver
+// politicas/devoluciones).
 export const EMPRESA = {
   razonSocial: "Aerstame SpA",
   nombreFantasia: "Tamehouse",
