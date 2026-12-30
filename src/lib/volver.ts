@@ -21,6 +21,14 @@ export function vieneDeConfirmarCorreo(): boolean {
   return new URLSearchParams(window.location.search).has("code");
 }
 
+// true si se llegó desde un link de correo que Supabase rechazó (vencido,
+// ya usado o abierto en otro navegador): viene ?error=...&error_code=...
+export function linkDeCorreoInvalido(): boolean {
+  const params = new URLSearchParams(window.location.search);
+  const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+  return params.has("error_code") || hash.has("error_code");
+}
+
 // Para usar al enviar un formulario (solo en el navegador).
 export function volverDeLaUrl(): string | null {
   return paginaParaVolver(new URLSearchParams(window.location.search).get("volver"));

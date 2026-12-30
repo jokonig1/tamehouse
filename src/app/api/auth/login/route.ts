@@ -87,6 +87,19 @@ export async function POST(request: Request) {
     password,
   });
 
+  // Contraseña correcta pero el correo sin confirmar: Supabase solo
+  // responde este código cuando la contraseña es la correcta, así que no
+  // revela si un correo existe. Se avisa para poder reenviar el link.
+  if (error?.code === "email_not_confirmed") {
+    return NextResponse.json(
+      {
+        error: "Tu correo todavía no está confirmado. Revisa tu bandeja (y el spam) o pide un link nuevo.",
+        noConfirmado: true,
+      },
+      { status: 403 }
+    );
+  }
+
   if (error || !data.user) {
     // Solo se guardan los intentos fallidos -- son los unicos que usa
     // el conteo de arriba. Loguear tambien los exitosos solo llenaria

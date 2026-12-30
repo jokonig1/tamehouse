@@ -76,7 +76,7 @@ export default function Page() {
       return;
     }
 
-    router.push(volver ?? "/mi-cuenta");
+    router.push(volver ?? "/");
     router.refresh();
   }
 
