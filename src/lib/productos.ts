@@ -22,17 +22,6 @@ function ofertaVigente(precioOferta: number | null, ofertaHasta: string | null) 
   return new Date(ofertaHasta).getTime() > Date.now();
 }
 
-export const PRODUCTOS_BOCETO: Producto[] = [
-  { id: "boceto-1", nombre: "Polera Tour 2026", precio: 19990, precioOferta: null, categoria: "Poleras", imagenUrl: null, agotado: false },
-  { id: "boceto-2", nombre: "Polerón Oversize", precio: 34990, precioOferta: null, categoria: "Poleras", imagenUrl: null, agotado: false },
-  { id: "boceto-3", nombre: "Vinilo Edición Limitada", precio: 24990, precioOferta: null, categoria: "Vinilos", imagenUrl: null, agotado: false },
-  { id: "boceto-4", nombre: "Gorro Bordado", precio: 14990, precioOferta: null, categoria: "Gorros", imagenUrl: null, agotado: false },
-  { id: "boceto-5", nombre: "Poster de Gira", precio: 9990, precioOferta: null, categoria: "Accesorios", imagenUrl: null, agotado: false },
-  { id: "boceto-6", nombre: "Tote Bag", precio: 12990, precioOferta: null, categoria: "Accesorios", imagenUrl: null, agotado: false },
-  { id: "boceto-7", nombre: "Pack de Chapitas", precio: 7990, precioOferta: null, categoria: "Accesorios", imagenUrl: null, agotado: false },
-  { id: "boceto-8", nombre: "Polera Logo Clásico", precio: 17990, precioOferta: null, categoria: "Poleras", imagenUrl: null, agotado: false },
-];
-
 export async function getProductos(): Promise<Producto[]> {
   const { data } = await supabase
     .from("productos")

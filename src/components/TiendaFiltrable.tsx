@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import ProductGrid from "@/components/ProductGrid";
 import TituloAnimado from "@/components/TituloAnimado";
-import { PRODUCTOS_BOCETO, type Producto } from "@/lib/productos";
+import type { Producto } from "@/lib/productos";
 
 const ANCHO = "mx-auto w-full max-w-[120rem] px-4 sm:px-10";
 
@@ -38,7 +38,9 @@ export default function TiendaFiltrable({
   productos: Producto[];
   nivelTitulo?: "h1" | "h2";
 }) {
-  const lista = productos.length > 0 ? productos : PRODUCTOS_BOCETO;
+  // Sin productos de ejemplo: si la base no devuelve nada, se muestra un
+  // mensaje en vez de productos inventados que no se pueden comprar.
+  const lista = productos;
 
   const categorias = useMemo(
     () =>
@@ -291,7 +293,11 @@ export default function TiendaFiltrable({
           <ProductGrid
             productos={filtrados}
             pocos={pocos}
-            mensajeVacio="No encontramos productos con ese filtro."
+            mensajeVacio={
+              lista.length === 0
+                ? "Estamos preparando los productos. Vuelve pronto."
+                : "No encontramos productos con ese filtro."
+            }
           />
         </div>
       </section>
