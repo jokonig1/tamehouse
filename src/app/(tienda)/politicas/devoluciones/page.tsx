@@ -2,6 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { EMPRESA } from "@/lib/empresa";
 
+// Sucursal donde se reciben las devoluciones. Es la única dirección de
+// Aerstame que se publica: no tiene dirección comercial y su domicilio
+// particular NO debe aparecer en el sitio.
+const SUCURSAL_DEVOLUCIONES = "Av. Del Canal 19999, local 1, Pudahuel, Región Metropolitana";
+
 export const metadata: Metadata = {
   title: "Cambios y devoluciones",
 };
@@ -49,6 +54,7 @@ export default function Page() {
                 • Te devolvemos lo que pagaste al mismo medio de pago, una vez que recibamos el
                 producto.
               </li>
+              <li>• El costo del envío de vuelta es de tu cargo.</li>
             </ul>
           </div>
 
@@ -73,6 +79,9 @@ export default function Page() {
               <li>• Errores nuestros, como enviarte un producto o talla distinta a la que compraste.</li>
             </ul>
             <p className="mt-3">
+              En estos casos, el envío de vuelta lo cubrimos nosotros.
+            </p>
+            <p className="mt-3">
               La garantía legal no cubre el desgaste normal por uso ni los daños causados por mal
               uso o lavado inadecuado.
             </p>
@@ -84,6 +93,14 @@ export default function Page() {
               Escríbenos a {correo} con tu número de pedido, el producto y si quieres ejercer el
               retracto o la garantía legal (en ese caso, agrega fotos de la falla). Te
               responderemos con los pasos para enviarnos el producto.
+            </p>
+            <p className="mt-3">
+              Los productos se devuelven por Chilexpress a la{" "}
+              <strong className="text-hueso">
+                sucursal Chilexpress de {SUCURSAL_DEVOLUCIONES}
+              </strong>
+              , a nombre de {EMPRESA.razonSocial}, para retiro en sucursal. Espera nuestra
+              respuesta antes de enviarlo.
             </p>
           </div>
 
