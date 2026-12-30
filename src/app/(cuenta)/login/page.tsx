@@ -15,6 +15,9 @@ export default function Page() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [cargando, setCargando] = useState(false);
+  // Correo sin confirmar: se ofrece reenviar el link de confirmación.
+  const [noConfirmado, setNoConfirmado] = useState(false);
+  const [reenvio, setReenvio] = useState<"nada" | "enviando" | "enviado" | "error">("nada");
 
   const [modoRecuperar, setModoRecuperar] = useState(false);
   const [emailRecuperar, setEmailRecuperar] = useState("");
@@ -25,12 +28,14 @@ export default function Page() {
   async function manejarSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
+    setNoConfirmado(false);
+    setReenvio("nada");
     setCargando(true);
 
     // Si el servidor falla (o responde algo que no es JSON), se muestra
     // un error en vez de dejar el botón cargando para siempre.
     let respuesta: Response;
-    let resultado: { error?: string; rol?: string };
+    let resultado: { error?: string; rol?: string; noConfirmado?: boolean };
     try {
       respuesta = await fetch("/api/auth/login", {
         method: "POST",
@@ -46,13 +51,26 @@ export default function Page() {
 
     if (!respuesta.ok) {
       setError(resultado.error ?? "No se pudo ingresar.");
+      setNoConfirmado(resultado.noConfirmado === true);
       setCargando(false);
       return;
     }
 
-    // Si venía del checkout, vuelve ahí para terminar la compra.
-    router.push(volverDeLaUrl() ?? (resultado.rol === "admin" ? "/admin/pedidos" : "/mi-cuenta"));
+    // Si venía del checkout, vuelve ahí para terminar la compra. Si no,
+    // el cliente va a la tienda y el admin al panel.
+    router.push(volverDeLaUrl() ?? (resultado.rol === "admin" ? "/admin/pedidos" : "/"));
     router.refresh();
+  }
+
+  async function reenviarConfirmacion() {
+    setReenvio("enviando");
+    const volver = volverDeLaUrl();
+    const { error: reenvioError } = await supabase.auth.resend({
+      type: "signup",
+      email: email.trim(),
+      options: { emailRedirectTo: `${window.location.origin}${volver ?? "/mi-cuenta"}` },
+    });
+    setReenvio(reenvioError ? "error" : "enviado");
   }
 
   async function manejarRecuperar(e: FormEvent) {
@@ -132,6 +150,25 @@ export default function Page() {
         <p className="mt-2 text-sm text-humo">Accede a tu cuenta para ver tus pedidos.</p>
 
         {error && <p className="mt-4 text-sm text-aviso">{error}</p>}
+        {noConfirmado && (
+          <div className="mt-3 text-sm">
+            {reenvio === "enviado" ? (
+              <p className="text-humo">Te mandamos un link nuevo. Ábrelo en este mismo navegador.</p>
+            ) : (
+              <button
+                type="button"
+                onClick={reenviarConfirmacion}
+                disabled={reenvio === "enviando"}
+                className="font-medium text-hueso underline disabled:opacity-60"
+              >
+                {reenvio === "enviando" ? "Enviando..." : "Mandarme un link nuevo"}
+              </button>
+            )}
+            {reenvio === "error" && (
+              <p className="mt-1 text-aviso">No pudimos enviarlo. Espera un minuto y vuelve a intentar.</p>
+            )}
+          </div>
+        )}
 
         <div className="mt-6 flex flex-col gap-3">
           <input

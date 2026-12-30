@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
-import { vieneDeConfirmarCorreo } from "@/lib/volver";
+import { linkDeCorreoInvalido, vieneDeConfirmarCorreo } from "@/lib/volver";
 
 const ENLACES = [
   { href: "/mi-cuenta", label: "Mi cuenta" },
@@ -20,6 +20,11 @@ export default function MiCuentaLayout({ children }: { children: React.ReactNode
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
+      // Recién confirmó su correo y quedó con sesión: va a la tienda.
+      if (data.user && vieneDeConfirmarCorreo()) {
+        router.replace("/");
+        return;
+      }
       setUsuario(data.user);
       setCargando(false);
     });
@@ -31,7 +36,7 @@ export default function MiCuentaLayout({ children }: { children: React.ReactNode
     });
 
     return () => subscription.unsubscribe();
-  }, []);
+  }, [router]);
 
   async function cerrarSesion() {
     await supabase.auth.signOut();
@@ -48,19 +53,28 @@ export default function MiCuentaLayout({ children }: { children: React.ReactNode
   }
 
   if (!usuario) {
+    const linkInvalido = linkDeCorreoInvalido();
+    const confirmado = !linkInvalido && vieneDeConfirmarCorreo();
     return (
-      <div className="flex min-h-[calc(100vh-5rem)] flex-col items-center justify-center gap-4 bg-negro px-6 text-center text-hueso">
-        <p className="px-6 text-center text-humo">
-          {vieneDeConfirmarCorreo()
-            ? "Tu cuenta ya está confirmada. Solo falta que ingreses."
-            : "Tienes que ingresar para ver tu cuenta."}
-        </p>
-        <Link
-          href="/login"
-          className="text-sm font-medium underline hover:opacity-70"
-        >
-          Ingresar
-        </Link>
+      <div className="flex min-h-[calc(100vh-5rem)] items-center justify-center luz-izq bg-negro px-4 py-12 text-hueso">
+        <div className="w-full max-w-md rounded-[2rem] bg-carbon p-6 text-center sm:p-10">
+          <h1 className="titulo text-4xl">
+            {linkInvalido ? "Este link ya no sirve" : confirmado ? "¡Cuenta confirmada!" : "Ingresa a tu cuenta"}
+          </h1>
+          <p className="mt-3 text-sm text-humo">
+            {linkInvalido
+              ? "El link venció o ya se usó. Si ya confirmaste tu cuenta, solo ingresa. Si no, ingresa con tu correo y contraseña y te ofrecemos mandarte un link nuevo."
+              : confirmado
+                ? "Tu correo quedó confirmado. Solo falta que ingreses."
+                : "Tienes que ingresar para ver tu cuenta y tus pedidos."}
+          </p>
+          <Link href="/login" className="boton boton-principal mt-6 w-full">
+            Ingresar
+          </Link>
+          <Link href="/" className="mt-4 block text-sm font-medium text-humo hover:text-hueso">
+            Ir a la tienda
+          </Link>
+        </div>
       </div>
     );
   }
