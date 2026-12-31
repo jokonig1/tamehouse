@@ -220,9 +220,6 @@ body {
   .marquesina {
     animation: marquesina 60s linear infinite;
   }
-  .marquesina:hover {
-    animation-play-state: paused;
-  }
   .haz {
     animation: mecer 8s ease-in-out infinite alternate;
   }
